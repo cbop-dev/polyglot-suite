@@ -501,4 +501,56 @@ describe('realign cell', ()=>{
             highlightStore.clearAll();
         });
     });
+
+    describe('custom biblical reference mode', () => {
+        it('stops and returns verification issues without changing viewMode when verification fails', async () => {
+            vi.spyOn(dbClient, 'getChapterVerses').mockResolvedValue([]);
+            const rs = new ReaderState();
+            rs.selectedVersion = 'BHS';
+            rs.viewMode = 'chapter';
+            rs.customRefsModalOpen = true;
+
+            const res = await rs.loadCustomRefs('John 1:1', true);
+            expect(res.ok).toBe(false);
+            expect(res.validation?.isValid).toBe(false);
+            expect(res.validation?.issues[0].kind).toBe('book');
+            expect(rs.viewMode).toBe('chapter');
+            expect(rs.customRefsModalOpen).toBe(true);
+        });
+
+        it('loads custom references, sets viewMode to custom, and emits refs URL parameter', async () => {
+            vi.spyOn(dbClient, 'getChapterVerses').mockResolvedValue([
+                {
+                    base_cref_id: 1,
+                    ord: 1,
+                    hierarchy: '1,1',
+                    base_label: 'Gen 1:1',
+                    version: 'BHS',
+                    work_unit_id: 1,
+                    verse_label: '1:1',
+                    native_citation: 'Gen 1:1',
+                    body: 'בְּרֵאשִׁית'
+                }
+            ]);
+
+            const rs = new ReaderState();
+            rs.selectedVersion = 'BHS';
+            rs.versionGrid = [['BHS', 'LXX']];
+            rs.customRefsModalOpen = true;
+
+            const res = await rs.loadCustomRefs('Gen 1:1', true);
+            expect(res.ok).toBe(true);
+            expect(rs.viewMode).toBe('custom');
+            expect(rs.customRefsModalOpen).toBe(false);
+            expect(rs.verseKeys).toEqual(['GEN-1-1']);
+
+            const url = rs.generatePageStateURL();
+            const parsed = new URL(url, 'http://localhost');
+            expect(parsed.searchParams.get('refs')).toBe('Gen 1:1');
+            expect(parsed.searchParams.has('book')).toBe(false);
+
+            await rs.exitCustomRefsMode();
+            expect(rs.viewMode).toBe('chapter');
+        });
+    });
 });

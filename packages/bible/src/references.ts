@@ -2,7 +2,15 @@
  * Biblical Reference Parsing, Validation, Expansion, and Formatting Utilities.
  */
 
-import { matchBookName, sortBooksFunc } from './bookMapping.js';
+import {
+	matchBookName,
+	sortBooksFunc,
+	normalizeBookName,
+	resolveBookCode,
+	getCanonicalBook,
+	getCanonicalBookChapters,
+	formatBookAbbreviation
+} from './bookMapping.js';
 
 export interface BookChapVerse {
 	book: string | null;
@@ -468,4 +476,273 @@ export function refIncludes(containingRef: string, includedRef: string): boolean
 		}
 	}
 	return passed;
+}
+
+export interface ParsedRefItem {
+	/** Canonical 3-letter USFM book code (e.g. "GEN", "JHN") */
+	canonicalBook: string;
+	/** Preferred short book abbreviation (e.g. "Gen", "John") */
+	displayBook: string;
+	/** Chapter number */
+	chapter: number;
+	/** Explicit verse numbers, or null for whole chapter / open-ended range */
+	verses: number[] | null;
+	/** Optional inclusive lower verse bound when verses is null (e.g. cross-chapter start) */
+	verseMin?: number | null;
+	/** Optional inclusive upper verse bound when verses is null (e.g. cross-chapter end) */
+	verseMax?: number | null;
+	/** Original raw segment from user input */
+	raw: string;
+}
+
+export interface RefParseIssue {
+	raw: string;
+	kind: 'syntax' | 'book' | 'chapter' | 'verse';
+	message: string;
+}
+
+export interface ParsedBibleRefsResult {
+	items: ParsedRefItem[];
+	issues: RefParseIssue[];
+}
+
+function resolveBookInput(bookInput: string, version?: string): string {
+	const trimmed = bookInput.trim();
+	if (!trimmed) return '';
+	const upper = trimmed.toUpperCase();
+	if (trimmed.length === 3 && trimmed === upper && getCanonicalBook(upper)) {
+		return resolveBookCode(upper, version);
+	}
+	const canon = normalizeBookName(trimmed);
+	if (canon) {
+		return resolveBookCode(trimmed, version) || canon.code;
+	}
+	return '';
+}
+
+/**
+ * Parses a user-entered reference string (semicolon or newline separated) into
+ * structured per-chapter reference items and per-segment diagnostics.
+ * Preserves user-entered order and supports cross-chapter ranges (e.g. "Gen 1:28-2:3")
+ * and chapter-only references (e.g. "Ps 23").
+ */
+export function parseBibleRefs(input: string, version?: string): ParsedBibleRefsResult {
+	const items: ParsedRefItem[] = [];
+	const issues: RefParseIssue[] = [];
+
+	if (!input || !input.trim()) {
+		return { items, issues };
+	}
+
+	const segments = input
+		.replace(/[–—]/g, '-')
+		.split(/[;\n]+/)
+		.map((s) => s.replace(/[\s_]+/g, ' ').trim())
+		.filter(Boolean);
+
+	let lastBookCode = '';
+
+	for (const raw of segments) {
+		const standardized = standardizeBibleRef(raw);
+
+		// Chapter/verse-only segment inheriting the previous book (e.g. "2:3", "24", "1:28-2:3")
+		const isChapterVerseOnly = /^\d+(?::\d+(?:[,-]\d+)*(?:-\d+:\d+)?|-\d+)?$/.test(standardized);
+
+		let bookCode = '';
+		let rest = '';
+
+		if (isChapterVerseOnly) {
+			if (!lastBookCode) {
+				issues.push({
+					raw,
+					kind: 'book',
+					message: `Missing book name before "${raw}".`
+				});
+				continue;
+			}
+			bookCode = lastBookCode;
+			rest = standardized;
+		} else {
+			// Split leading book name from chapter/verse specification.
+			// Supports numbered books like "1 Cor 13:4", "II Tim 2:1", "Song of Songs 2:1".
+			const match = standardized.match(/^((?:[1-4]|I{1,3}|IV|First|Second|Third)?\s*[A-Za-z][A-Za-z.\s]*?)(?:\s+(\d.*))?$/);
+			if (!match) {
+				issues.push({
+					raw,
+					kind: 'syntax',
+					message: `Could not parse reference "${raw}".`
+				});
+				continue;
+			}
+
+			const bookPart = (match[1] || '').trim();
+			rest = (match[2] || '').trim();
+			bookCode = resolveBookInput(bookPart, version);
+
+			if (!bookCode) {
+				issues.push({
+					raw,
+					kind: 'book',
+					message: `Unrecognized book name or abbreviation "${bookPart}" in "${raw}".`
+				});
+				continue;
+			}
+			lastBookCode = bookCode;
+		}
+
+		const displayBook = formatBookAbbreviation(getCanonicalBook(bookCode)?.standardAbbrev || bookCode);
+
+		// Book-only reference (valid for single-chapter books like Obad, Phlm, Jude)
+		if (!rest) {
+			const chapters = getCanonicalBookChapters(version, bookCode);
+			if (chapters.length === 1) {
+				items.push({
+					canonicalBook: bookCode,
+					displayBook,
+					chapter: chapters[0],
+					verses: null,
+					raw
+				});
+			} else {
+				issues.push({
+					raw,
+					kind: 'chapter',
+					message: `Please specify a chapter for ${displayBook} (e.g. "${displayBook} 1" or "${displayBook} 1:1").`
+				});
+			}
+			continue;
+		}
+
+		// Cross-chapter verse range: e.g. "1:28-2:3"
+		const crossChapMatch = rest.match(/^(\d+)\s*:\s*(\d+)\s*-\s*(\d+)\s*:\s*(\d+)$/);
+		if (crossChapMatch) {
+			const c1 = parseInt(crossChapMatch[1], 10);
+			const v1 = parseInt(crossChapMatch[2], 10);
+			const c2 = parseInt(crossChapMatch[3], 10);
+			const v2 = parseInt(crossChapMatch[4], 10);
+
+			if (c2 < c1 || (c1 === c2 && v2 < v1) || v1 < 1 || v2 < 1) {
+				issues.push({
+					raw,
+					kind: 'verse',
+					message: `Invalid cross-chapter range "${rest}" in "${raw}".`
+				});
+				continue;
+			}
+
+			if (c1 === c2) {
+				const verses: number[] = [];
+				for (let v = v1; v <= v2; v++) verses.push(v);
+				items.push({ canonicalBook: bookCode, displayBook, chapter: c1, verses, raw });
+			} else {
+				items.push({
+					canonicalBook: bookCode,
+					displayBook,
+					chapter: c1,
+					verses: null,
+					verseMin: v1,
+					verseMax: null,
+					raw
+				});
+				for (let c = c1 + 1; c < c2; c++) {
+					items.push({ canonicalBook: bookCode, displayBook, chapter: c, verses: null, raw });
+				}
+				items.push({
+					canonicalBook: bookCode,
+					displayBook,
+					chapter: c2,
+					verses: null,
+					verseMin: 1,
+					verseMax: v2,
+					raw
+				});
+			}
+			continue;
+		}
+
+		// Single-chapter with verse list/ranges: e.g. "3:16", "3:16-18,20"
+		const chapVerseMatch = rest.match(/^(\d+)\s*:\s*(.+)$/);
+		if (chapVerseMatch) {
+			const chapter = parseInt(chapVerseMatch[1], 10);
+			const verseSpec = chapVerseMatch[2].replace(/\s+/g, '');
+			if (isNaN(chapter) || chapter < 0) {
+				issues.push({
+					raw,
+					kind: 'chapter',
+					message: `Invalid chapter number "${chapVerseMatch[1]}" in "${raw}".`
+				});
+				continue;
+			}
+
+			const verses: number[] = [];
+			let verseError = false;
+			for (const part of verseSpec.split(',')) {
+				if (!part) {
+					verseError = true;
+					break;
+				}
+				const rangeMatch = part.match(/^(\d+)-(\d+)$/);
+				if (rangeMatch) {
+					const start = parseInt(rangeMatch[1], 10);
+					const end = parseInt(rangeMatch[2], 10);
+					if (start < 1 || end < start) {
+						verseError = true;
+						break;
+					}
+					for (let v = start; v <= end; v++) {
+						if (!verses.includes(v)) verses.push(v);
+					}
+				} else if (/^\d+$/.test(part)) {
+					const v = parseInt(part, 10);
+					if (v < 1) {
+						verseError = true;
+						break;
+					}
+					if (!verses.includes(v)) verses.push(v);
+				} else {
+					verseError = true;
+					break;
+				}
+			}
+
+			if (verseError || verses.length === 0) {
+				issues.push({
+					raw,
+					kind: 'verse',
+					message: `Invalid verse specification "${chapVerseMatch[2]}" in "${raw}".`
+				});
+				continue;
+			}
+
+			items.push({ canonicalBook: bookCode, displayBook, chapter, verses, raw });
+			continue;
+		}
+
+		// Chapter-only or chapter range: e.g. "23", "1-2"
+		const chapOnlyMatch = rest.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+		if (chapOnlyMatch) {
+			const c1 = parseInt(chapOnlyMatch[1], 10);
+			const c2 = chapOnlyMatch[2] ? parseInt(chapOnlyMatch[2], 10) : c1;
+			if (isNaN(c1) || c1 < 0 || c2 < c1) {
+				issues.push({
+					raw,
+					kind: 'chapter',
+					message: `Invalid chapter range "${rest}" in "${raw}".`
+				});
+				continue;
+			}
+			for (let c = c1; c <= c2; c++) {
+				items.push({ canonicalBook: bookCode, displayBook, chapter: c, verses: null, raw });
+			}
+			continue;
+		}
+
+		issues.push({
+			raw,
+			kind: rest.includes(':') ? 'verse' : 'syntax',
+			message: `Could not parse reference "${raw}".`
+		});
+	}
+
+	return { items, issues };
 }

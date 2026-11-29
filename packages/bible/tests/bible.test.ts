@@ -19,7 +19,8 @@ import {
 	matchBookName,
 	getBookAbbrev,
 	getBookOrder,
-	sortBooksFunc
+	sortBooksFunc,
+	parseBibleRefs
 } from '../src/index.js';
 
 describe('Ancient Languages: Bible Books & References', () => {
@@ -157,6 +158,47 @@ describe('Ancient Languages: Bible Books & References', () => {
 			expect(peshitta?.id).toBe('peshitta');
 			expect(peshitta?.direction).toBe('rtl');
 			expect(peshitta?.primaryDictionary).toBe('sedra');
+		});
+	});
+
+	describe('Structured Multi-Reference Parser (parseBibleRefs)', () => {
+		it('parses semicolon-separated references while preserving user order', () => {
+			const res = parseBibleRefs('John 1:1-2; Gen 1:1, 3');
+			expect(res.issues).toEqual([]);
+			expect(res.items).toHaveLength(2);
+			expect(res.items[0]).toMatchObject({ canonicalBook: 'JHN', chapter: 1, verses: [1, 2] });
+			expect(res.items[1]).toMatchObject({ canonicalBook: 'GEN', chapter: 1, verses: [1, 3] });
+		});
+
+		it('inherits book name across semicolon-separated chapter/verse segments', () => {
+			const res = parseBibleRefs('2 Tim 1:12; 2:3');
+			expect(res.issues).toEqual([]);
+			expect(res.items).toHaveLength(2);
+			expect(res.items[0]).toMatchObject({ canonicalBook: '2TI', chapter: 1, verses: [12] });
+			expect(res.items[1]).toMatchObject({ canonicalBook: '2TI', chapter: 2, verses: [3] });
+		});
+
+		it('parses cross-chapter ranges into bounded per-chapter items', () => {
+			const res = parseBibleRefs('Gen 1:28-3:2');
+			expect(res.issues).toEqual([]);
+			expect(res.items).toHaveLength(3);
+			expect(res.items[0]).toMatchObject({ canonicalBook: 'GEN', chapter: 1, verses: null, verseMin: 28, verseMax: null });
+			expect(res.items[1]).toMatchObject({ canonicalBook: 'GEN', chapter: 2, verses: null });
+			expect(res.items[2]).toMatchObject({ canonicalBook: 'GEN', chapter: 3, verses: null, verseMin: 1, verseMax: 2 });
+		});
+
+		it('handles chapter-only and single-chapter book references', () => {
+			const res = parseBibleRefs('Ps 23; Obad');
+			expect(res.issues).toEqual([]);
+			expect(res.items).toHaveLength(2);
+			expect(res.items[0]).toMatchObject({ canonicalBook: 'PSA', chapter: 23, verses: null });
+			expect(res.items[1]).toMatchObject({ canonicalBook: 'OBA', chapter: 1, verses: null });
+		});
+
+		it('reports specific issues for unknown books, missing chapters, and invalid verses', () => {
+			const res = parseBibleRefs('Foo 1:1; Gen; John 3:18-16; Matt 1:abc');
+			expect(res.items).toEqual([]);
+			expect(res.issues.map((i) => i.kind)).toEqual(['book', 'chapter', 'verse', 'verse']);
 		});
 	});
 });

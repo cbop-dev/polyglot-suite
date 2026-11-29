@@ -23,6 +23,7 @@ let {
     book='',
     chapter='',
     verse='',
+    refs='',
     grid=[],
     meditate=false,
     highlights=''
@@ -32,6 +33,7 @@ let {
     book: string,
     chapter: string,
     verse: string,
+    refs?: string,
     grid: string[][],
     meditate: boolean,
     highlights?: string
@@ -69,11 +71,18 @@ onMount(async ()=>{
         readerState.meditationMode=true;
     }
 
-    readerState.loadCurrentChapter().then(()=>{
-        if (verse) {
-                readerState.scrollToVerse(verse);   
+    if (refs) {
+        const res = await readerState.loadCustomRefs(refs, true);
+        if (!res.ok) {
+            await readerState.loadCurrentChapter();
         }
-    });
+    } else {
+        readerState.loadCurrentChapter().then(()=>{
+            if (verse) {
+                    readerState.scrollToVerse(verse);   
+            }
+        });
+    }
 
     
 
@@ -109,7 +118,7 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
 
 <GridHeader/>
 
-{#key `${readerState.selectedBook}-${readerState.selectedChapter}-${readerState.versionGrid.flat().join(',')}`}
+{#key `${readerState.viewMode}-${readerState.viewMode === 'custom' ? readerState.customRefsInput : `${readerState.selectedBook}-${readerState.selectedChapter}`}-${readerState.versionGrid.flat().join(',')}`}
 <!-- Dynamic Grid Verse Cards -->
 <div class="relative flex flex-col gap-1 max-w-full mx-auto {readerState.versionGrid[0].length==1 ?'lg:max-w-1/2':''}">
     {#if readerState.isLoading }

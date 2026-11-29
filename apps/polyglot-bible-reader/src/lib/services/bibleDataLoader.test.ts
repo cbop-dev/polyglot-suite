@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { loadChapterFromDb, loadChaptersForBook, formatVerseText, computeWordTrailers } from './bibleDataLoader';
+import {
+	loadChapterFromDb,
+	loadChaptersForBook,
+	formatVerseText,
+	computeWordTrailers,
+	verifyCustomRefsForVersion,
+	loadCustomRefsFromDb
+} from './bibleDataLoader';
+import { parseBibleRefs } from '@polyglot/bible';
 import * as dbClient from './dbClient';
 
 describe('bibleDataLoader', () => {
@@ -120,5 +128,110 @@ describe('bibleDataLoader', () => {
 
 		const trailers = computeWordTrailers(words);
 		expect(trailers).toEqual(['', ' ']);
+	});
+
+	it('verifies valid custom references against the selected Bible version', async () => {
+		vi.spyOn(dbClient, 'getChapterVerses').mockResolvedValue([
+			{
+				base_cref_id: 1,
+				ord: 1,
+				hierarchy: '1,1',
+				base_label: 'Gen 1:1',
+				version: 'WEB',
+				work_unit_id: 1,
+				verse_label: '1:1',
+				body: 'In the beginning...'
+			},
+			{
+				base_cref_id: 2,
+				ord: 2,
+				hierarchy: '1,2',
+				base_label: 'Gen 1:2',
+				version: 'WEB',
+				work_unit_id: 2,
+				verse_label: '1:2',
+				body: 'The earth was formless...'
+			}
+		]);
+
+		const res = await verifyCustomRefsForVersion('Gen 1:1-2', 'WEB');
+		expect(res.isValid).toBe(true);
+		expect(res.issues).toEqual([]);
+		expect(res.validSummary).toEqual(['Gen 1:1,2']);
+	});
+
+	it('reports specific book, chapter, and verse failures for the selected version', async () => {
+		vi.spyOn(dbClient, 'getChapterVerses').mockResolvedValue([
+			{
+				base_cref_id: 1,
+				ord: 1,
+				hierarchy: '1,1',
+				base_label: 'Gen 1:1',
+				version: 'BHS',
+				work_unit_id: 1,
+				verse_label: '1:1',
+				body: 'בְּרֵאשִׁית'
+			}
+		]);
+
+		const res = await verifyCustomRefsForVersion('Foo 1:1; John 1:1; Gen 99:1; Gen 1:99', 'BHS');
+		expect(res.isValid).toBe(false);
+		expect(res.issues.map((i) => i.kind)).toEqual(['book', 'book', 'chapter', 'verse']);
+		expect(res.issues[1].message).toContain('not available in BHS');
+		expect(res.issues[2].message).toContain('Chapter 99');
+		expect(res.issues[3].message).toContain('Verse 99');
+	});
+
+	it('loads custom references in user-entered order and deduplicates overlaps', async () => {
+		vi.spyOn(dbClient, 'getChapterVerses').mockImplementation(async (book, chapter) => {
+			if (book === 'JHN' && chapter === 1) {
+				return [
+					{
+						base_cref_id: 10,
+						ord: 1,
+						hierarchy: '1,1',
+						base_label: 'John 1:1',
+						version: 'WEB',
+						work_unit_id: 10,
+						verse_label: '1:1',
+						native_citation: 'John 1:1',
+						body: 'In the beginning was the Word...'
+					}
+				];
+			}
+			if (book === 'GEN' && chapter === 1) {
+				return [
+					{
+						base_cref_id: 1,
+						ord: 1,
+						hierarchy: '1,1',
+						base_label: 'Gen 1:1',
+						version: 'WEB',
+						work_unit_id: 1,
+						verse_label: '1:1',
+						native_citation: 'Gen 1:1',
+						body: 'In the beginning God created...'
+					},
+					{
+						base_cref_id: 2,
+						ord: 2,
+						hierarchy: '1,2',
+						base_label: 'Gen 1:2',
+						version: 'WEB',
+						work_unit_id: 2,
+						verse_label: '1:2',
+						native_citation: 'Gen 1:2',
+						body: 'And the earth was...'
+					}
+				];
+			}
+			return [];
+		});
+
+		const parsed = parseBibleRefs('John 1:1; Gen 1:1-2; Gen 1:1', 'WEB');
+		const loaded = await loadCustomRefsFromDb(parsed.items, ['WEB'], 'WEB');
+		expect(loaded.verseKeys).toEqual(['JHN-1-1', 'GEN-1-1', 'GEN-1-2']);
+		expect(loaded.chapterDataByVerse['JHN-1-1']['WEB'].label).toBe('John 1:1');
+		expect(loaded.chapterDataByVerse['GEN-1-1']['WEB'].label).toBe('Gen 1:1');
 	});
 });

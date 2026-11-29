@@ -16,6 +16,7 @@
   //import { expandRefs } from '$lib/utils/bible-utils';
   import GridButtonReactive from '../ui/grid-button-reactive.svelte';
   import Icon from '../ui/Icon.svelte';
+  import CustomRefsModal from './CustomRefsModal.svelte';
   import { theme,size } from '@polyglot/theme';
   
   let displayedLanguages: string[]=$derived(Array.from(new Set(readerState.visibleVersions.map((v)=>getVersionLanguage(v)))));
@@ -299,7 +300,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 <div class="hidden lg:block lg:min-w-1/12 max-w-1/12"></div>
 <!-- show book / chapter in meditation mode-->
 {#if readerState.meditationMode}
-<div class="absolute right-1"><h2 class="inline block text-md/1 sm:text-lg/1 leading-0 font-bold ">{formatBookAbbreviation(readerState.selectedBook)} {readerState.selectedChapter}</h2>
+<div class="absolute right-1 max-w-44 sm:max-w-xs truncate"><h2 class="inline block text-md/1 sm:text-lg/1 leading-0 font-bold ">{readerState.viewMode === 'custom' ? (readerState.customRefsInput || 'Custom Refs') : `${formatBookAbbreviation(readerState.selectedBook)} ${readerState.selectedChapter}`}</h2>
   {#if size.current!='base'} <br class="leading-0"/><span class="text-xs leading-0">({readerState.visibleVersions.join('/') })</span>{/if}
 </div>
 {/if}
@@ -477,8 +478,32 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
           </div>
         {/if}
       </div>
-    <div class="flex flex-nowrap">
-   
+    <div class="flex flex-nowrap items-end gap-1">
+      <!-- Custom References Button -->
+      <div class="relative">
+        <label class="hidden lg:block text-sm font-bold mb-1 opacity-0 pointer-events-none" for="custom-refs-btn">Refs</label>
+        <button
+          id="custom-refs-btn"
+          type="button"
+          aria-label="Open Custom References Modal (Hotkey: r)"
+          title={readerState.viewMode === 'custom'
+            ? `Custom References active: ${readerState.customRefsInput} (click to edit)`
+            : 'Enter Custom Biblical References (Hotkey: r)'}
+          class="border rounded p-1 sm:p-2 h-[26px] sm:h-[38px] flex items-center justify-center cursor-pointer transition-colors shadow-xs sm:shadow-sm {readerState.viewMode === 'custom'
+            ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 font-bold'
+            : 'border-rule bg-page text-ink-soft hover:text-ink hover:bg-rule/40'}"
+          onclick={(e) => {
+            e.stopPropagation();
+            const prev = readerState.customRefsModalOpen;
+            readerState.closeAllPopups();
+            readerState.customRefsModalOpen = !prev;
+          }}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-3.5 h-3.5 sm:w-4 sm:h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+          </svg>
+        </button>
+      </div>
 
       <!-- Book Selector Button & Modal -->
       <div class="relative">
@@ -665,3 +690,4 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
   </button>
   
 </header>
+<CustomRefsModal />

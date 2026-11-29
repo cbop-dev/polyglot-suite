@@ -119,6 +119,19 @@ export const READER_HOTKEYS: HotkeyAction[] = [
 		}
 	},
 	{
+		id: 'open-custom-refs-modal',
+		name: 'Custom Biblical References',
+		description: 'Open modal to type custom biblical references to view in parallel.',
+		category: 'Navigation',
+		keys: ['r'],
+		preventDefault: true,
+		action: (state) => {
+			const prev = state.customRefsModalOpen;
+			state.closeAllPopups();
+			state.customRefsModalOpen = !prev;
+		}
+	},
+	{
 		id: 'cycle-hebrew-mode',
 		name: 'Cycle through Hebrew display modes',
 		description: 'Cycle through the Hebrew cantillation and vowels markings display options: Both -> vowels only -> consonants only.',

@@ -1,6 +1,6 @@
 {
   "name": "@polyglot/bible",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Canonical Bible book mappings, corpus metadata, and biblical reference parsing utilities for the Polyglot Suite",
   "type": "module",
   "main": "./src/index.ts",

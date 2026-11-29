@@ -2,7 +2,14 @@ import { getVersionBooks, myDataSets, getVersionBookChapters } from '$lib/config
 import { mylog } from '$lib/utils/logger';
 import { getBookForVersion, normalizeBookName, formatBookAbbreviation } from '$lib/config/bookMapping.js';
 import type { HebrewDiacriticMode } from '$lib/utils/diacritics';
-import { loadChapterFromDb, loadChaptersForBook } from '$lib/services/bibleDataLoader';
+import {
+	loadChapterFromDb,
+	loadChaptersForBook,
+	loadCustomRefsFromDb,
+	verifyCustomRefsForVersion,
+	type RefValidationResult
+} from '$lib/services/bibleDataLoader';
+import { parseBibleRefs, type ParsedRefItem } from '@polyglot/bible';
 //import { availableBibles } from '$lib/services/bible-datasets';
 import { isValidVersion, availableBibles,dataSets,getCorrectVersionName } from '$lib/config/versions'
 import {page} from "$app/state";
@@ -78,11 +85,15 @@ export class ReaderState {
 	private _loadSeq = 0;
 	meditationMode=$state<boolean>(false); //like "Zen" mode, but better
 	showGridHeader=$derived(this.gridHeaderExpanded && !this.meditationMode);
+	viewMode = $state<'chapter' | 'custom'>('chapter');
+	customRefsInput = $state<string>('');
+	customRefsItems = $state<ParsedRefItem[]>([]);
 	// Modal / popup toggles
 	versionDropdownOpen = $state<boolean>(false);
 	bookDropdownOpen = $state<boolean>(false);
 	chapterDropdownOpen = $state<boolean>(false);
 	verseDropdownOpen = $state<boolean>(false);
+	customRefsModalOpen = $state<boolean>(false);
 	showLemmaModal = $state<boolean>(false);
 	showHotkeyHelp = $state<boolean>(false);
 	showSearchPanel = $state<boolean>(false);
@@ -192,10 +203,18 @@ export class ReaderState {
 		const rowData = this.chapterDataByVerse[verseKey]?.[colVersion];
 		if (rowData) return rowData;
 
+		let fallbackLabel = `${formatBookAbbreviation(getBookForVersion(this.selectedBook, this.selectedVersion))} ${this.selectedChapter}:${verseKey}`;
+		if (this.viewMode === 'custom') {
+			const parts = verseKey.split('-');
+			if (parts.length >= 3) {
+				fallbackLabel = `${formatBookAbbreviation(parts[0])} ${parts[1]}:${parts.slice(2).join('-')}`;
+			}
+		}
+
 		return {
 			exists: false,
 			omitted: true,
-			label: `${formatBookAbbreviation(getBookForVersion(this.selectedBook, this.selectedVersion))} ${this.selectedChapter}:${verseKey}`,
+			label: fallbackLabel,
 			isDivergent: false,
 			verseData: undefined
 		};
@@ -205,6 +224,7 @@ export class ReaderState {
 	 * Loads the active chapter for all active grid versions from the SQLite database.
 	 */
 	async loadCurrentChapter(realign=true) {
+		this.viewMode = 'chapter';
 		//mylog(`loadCurrentChapter(${this.selectedBook} ${this.selectedChapter})`, true);
 		const seq = ++this._loadSeq;
 		this.isLoading = true;
@@ -331,6 +351,69 @@ export class ReaderState {
 		return this.loadCurrentChapter();
 	}
 
+	async reloadActiveView(realign = true) {
+		if (this.viewMode === 'custom' && this.customRefsItems.length > 0) {
+			return this.loadCustomRefsItems(this.customRefsItems, realign);
+		}
+		return this.loadCurrentChapter(realign);
+	}
+
+	async loadCustomRefsItems(items: ParsedRefItem[], realign = true) {
+		const seq = ++this._loadSeq;
+		this.isLoading = true;
+		this.loadingMessage = 'Loading custom references...';
+		try {
+			const res = await loadCustomRefsFromDb(items, this.activeVersions, this.selectedVersion);
+			if (seq !== this._loadSeq) return;
+			this.chapterVerseKeys = res.verseKeys;
+			this.chapterDataByVerse = res.chapterDataByVerse as Record<string, Record<string, VerseDataItem>>;
+		} finally {
+			if (seq === this._loadSeq) {
+				if (realign) {
+					this.realignAll();
+				}
+				this.isLoading = false;
+				this.loadingMessage = 'Loading Book and Chapter...';
+			}
+		}
+	}
+
+	async loadCustomRefs(
+		refString: string,
+		verify = true
+	): Promise<{ ok: boolean; validation?: RefValidationResult }> {
+		const trimmed = refString.trim();
+		if (verify) {
+			const validation = await verifyCustomRefsForVersion(trimmed, this.selectedVersion);
+			if (!validation.isValid) {
+				return { ok: false, validation };
+			}
+			this.customRefsInput = trimmed;
+			this.customRefsItems = validation.items;
+			this.viewMode = 'custom';
+			this.customRefsModalOpen = false;
+			await this.loadCustomRefsItems(validation.items, true);
+			return { ok: true, validation };
+		}
+
+		const parsed = parseBibleRefs(trimmed, this.selectedVersion);
+		if (parsed.items.length === 0) {
+			return { ok: false };
+		}
+		this.customRefsInput = trimmed;
+		this.customRefsItems = parsed.items;
+		this.viewMode = 'custom';
+		this.customRefsModalOpen = false;
+		await this.loadCustomRefsItems(parsed.items, true);
+		return { ok: true };
+	}
+
+	async exitCustomRefsMode() {
+		if (this.viewMode === 'chapter') return;
+		this.viewMode = 'chapter';
+		await this.loadCurrentChapter();
+	}
+
 	closeAllPopups() {
 //		mylog("closeAllPopups", true);
 		this.showLemmaModal = false;
@@ -340,6 +423,7 @@ export class ReaderState {
 		this.bookDropdownOpen = false;
 		this.chapterDropdownOpen = false;
 		this.verseDropdownOpen = false;
+		this.customRefsModalOpen = false;
 	}
 
 	openSearchPanel(tab?: 'lemma' | 'phrase' | 'corpus') {
@@ -464,7 +548,7 @@ export class ReaderState {
 				this.realignAll();
 			}
 			if (reload)
-				this.loadCurrentChapter();
+				this.reloadActiveView();
 		}
 		return changed;
 	}
@@ -475,7 +559,7 @@ export class ReaderState {
 		this.versionGrid = this.versionGrid.map((row) => [...row, nextVer]);
 		this.gridAlignments = this.gridAlignments.map((row) => [...row, null]);
 		this.syncGridFontScalesShape(this.versionGrid);
-		if (reload) this.loadCurrentChapter();
+		if (reload) this.reloadActiveView();
 	}
 
 	removeColumn(colIndex: number) {
@@ -498,7 +582,7 @@ export class ReaderState {
 		this.versionGrid = [...this.versionGrid, newRow];
 		this.gridAlignments = [...this.gridAlignments, new Array(cols).fill(null)];
 		this.syncGridFontScalesShape(this.versionGrid);
-		this.loadCurrentChapter();
+		this.reloadActiveView();
 	}
 
 	removeRow(rowIndex: number) {
@@ -552,7 +636,7 @@ export class ReaderState {
 		}
 
 		
-		if (reload) this.loadCurrentChapter();
+		if (reload) this.reloadActiveView();
 	}
 
 	cycleHebrewMode() {
@@ -779,7 +863,7 @@ export class ReaderState {
 			this.selectedChapter = resolvedChapter;
 
 			if (realign) this.realignAll();
-			if (reload) await this.loadCurrentChapter();
+			if (reload) await this.reloadActiveView();
 
 			return true;
 		} finally {
@@ -819,6 +903,7 @@ export class ReaderState {
 		}
 
 		if (matchedBook) {
+			this.viewMode = 'chapter';
 			this.selectedBook = matchedBook;
 			const availChapters = getVersionBookChapters(this.selectedVersion, matchedBook);
 			const firstChapter = String(availChapters[0] ?? 1);
@@ -855,6 +940,7 @@ export class ReaderState {
 	
 	async selectChapter(chapter: string, reload=true): Promise<boolean> {
 		let ret = false;
+		this.viewMode = 'chapter';
 		this.selectedChapter = chapter;
 		this.chapterDropdownOpen = false;
 		if (reload) {
@@ -991,9 +1077,13 @@ export class ReaderState {
 		const base = getBaseurl();
 		const searchParams = new URLSearchParams();
 		searchParams.set('version', this.selectedVersion);
-		searchParams.set('book', this.selectedBook);
-		searchParams.set('chapter', this.selectedChapter);
-		searchParams.set('verse', verse);
+		if (this.viewMode === 'custom' && this.customRefsInput.trim()) {
+			searchParams.set('refs', this.customRefsInput.trim());
+		} else {
+			searchParams.set('book', this.selectedBook);
+			searchParams.set('chapter', this.selectedChapter);
+			searchParams.set('verse', verse);
+		}
 		searchParams.set('grid', this.versionGrid.map((row)=>row.join(',')).join("|"));
 		searchParams.set('meditate', meditate ? '1' : '0');
 

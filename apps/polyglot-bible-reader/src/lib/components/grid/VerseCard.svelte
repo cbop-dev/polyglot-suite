@@ -85,7 +85,7 @@
             {#if vData?.omitted}
               <span class="text-sm italic text-ink-soft font-sans" dir="ltr">[Not found in this version.]</span>
             {:else if vData?.verseData?.words || vData?.verseData?.text}
-              {#if readerState.meditationMode}<CopyText tooltip={"Copy URL sharing/bookmarking this verse and view"} btnCssClass={'align-super'} btnSizeCssClass='' showButton={false} supressCopiedMsg={true} copyText={readerState.generatePageStateURL(verseKey)}><span class="text-xs font-greek">{verseKey} </span></CopyText>{/if}
+              {#if readerState.meditationMode}<CopyText tooltip={"Copy URL sharing/bookmarking this verse and view"} btnCssClass={'align-super'} btnSizeCssClass='' showButton={false} supressCopiedMsg={true} copyText={readerState.generatePageStateURL(verseKey)}><span class="text-xs font-greek">{readerState.viewMode === 'custom' ? (vData?.label || verseKey) : verseKey} </span></CopyText>{/if}
               {#if vData?.verseData?.words}
                 {#each vData.verseData.words as w,wIdx}
                   {@const hl = targetLang ? highlightStore.getHighlightForToken(w, targetLang) : null}
