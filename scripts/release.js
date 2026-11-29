@@ -12,7 +12,7 @@ const TAG_STYLE = 'dot';
 
 const TARGETS = {
   suite: { name: 'polyglot-suite', file: 'package.json', tagPrefix: 'suite' },
-  bible: { name: 'polyglot-bible-reader', file: 'apps/polyglot-bible-reader/package.json', tagPrefix: 'bible' },
+  pbr: { name: 'polyglot-bible-reader', file: 'apps/polyglot-bible-reader/package.json', tagPrefix: 'pbr' },
   lex: { name: 'biblical-lexeme-explorer', file: 'apps/biblical-lexeme-explorer/package.json', tagPrefix: 'lex' },
   lexeme: { name: 'biblical-lexeme-explorer', file: 'apps/biblical-lexeme-explorer/package.json', tagPrefix: 'lex' },
   corpora: { 
@@ -27,6 +27,7 @@ const TARGETS = {
   },
   portal: { name: 'portal', file: 'apps/portal/package.json', tagPrefix: 'portal' },
   ui: { name: '@polyglot/ui', file: 'packages/ui/package.json', tagPrefix: 'ui' },
+  bible:{ name: '@packages/bible', file: 'packages/bible/package.json', tagPrefix: 'bible-package' },
   theme: { name: '@polyglot/theme', file: 'packages/theme/package.json', tagPrefix: 'theme' },
   'db-vfs': { name: '@polyglot/db-vfs', file: 'packages/db-vfs/package.json', tagPrefix: 'db-vfs' },
   languages: { name: '@polyglot/ancient-languages', file: 'packages/ancient-languages/package.json', tagPrefix: 'languages' },
