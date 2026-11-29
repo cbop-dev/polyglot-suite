@@ -12,9 +12,9 @@
 		isCriteriaActive,
 		isFormFilterMatch,
 		extractAvailableInflections,
-		resolveCorpus,
 		type InflectionFilterCriteria
 	} from '@polyglot/ancient-languages';
+	import { resolveCorpus } from '@polyglot/bible';
 	import { formatMorphBadges, parseHebrewMorphSegments } from '$lib/utils/morph-utils.js';
 	import {
 		getWordFrequencyByBook,

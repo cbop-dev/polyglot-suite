@@ -1,7 +1,7 @@
 /**
  * Canonical Book Mapping and Normalization Service.
- * Re-exports unified definitions from @polyglot/ancient-languages.
+ * Re-exports unified definitions from @polyglot/bible.
  */
 
-export * from '@polyglot/ancient-languages';
-export type { CanonicalBook as BookDefinition } from '@polyglot/ancient-languages';
+export * from '@polyglot/bible';
+export type { CanonicalBook as BookDefinition } from '@polyglot/bible';

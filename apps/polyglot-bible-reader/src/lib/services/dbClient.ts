@@ -11,7 +11,7 @@ import {
 	CORPUS_ID_TO_VERSION,
 	VERSION_TO_CORPUS_ID,
 	CORPUS_ID_TO_WORK_ID
-} from '@polyglot/ancient-languages';
+} from '@polyglot/bible';
 export { type CorpusId, resolveCorpusId, resolveCorpus, CORPUS_ID_TO_WORK_ID };
 import { myDataSets } from '$lib/config/versions';
 import {

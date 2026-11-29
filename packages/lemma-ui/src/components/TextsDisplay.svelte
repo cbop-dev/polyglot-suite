@@ -1,7 +1,8 @@
 <script lang="ts">
     import { Modal2, CopyText, ArrowUp } from "@polyglot/ui";
     import KwicSnippet from "@polyglot/ancient-languages/KwicSnippet.svelte";
-    import { findAllMatchesInText, getLanguageFontClass, getLanguageDirection, isRtlLanguage, getBookCanonicalIndex as getCanonicalIndexPkg } from "@polyglot/ancient-languages";
+    import { findAllMatchesInText, getLanguageFontClass, getLanguageDirection, isRtlLanguage } from "@polyglot/ancient-languages";
+    import { getBookCanonicalIndex as getCanonicalIndexPkg } from "@polyglot/bible";
     import type { BatchVerseItem, FetchBatchTextsFn, FetchVerseDetailFn } from "../types.js";
 
     let {

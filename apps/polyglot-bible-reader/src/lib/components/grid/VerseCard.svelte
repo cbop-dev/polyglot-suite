@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { getLanguageFontClass, resolveCorpus } from '@polyglot/ancient-languages';
+  import { getLanguageFontClass } from '@polyglot/ancient-languages';
+  import { resolveCorpus } from '@polyglot/bible';
   import { CopyText, LinkIcon } from '@polyglot/lemma-ui';
   import { readerState } from '$lib/stores/readerState.svelte';
   import { formatVerseText } from '$lib/services/bibleDataLoader';

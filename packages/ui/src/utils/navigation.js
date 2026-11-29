@@ -1,4 +1,4 @@
-import * as bibleUtils from '@polyglot/ancient-languages/bible'
+import * as bibleUtils from '@polyglot/bible'
 
 /**
  * Generates a deep link URL into the Polyglot Bible Reader for a given reference and database.

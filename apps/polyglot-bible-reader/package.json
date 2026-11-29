@@ -1,7 +1,7 @@
 {
 	"name": "polyglot-bible-reader",
 	"private": true,
-	"version": "0.3.8",
+	"version": "0.3.9",
 	"repository": {
 		"url": "https://github.com/cbop-dev/polyglot-suite/tree/main/apps/polyglot-bible-reader"
 	},
@@ -60,6 +60,7 @@
 	},
 	"dependencies": {
 		"@polyglot/ancient-languages": "*",
+		"@polyglot/bible": "*",
 		"@polyglot/db-vfs": "*",
 		"@polyglot/lemma-ui": "*",
 		"@polyglot/theme": "*",

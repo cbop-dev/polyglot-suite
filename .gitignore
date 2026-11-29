@@ -57,3 +57,5 @@ Thumbs.db
 .discard/
 
 *.ods#
+
+apps/ancient-corpora-reader/pipeline/data/biblindex-data/

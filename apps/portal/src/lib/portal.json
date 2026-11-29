@@ -61,7 +61,7 @@
         
       ],
       "slug":"synopsis",
-      "externalApp":true,
+      "externalApp":false,
       "url":"https://synopsis.texts.faith"
     }
   }

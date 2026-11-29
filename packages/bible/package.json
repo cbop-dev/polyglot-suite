@@ -1,0 +1,22 @@
+{
+  "name": "@polyglot/bible",
+  "version": "0.1.0",
+  "description": "Canonical Bible book mappings, corpus metadata, and biblical reference parsing utilities for the Polyglot Suite",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./references": "./src/references.ts",
+    "./bookMapping": "./src/bookMapping.ts",
+    "./canonicalBooks": "./src/canonicalBooks.generated.ts",
+    "./corpora": "./src/corpora.generated.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

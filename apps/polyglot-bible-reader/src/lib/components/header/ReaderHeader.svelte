@@ -9,7 +9,7 @@
   import VersionButton from '$lib/components/ui/VersionButton.svelte';
   import { versionGroups, formatVersionLabel, getVersionLanguage, dataSets } from '$lib/config/versions';
   import { formatBookAbbreviation, normalizeBookName } from '$lib/config/bookMapping.js';
-  import { resolveCorpus } from '@polyglot/ancient-languages';
+  import { resolveCorpus } from '@polyglot/bible';
   import { readerState } from '$lib/stores/readerState.svelte';
   import { getLexemeExplorerUrl } from '$lib/utils/navigation';
   //import gridIcon from '$env/static/public'

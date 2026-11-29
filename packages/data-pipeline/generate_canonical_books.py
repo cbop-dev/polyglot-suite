@@ -24,9 +24,9 @@ DB_PATH = PIPELINE_DIR / "build" / "polyglot-working.sqlite3"
 if not DB_PATH.exists():
     DB_PATH = APP_ROOT / "pipeline" / "build" / "polyglot-working.sqlite3"
 TARGET_TS = APP_ROOT / "src" / "lib" / "config" / "canonicalBooks.generated.ts"
-TARGET_PKG_TS = MONOREPO_ROOT / "packages" / "ancient-languages" / "src" / "bible" / "canonicalBooks.generated.ts"
+TARGET_PKG_TS = MONOREPO_ROOT / "packages" / "bible" / "src" / "canonicalBooks.generated.ts"
 TARGET_CORP_TS = APP_ROOT / "src" / "lib" / "config" / "corpora.generated.ts"
-TARGET_PKG_CORP_TS = MONOREPO_ROOT / "packages" / "ancient-languages" / "src" / "bible" / "corpora.generated.ts"
+TARGET_PKG_CORP_TS = MONOREPO_ROOT / "packages" / "bible" / "src" / "corpora.generated.ts"
 
 # Standard UI Abbreviations for all 90 canonical books
 STANDARD_ABBREVS = {

@@ -1,6 +1,6 @@
 {
   "name": "polyglot-suite",
-  "version": "0.6.43",
+  "version": "0.6.44",
   "private": true,
   "description": "Monorepo workspace for ancient language readers and linguistic toolkits",
   "workspaces": [
@@ -49,7 +49,7 @@
     "test:bible": "npm --workspace=polyglot-bible-reader run test",
     "test:lexeme": "npm --workspace=biblical-lexeme-explorer run test",
     "test:corpora": "npm --workspace=ancient-corpora-reader test",
-    "test:packages": "npx vitest run --config packages/ancient-languages/vite.config.ts packages/ancient-languages && npx vitest packages/db-vfs --run && npx vitest packages/ui --run",
+    "test:packages": "npx vitest run --config packages/ancient-languages/vite.config.ts packages/ancient-languages && npx vitest run --config packages/bible/vite.config.ts packages/bible && npx vitest packages/db-vfs --run && npx vitest packages/ui --run",
     "status:db:gh": "node scripts/status_db.js",
     "status:db": "node scripts/status_db.js",
     "pull:db": "node scripts/sync_db.js --pull",

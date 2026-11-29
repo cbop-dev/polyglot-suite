@@ -15,7 +15,7 @@ export interface LemmaFilterResult {
 	totalFound: number;
 }
 
-import { resolveCorpus, CORPORA_METADATA } from '@polyglot/ancient-languages';
+import { resolveCorpus, CORPORA_METADATA } from '@polyglot/bible';
 
 export type SupportedSearchCorpus = 'wlc' | 'ognt' | 'sblgnt' | 'swete_lxx' | 'peshitta';
 

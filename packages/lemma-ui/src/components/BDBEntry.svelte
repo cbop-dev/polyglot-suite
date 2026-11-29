@@ -1,7 +1,7 @@
 
 <script>
-    import { bibleRefReverseLookupHash } from '@polyglot/ancient-languages';
-	import * as bibleUtils from '@polyglot/ancient-languages/bible';
+    import { bibleRefReverseLookupHash } from '@polyglot/bible';
+	import * as bibleUtils from '@polyglot/bible';
 /**
  * NB: this component should probably be re-drawn when lemma info changes, i.e., surrounded in {#key lemma}..{/key}
 */

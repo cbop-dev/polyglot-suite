@@ -9,7 +9,7 @@ import {
   ALL_BIBLE_VERSIONS,
   resolveCorpusId,
   resolveCorpus
-} from "@polyglot/ancient-languages";
+} from "@polyglot/bible";
 
 export {
   type CorpusMetadata,

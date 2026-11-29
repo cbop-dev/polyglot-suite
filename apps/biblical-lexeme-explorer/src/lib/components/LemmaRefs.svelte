@@ -9,7 +9,7 @@
 	import BookOpenSvg from '@polyglot/ui/components/icons/book-open.svg';
 	import * as BibleUtils from '$lib/utils/bible-utils.js';
 	import { getReaderVerseUrl } from '$lib/utils/navigation.js';
-	import { getBookCanonicalIndex } from '@polyglot/ancient-languages';
+	import { getBookCanonicalIndex } from '@polyglot/bible';
 
 	/**
 	 * @type {{
