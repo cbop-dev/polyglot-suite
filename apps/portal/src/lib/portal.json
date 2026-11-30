@@ -69,7 +69,7 @@
       ],
       "slug":"synopsis",
       "icon": "/icons/synopsis.png",
-      "externalApp":false,
+      "externalApp":true,
       "url":"https://synopsis.texts.faith"
     }
   }
