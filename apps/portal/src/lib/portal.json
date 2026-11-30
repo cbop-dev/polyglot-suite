@@ -8,6 +8,7 @@
   "appsInfo": {
      "polyglot-bible-reader": {
       "title": "Polyglot Bible Reader",
+      "shortDescription": "View several versions of the Bible in parallel.",
       "description": "A Bible reader which places various ancient and modern versions/languages side-by-side (or in a grid),  with lemma information including LSJ (Greek) & BDB (Hebrew) lexicon entries, word usage statistics, concordance lookup, and lexeme highlighting. Includes a distraction-free 'Meditation Mode'.",
       "tags": [
         "Hebrew MT (WLC)",
@@ -24,11 +25,13 @@
         "Vamvas Modern Greek 1850"
       ],
       "slug": "bible",
+      "icon": "icon-512.png",
       "externalApp":false
     }, 
     "biblical-lexeme-explorer": {
 
       "title": "Biblical Lexeme Explorer",
+      "shortDescription": "Hebrew and Greek word definitions and statistics.",
       "description": "Lexical exploration tool for biblical languages, providing detailed information on lexemes, their occurrences in a Bible version, and related linguistic data.",
       "tags": [
         "Lexical Analysis",
@@ -37,11 +40,13 @@
         "Biblical Studies"
       ],
       "slug": "lexemes",
+      "icon": "icon-512.png",
       "externalApp":false
     },
    
     "ancient-corpora-reader": {
       "title": "Ancient Corpora Reader",
+      "shortDescription": "Read ancient Jewish (Philo & Josephus) and patristic texts in Greek/Latin and English.",
       "description": "Greek/English parallel reader for a several 1st-2nd century Jewish and Christian texts. Currently includes: the Apostolic Fathers, Philo of Alexandria, and Flavius Josephus. Includes lexeme searches and LSJ lexicon entries.)",
       "tags": [
         "Apostolic Fathers",
@@ -50,10 +55,12 @@
         "LSJ Lexicon"
       ],
       "slug":"corpora",
+      "icon": "icon-512.png",
       "externalApp":false
     },
     "synoptic-viewer": {
       "title": "Synoptic Viewer",
+      "shortDescription": "Compare parallel gospel passages.",
       "description": "NT Gospels synoptic viewer for comparing parallel passages in the Gospels, and the NT, based on the alignment of Kurt Aland's Synopsis Quattuor Evangeliorum. Offers automatic highlighting and identical and similar phrases, lexeme info including word statistics, and occurrences.",
       "tags": [
         "NT",
@@ -61,6 +68,7 @@
         
       ],
       "slug":"synopsis",
+      "icon": "/icons/synopsis.png",
       "externalApp":false,
       "url":"https://synopsis.texts.faith"
     }

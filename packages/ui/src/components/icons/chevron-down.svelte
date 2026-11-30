@@ -1,12 +1,22 @@
 <script>
-	let { onclick = () => {}, styleclasses = ['inline'] } = $props();
+let { 
+	onclick = () => {},
+	 styleclasses = ['inline'],
+	 width=24,
+	 height=24,
+	 tooltip=''
+ } = $props();
+
+
 </script>
 
-<svg
+<div title={tooltip}>
+<svg 
 	xmlns="http://www.w3.org/2000/svg"
+
 	{onclick}
-	width="24"
-	height="24"
+	{width}
+	{height}
 	viewBox="0 0 24 24"
 	fill="none"
 	stroke="currentColor"
@@ -16,3 +26,5 @@
 	class="feather feather-chevron-down {styleclasses.join(' ')}"
 	><polyline points="6 9 12 15 18 9"></polyline></svg
 >
+</div>
+

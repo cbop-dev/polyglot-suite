@@ -73,9 +73,11 @@ export interface PortalAppItem {
 	id: string;
 	slug: string;
 	title: string;
+	shortDescription?:string;
 	description: string;
 	tags: string[];
 	url: string;
+	icon?: string;
 }
 
 export const load: PageServerLoad = async () => {
@@ -105,13 +107,21 @@ export const load: PageServerLoad = async () => {
 						? defaultRelative
 						: (envKey && process.env[envKey]) || defaultRelative;
 			
+			const icon = appInfo.icon
+				? appInfo.icon.startsWith('/') || /^https?:\/\//.test(appInfo.icon)
+					? appInfo.icon
+					: `${url.replace(/\/?$/, '/')}${appInfo.icon}`
+				: undefined;
+
 			apps.push({
 				id: appName,
 				slug: appInfo.slug,
 				title: appInfo.title,
 				description: appInfo.description,
+				shortDescription: appInfo.shortDescription,
 				tags: appInfo.tags || [],
-				url
+				url,
+				icon
 			});
 		}
 

@@ -19,6 +19,17 @@ export const READER_HOTKEYS: HotkeyAction[] = [
 		}
 	},
 	{
+		id: 'toggle-customref-modal',
+		name: 'Toggle Custom Bible References Modal',
+		description: 'Show or hide the custom bible references modal',
+		category: 'View',
+		keys: ['u'],
+		preventDefault: true,
+		action: (state) => {
+			state.customRefsModalOpen = true;
+		}
+	},
+	{
 		id: 'toggle-grid-header',
 		name: 'Toggle Grid Headers',
 		description: 'Show or hide the grid column header controls',
