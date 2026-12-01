@@ -2,8 +2,10 @@
   import { versionGroups, formatVersionLabel } from '$lib/config/versions';
   import { readerState } from '$lib/stores/readerState.svelte';
   import { size } from '@polyglot/theme';
+  import GridPresetsModal from './GridPresetsModal.svelte';
 
   let openFontPopoverKey = $state<string | null>(null);
+  let showPresetsModal = $state(false);
 
   function toggleFontPopover(key: string, e: MouseEvent) {
     e.stopPropagation();
@@ -43,6 +45,15 @@ pb-2.5 border-b border-rule z-20 shadow-xs">
         {readerState.versionGrid[0]?.length || 0} {size.current!='base' ? (readerState.versionGrid[0]?.length === 1 ? 'Col' : 'Cols') : '' }</strong>
     </span>
     <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="px-2.5 py-1 rounded border border-rule hover:bg-rule active:scale-95 cursor-pointer flex items-center gap-1 text-xs font-medium text-ink transition-transform"
+        onclick={() => (showPresetsModal = !showPresetsModal)}
+        title="Choose a grid layout preset"
+        aria-expanded={showPresetsModal}
+      >
+        Presets
+      </button>
       <button 
         type="button"
         class="px-2.5 py-1 rounded border border-rule hover:bg-rule active:scale-95 cursor-pointer flex items-center gap-1 text-xs font-medium text-ink transition-transform"
@@ -200,6 +211,9 @@ pb-2.5 border-b border-rule z-20 shadow-xs">
     </div>
   {/each}
 </div>
+
+<GridPresetsModal bind:showModal={showPresetsModal} />
+
 <style>
 
 
