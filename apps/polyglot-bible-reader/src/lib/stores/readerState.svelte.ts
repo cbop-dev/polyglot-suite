@@ -15,6 +15,7 @@ import { isValidVersion, availableBibles,dataSets,getCorrectVersionName } from '
 import {page} from "$app/state";
 import { getBaseurl } from '$lib/utils/ui-utils';
 import { highlightStore } from '$lib/stores/highlightStore.svelte';
+import { inferPresetTestament, type GridPreset } from '$lib/config/gridPresets';
 import {
 	getLemma,
 	getLemmaTotalCount,
@@ -75,6 +76,8 @@ export class ReaderState {
 	selectedSyriacFont = $state<string>('Estrangelo Marcus');
 	availableSyriacFonts = $state<SyriacFontOption[]>([]);
 	gridHeaderExpanded = $state<boolean>(false);
+	showGridPresets = $state<boolean>(false);
+	customGridPresets = $state<GridPreset[]>(this.loadCustomGridPresets());
 	
 	loadedBooks = $state<Record<string, any>>({});
 	chapterDataByVerse = $state<Record<string, Record<string, VerseDataItem>>>({});
@@ -591,6 +594,97 @@ export class ReaderState {
 		this.gridAlignments = this.gridAlignments.filter((_, idx) => idx !== rowIndex);
 		this.gridFontScales = this.gridFontScales.filter((_, idx) => idx !== rowIndex);
 		this.saveGridFontScales();
+	}
+
+	transposeGrid() {
+		if (this.versionGrid.length === 0) return;
+		const maxCols = Math.max(...this.versionGrid.map((r) => r.length));
+		if (this.versionGrid.length === 1 && maxCols <= 1) return;
+
+		const nextGrid: string[][] = [];
+		const nextAlignments: (('left' | 'right') | null)[][] = [];
+		const nextScales: number[][] = [];
+
+		for (let c = 0; c < maxCols; c++) {
+			const gridRow: string[] = [];
+			const alignRow: (('left' | 'right') | null)[] = [];
+			const scaleRow: number[] = [];
+
+			for (let r = 0; r < this.versionGrid.length; r++) {
+				if (c < this.versionGrid[r].length) {
+					gridRow.push(this.versionGrid[r][c]);
+					alignRow.push(this.gridAlignments[r]?.[c] ?? null);
+					scaleRow.push(this.gridFontScales[r]?.[c] ?? 1);
+				}
+			}
+
+			if (gridRow.length > 0) {
+				nextGrid.push(gridRow);
+				nextAlignments.push(alignRow);
+				nextScales.push(scaleRow);
+			}
+		}
+
+		this.versionGrid = nextGrid;
+		this.gridAlignments = nextAlignments;
+		this.gridFontScales = nextScales;
+		this.saveGridFontScales();
+	}
+
+	private static readonly CUSTOM_GRID_PRESETS_KEY = 'biblical_custom_grid_presets';
+
+	private loadCustomGridPresets(): GridPreset[] {
+		if (typeof localStorage === 'undefined') return [];
+		try {
+			const raw = localStorage.getItem(ReaderState.CUSTOM_GRID_PRESETS_KEY);
+			if (!raw) return [];
+			const parsed = JSON.parse(raw);
+			if (!Array.isArray(parsed)) return [];
+			return parsed.filter(
+				(item): item is GridPreset =>
+					item &&
+					typeof item.name === 'string' &&
+					Array.isArray(item.layout) &&
+					item.layout.every((row: unknown) => Array.isArray(row) && row.every((c) => typeof c === 'string'))
+			);
+		} catch {
+			return [];
+		}
+	}
+
+	private persistCustomGridPresets() {
+		if (typeof localStorage === 'undefined') return;
+		try {
+			localStorage.setItem(ReaderState.CUSTOM_GRID_PRESETS_KEY, JSON.stringify(this.customGridPresets));
+		} catch {
+			// Ignore storage quota / privacy errors
+		}
+	}
+
+	saveCustomGridPreset(name: string): boolean {
+		const trimmed = name.trim();
+		if (!trimmed) return false;
+		const layout = this.versionGrid.map((row) => [...row]);
+		const preset: GridPreset = {
+			name: trimmed,
+			testament: inferPresetTestament(layout),
+			layout
+		};
+		const existingIdx = this.customGridPresets.findIndex(
+			(p) => p.name.toLowerCase() === trimmed.toLowerCase()
+		);
+		if (existingIdx >= 0) {
+			this.customGridPresets = this.customGridPresets.map((p, idx) => (idx === existingIdx ? preset : p));
+		} else {
+			this.customGridPresets = [preset, ...this.customGridPresets];
+		}
+		this.persistCustomGridPresets();
+		return true;
+	}
+
+	deleteCustomGridPreset(name: string) {
+		this.customGridPresets = this.customGridPresets.filter((p) => p.name !== name);
+		this.persistCustomGridPresets();
 	}
 
 	realignAll(){

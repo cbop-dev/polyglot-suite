@@ -553,4 +553,55 @@ describe('realign cell', ()=>{
             expect(rs.viewMode).toBe('chapter');
         });
     });
+
+    describe('transposeGrid and customGridPresets', () => {
+        it('transposes versionGrid, gridAlignments, and gridFontScales', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [
+                ['BHS', 'LXX', 'Vulgate'],
+                ['WEB', 'Brenton', 'Douay']
+            ];
+            rs.gridAlignments = [
+                ['right', 'left', 'left'],
+                ['left', 'left', 'left']
+            ];
+            rs.gridFontScales = [
+                [1.1, 1.0, 0.9],
+                [1.0, 0.95, 0.85]
+            ];
+
+            rs.transposeGrid();
+
+            expect(rs.versionGrid).toEqual([
+                ['BHS', 'WEB'],
+                ['LXX', 'Brenton'],
+                ['Vulgate', 'Douay']
+            ]);
+            expect(rs.gridAlignments).toEqual([
+                ['right', 'left'],
+                ['left', 'left'],
+                ['left', 'left']
+            ]);
+            expect(rs.gridFontScales).toEqual([
+                [1.1, 1.0],
+                [1.0, 0.95],
+                [0.9, 0.85]
+            ]);
+        });
+
+        it('saves and deletes custom grid presets with inferred testament', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [
+                ['BHS', 'LXX'],
+                ['WEB', 'Brenton']
+            ];
+
+            expect(rs.saveCustomGridPreset('   ')).toBe(false);
+            expect(rs.saveCustomGridPreset('My OT Grid')).toBe(true);
+            expect(rs.customGridPresets.some((p) => p.name === 'My OT Grid' && p.testament === 'ot')).toBe(true);
+
+            rs.deleteCustomGridPreset('My OT Grid');
+            expect(rs.customGridPresets.some((p) => p.name === 'My OT Grid')).toBe(false);
+        });
+    });
 });

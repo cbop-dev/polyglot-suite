@@ -12,6 +12,7 @@
   import { resolveCorpus } from '@polyglot/bible';
   import { readerState } from '$lib/stores/readerState.svelte';
   import { getLexemeExplorerUrl } from '$lib/utils/navigation';
+  import { findTopmostDiv } from '$lib/utils/ui-utils';
   //import gridIcon from '$env/static/public'
   //import { expandRefs } from '$lib/utils/bible-utils';
   import GridButtonReactive from '../ui/grid-button-reactive.svelte';
@@ -20,6 +21,24 @@
   import { theme,size } from '@polyglot/theme';
   
   let displayedLanguages: string[]=$derived(Array.from(new Set(readerState.visibleVersions.map((v)=>getVersionLanguage(v)))));
+  let linkCopied = $state(false);
+  let copyTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  async function copyShareLink() {
+    const topDiv = findTopmostDiv('.verse-card');
+    const verse = topDiv?.id ? topDiv.id.replace('verse-', '') || '1' : '1';
+    const url = readerState.generatePageStateURL(verse);
+    try {
+      await navigator.clipboard.writeText(url);
+      linkCopied = true;
+      if (copyTimeout) clearTimeout(copyTimeout);
+      copyTimeout = setTimeout(() => {
+        linkCopied = false;
+      }, 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  }
   //$inspect('readerState.visibleVersions',readerState.visibleVersions);
 
   //$inspect('reader.showGridHeader', readerState.showGridHeader);
@@ -196,7 +215,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 
   
   <!-- top left of header: Logo/title, version, info-->
-  <div class="flex items-center gap-2 sm:gap-3 md:gap-4 min-w-0 mr-10 max-w-5/12">
+  <div class="flex items-center gap-2 sm:gap-3 md:gap-4 min-w-0 mr-2 xl:mr-10 xl:max-w-5/12">
     <a href={resolve('/')} class="" target="_blank"  >
     <img
       src={siteLogo}
@@ -205,9 +224,9 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
     /></a>
     {#if !readerState.meditationMode}
     <div class="min-w-0">
-      <h1 class="text-sm min-[360px]:text-base min-[410px]:text-lg sm:text-xl lg:text-4xl font-bold tracking-tight inline-flex items-center flex-wrap gap-x-1 sm:gap-x-1.5">
+      <h1 class="text-sm min-[360px]:text-base min-[410px]:text-md sm:text-lg lg:text-4xl font-bold tracking-tight sm:inline-flex items-center flex-wrap gap-x-1 sm:gap-x-1.5">
         <span class="truncate sm:whitespace-normal hidden sm:inline">
-          <span class="hidden md:inline">Polyglot</span> Bible Reader
+          Polyglot Bible <span class="hidden lg:inline"> Reader</span> 
         </span>
         
         <span class="{readerState.gridHeaderExpanded? '' : 'hidden'} sm:inline-flex items-center flex-shrink-0">
@@ -275,7 +294,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 
       
     <!--Meditation Mode button!-->
-  <div class="lg:absolute md:left-1/2 lg:-translate-x-1/2 lg:justify-center
+  <div class="xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:justify-center
   {readerState.meditationMode ? 'absolute left-1/2 -translate-x-1/2 justify-center -translate-y-1 sm:-translate-y-1':''}">
       <div class="relative ml-1">
       <label class="hidden {readerState.meditationMode? '': 'lg:block'} text-xs font-bold mb-1 text-center text-ink-soft" for="meditation-mode-button">Med.</label>
@@ -297,22 +316,63 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
     </div>
   </div>
   <!-- spacer:-->
-<div class="hidden lg:block lg:min-w-1/12 max-w-1/12"></div>
+<div class="hidden xl:block xl:min-w-1/12 xl:max-w-1/12"></div>
 <!-- show book / chapter in meditation mode-->
 {#if readerState.meditationMode}
-<div class="absolute right-1 max-w-44 sm:max-w-xs truncate"><h2 class="inline block text-md/1 sm:text-lg/1 leading-0 font-bold ">{readerState.viewMode === 'custom' ? (readerState.customRefsInput || 'Custom Refs') : `${formatBookAbbreviation(readerState.selectedBook)} ${readerState.selectedChapter}`}</h2>
-  {#if size.current!='base'} <br class="leading-0"/><span class="text-xs leading-0">({readerState.visibleVersions.join('/') })</span>{/if}
+<div class="absolute right-1 max-w-52 sm:max-w-sm flex items-center gap-1.5">
+  <div class="truncate">
+    <h2 class="inline block text-md/1 sm:text-lg/1 leading-0 font-bold ">{readerState.viewMode === 'custom' ? (readerState.customRefsInput || 'Custom Refs') : `${formatBookAbbreviation(readerState.selectedBook)} ${readerState.selectedChapter}`}</h2>
+    {#if size.current!='base'} <br class="leading-0"/><span class="text-xs leading-0">({readerState.visibleVersions.join('/') })</span>{/if}
+  </div>
+  <button
+    type="button"
+    class="h-[26px] min-w-[26px] px-1.5 rounded border border-rule bg-page text-ink-soft hover:text-ink hover:bg-rule flex items-center justify-center cursor-pointer transition-colors shrink-0 shadow-2xs"
+    onclick={copyShareLink}
+    title={linkCopied ? 'Link copied!' : 'Copy shareable link to current view'}
+    aria-label="Copy shareable link to current view"
+  >
+    {#if linkCopied}
+      <span class="text-xs font-bold text-green-600 dark:text-green-400">✓</span>
+    {:else}
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>
+    {/if}
+  </button>
 </div>
 {/if}
   <!-- Right side: diacritics, version, book, chapter, and verse buttson-->
   <div id="header-book-chapter-verse-selector" 
   class="lg:ml-4 {readerState.meditationMode ? '':'flex gap-1'} flex-wrap sm:gap-2.5 bg-page p-1 sm:p-2.5  
-  rounded shadow-xs sm:shadow items-center flex-shrink-0 break-all lg:max-w-5/12" onclick={(e) => e.stopPropagation()}>
+  rounded shadow-xs sm:shadow items-center flex-shrink-0 break-all xl:max-w-5/12" onclick={(e) => e.stopPropagation()}>
     
 
     {#if !readerState.meditationMode}
+    <!-- Share / Copy Link -->
+    <div class="relative">
+      <label class="hidden lg:block text-xs font-bold mb-1 text-center text-ink-soft" for="header-copy-link-button">Link</label>
+      <button
+        id="header-copy-link-button"
+        type="button"
+        class="h-[26px] min-w-[28px] sm:h-[38px] sm:min-w-[38px] px-1 sm:px-2 rounded border border-rule bg-page text-ink-soft hover:bg-rule hover:text-ink flex items-center justify-center cursor-pointer transition-colors duration-150 focus:outline-none focus:ring-1 focus:ring-blue-500 shadow-xs sm:shadow-sm"
+        onclick={copyShareLink}
+        title={linkCopied ? 'Link copied!' : 'Copy shareable link to current view (including grid & highlights)'}
+        aria-label="Copy shareable link to current view"
+      >
+        {#if linkCopied}
+          <span class="text-xs sm:text-sm font-bold text-green-600 dark:text-green-400">✓</span>
+        {:else}
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        {/if}
+      </button>
+    </div>
+
     <!-- Diacritic Controls -->
-     <div class="sm:flex flex-row flex-nowrap sm:relative {readerState.showGridHeader ? 'flex' : 'hidden'} ">
+     <div id="header-diacritic-controls" class="lg:flex flex-row flex-nowrap lg:relative {readerState.showGridHeader ? 'flex' : 'hidden'} ">
      
       
       <div class="relative mr-1">
@@ -333,7 +393,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
         </button>
       </div>
      
-    
+      
       {#if displayedLanguages.includes("Hebrew")}
       <div class="{readerState.visibleVersions.includes("BHS") ? 'relative' : 'hidden'}">
         <label class="hidden lg:block text-xs font-bold mb-1 text-center text-ink-soft" for="hebrew-diacritics">Heb</label>
@@ -405,7 +465,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
         <label class="hidden  text-sm font-bold mb-1 lg:block">Version</label>
         <button 
           aria-label="Select version"
-          class="border border-rule rounded p-1 sm:p-2 w-16 sm:w-20 md:w-24 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
+          class="border border-rule rounded p-1 sm:p-2 w-16 sm:w-20 md:w-20 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
           onclick={(e) => {  e.stopPropagation(); const prev = readerState.versionDropdownOpen; readerState.closeAllPopups(); readerState.versionDropdownOpen = !prev; }}
         >
           <span class="truncate">{readerState.selectedVersion}</span>
@@ -510,7 +570,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
         <label class="hidden lg:block text-sm font-bold mb-1">Book</label>
         <button 
           aria-label="Select book"
-          class="border border-rule rounded p-1 sm:p-2 w-[4.5rem] sm:w-28 lg:w-32 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
+          class="border border-rule rounded p-1 sm:p-2 w-[4.5rem] sm:w-22 lg:w-24 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
           onclick={(e) => { e.stopPropagation(); const prev = readerState.bookDropdownOpen; readerState.closeAllPopups(); readerState.bookDropdownOpen = !prev; }}
         >
           <span class="truncate">{formatBookAbbreviation(readerState.selectedBook)}</span>
@@ -558,7 +618,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
         <button 
           id="chapter"
           aria-label="Select chapter"
-          class="border border-rule rounded p-1 sm:p-2 w-12 sm:w-15 lg:w-20 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
+          class="border border-rule rounded p-1 sm:p-2 w-12 sm:w-14 lg:w-14 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
           onclick={(e) => { e.stopPropagation(); const prev = readerState.chapterDropdownOpen; readerState.closeAllPopups(); readerState.chapterDropdownOpen = !prev; }}
         >
           <span class="truncate">{readerState.selectedChapter}</span>

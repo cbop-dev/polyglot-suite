@@ -5,7 +5,9 @@
   import GridPresetsModal from './GridPresetsModal.svelte';
 
   let openFontPopoverKey = $state<string | null>(null);
-  let showPresetsModal = $state(false);
+  const isSingleCell = $derived(
+    readerState.versionGrid.length <= 1 && (readerState.versionGrid[0]?.length ?? 0) <= 1
+  );
 
   function toggleFontPopover(key: string, e: MouseEvent) {
     e.stopPropagation();
@@ -48,11 +50,21 @@ pb-2.5 border-b border-rule z-20 shadow-xs">
       <button
         type="button"
         class="px-2.5 py-1 rounded border border-rule hover:bg-rule active:scale-95 cursor-pointer flex items-center gap-1 text-xs font-medium text-ink transition-transform"
-        onclick={() => (showPresetsModal = !showPresetsModal)}
-        title="Choose a grid layout preset"
-        aria-expanded={showPresetsModal}
+        onclick={() => (readerState.showGridPresets = !readerState.showGridPresets)}
+        title="Choose or save a grid layout preset (p)"
+        aria-expanded={readerState.showGridPresets}
       >
         Presets
+      </button>
+      <button
+        type="button"
+        disabled={isSingleCell}
+        class="px-2.5 py-1 rounded border border-rule hover:bg-rule active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-xs font-medium text-ink transition-transform"
+        onclick={() => readerState.transposeGrid()}
+        title="Swap grid rows and columns"
+        aria-label="Transpose grid rows and columns"
+      >
+        <span>⇄</span>{@render notBase(' Transpose')}
       </button>
       <button 
         type="button"
@@ -212,7 +224,7 @@ pb-2.5 border-b border-rule z-20 shadow-xs">
   {/each}
 </div>
 
-<GridPresetsModal bind:showModal={showPresetsModal} />
+<GridPresetsModal />
 
 <style>
 

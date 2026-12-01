@@ -41,6 +41,17 @@ export const READER_HOTKEYS: HotkeyAction[] = [
 		}
 	},
 	{
+		id: 'toggle-grid-presets',
+		name: 'Toggle Grid Layout Presets',
+		description: 'Show or hide the grid layout presets modal',
+		category: 'View',
+		keys: ['p'],
+		preventDefault: true,
+		action: (state) => {
+			state.showGridPresets = !state.showGridPresets;
+		}
+	},
+	{
 		id: 'next-chapter',
 		name: 'Next Chapter',
 		description: 'Advance to the next chapter in the current book',
