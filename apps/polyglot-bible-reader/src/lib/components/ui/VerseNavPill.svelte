@@ -3,12 +3,15 @@
   import { formatCustomVerseKey } from '@polyglot/bible';
 
   let {
-    verses = []
+    verses = [],
+    verseLabels = {}
   }: {
     verses?: string[];
+    verseLabels?: Record<string, string>;
   } = $props();
 
   function formatPillVerse(v: string): string {
+    if (verseLabels[v]) return verseLabels[v];
     if (v && /^[A-Za-z0-9]+-\d+-/.test(v)) {
       return formatCustomVerseKey(v);
     }

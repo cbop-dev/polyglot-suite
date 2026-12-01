@@ -66,6 +66,18 @@ export const GRID_PRESETS: GridPreset[] = [
       ['WEB', 'Douay', 'KJV']
     ]
   },
+    {
+    name: 'NT: Ancient Greek editions',
+    description: 'Compare the SBLGNT and Open GNT texts side by side',
+    testament: 'nt',
+    layout: [['SBLGNT', 'OpenGNT']]
+  },
+  {
+    name: 'NT: Ancient and Modern Greek',
+    description: 'Compare the SBLGNT, Open GNT, and modern Greek texts side by side',
+    testament: 'nt',  
+    layout: [['SBLGNT', 'OpenGNT', 'vamvas']]
+  },
   {
     name: 'Latin & English',
     description: 'Clementine Vulgate alongside Douay-Rheims',

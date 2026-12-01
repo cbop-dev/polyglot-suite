@@ -696,6 +696,59 @@ export async function getChapterVerses(
 	return [];
 }
 
+export interface NativeCoordRow {
+	std_book: string;
+	std_chapter: number;
+	std_verse: number;
+	std_subverse: string | null;
+	native_chapter: number;
+	native_verse: number;
+	native_subverse: string | null;
+}
+
+/**
+ * Resolves a version's native (book, chapter) to its aligned standard hub coordinates (std_book, std_chapter, std_verse).
+ * Uses idx_text_units_native(corpus_id, native_book, native_chapter, native_verse) for fast index-covered lookups.
+ */
+export async function getNativeChapterCoords(
+	bookIdentifier: string,
+	nativeChapter: number,
+	version: string
+): Promise<NativeCoordRow[]> {
+	const corpusId = VERSION_MAP[version] || version.toLowerCase();
+	const stdBook = resolveBookCode(bookIdentifier, version);
+	const nativeBook = getBookForVersion(bookIdentifier, version) || stdBook;
+	if (!corpusId || (!nativeBook && !stdBook)) return [];
+
+	try {
+		if (nativeBook) {
+			const rows = await query<NativeCoordRow>(
+				`SELECT std_book, std_chapter, std_verse, std_subverse, native_chapter, native_verse, native_subverse
+				FROM text_units
+				WHERE corpus_id = ? AND native_book = ? AND native_chapter = ?
+				ORDER BY native_verse, native_subverse, id`,
+				[corpusId, nativeBook, nativeChapter]
+			);
+			if (rows && rows.length > 0) return rows;
+		}
+
+		if (stdBook) {
+			const rows = await query<NativeCoordRow>(
+				`SELECT std_book, std_chapter, std_verse, std_subverse, native_chapter, native_verse, native_subverse
+				FROM text_units
+				WHERE corpus_id = ? AND std_book = ? AND native_chapter = ?
+				ORDER BY native_verse, native_subverse, id`,
+				[corpusId, stdBook, nativeChapter]
+			);
+			if (rows && rows.length > 0) return rows;
+		}
+	} catch (e) {
+		console.warn(`[dbClient] Failed to resolve native coords for ${version} ${bookIdentifier} ${nativeChapter}:`, e);
+	}
+
+	return [];
+}
+
 /**
  * Fetch word tokens for given work unit IDs.
  * Queries tokens_json from text_units directly.

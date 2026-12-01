@@ -116,7 +116,15 @@ function reloadChapter(){
 		}
 
 		for (const sec of sections) {
-			sec.label = formatCustomBookSection(sec.keys);
+			const nativeKeys = sec.keys.map((vk) => {
+				const primaryLabel = readerState.chapterDataByVerse[vk]?.[readerState.selectedVersion]?.label;
+				const m = primaryLabel?.match(/(\d+):(\d+[a-z]?)$/);
+				if (m) {
+					return `${sec.bookCode}-${m[1]}-${m[2]}`;
+				}
+				return vk;
+			});
+			sec.label = formatCustomBookSection(nativeKeys);
 		}
 		return sections;
 	});
@@ -194,7 +202,12 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
     </div>
 </div>
 
-<VerseNavPill verses={readerState.verseKeys} />
+<VerseNavPill
+    verses={readerState.verseKeys}
+    verseLabels={readerState.viewMode === 'custom'
+        ? Object.fromEntries(readerState.verseKeys.map((vk) => [vk, readerState.getCustomVerseDisplayLabel(vk)]))
+        : {}}
+/>
 {/if}
 </main>
 </div>

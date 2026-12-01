@@ -7,9 +7,10 @@ import {
 	loadChaptersForBook,
 	loadCustomRefsFromDb,
 	verifyCustomRefsForVersion,
-	type RefValidationResult
+	type RefValidationResult,
+	type ResolvedRefItem
 } from '$lib/services/bibleDataLoader';
-import { parseBibleRefs, type ParsedRefItem } from '@polyglot/bible';
+import { parseBibleRefs, formatCustomVerseKey } from '@polyglot/bible';
 //import { availableBibles } from '$lib/services/bible-datasets';
 import { isValidVersion, availableBibles,dataSets,getCorrectVersionName } from '$lib/config/versions'
 import {page} from "$app/state";
@@ -90,7 +91,7 @@ export class ReaderState {
 	showGridHeader=$derived(this.gridHeaderExpanded && !this.meditationMode);
 	viewMode = $state<'chapter' | 'custom'>('chapter');
 	customRefsInput = $state<string>('');
-	customRefsItems = $state<ParsedRefItem[]>([]);
+	customRefsItems = $state<ResolvedRefItem[]>([]);
 	// Modal / popup toggles
 	versionDropdownOpen = $state<boolean>(false);
 	bookDropdownOpen = $state<boolean>(false);
@@ -221,6 +222,16 @@ export class ReaderState {
 			isDivergent: false,
 			verseData: undefined
 		};
+	}
+
+	/**
+	 * Returns the human-readable citation for a custom verse key in the currently selected version
+	 * (e.g. "Ps 39:7" when BHS is selected for std key "PSA-39-6").
+	 */
+	getCustomVerseDisplayLabel(verseKey: string): string {
+		const primaryLabel = this.chapterDataByVerse[verseKey]?.[this.selectedVersion]?.label;
+		if (primaryLabel) return primaryLabel;
+		return formatCustomVerseKey(verseKey);
 	}
 
 	/**
@@ -361,7 +372,7 @@ export class ReaderState {
 		return this.loadCurrentChapter(realign);
 	}
 
-	async loadCustomRefsItems(items: ParsedRefItem[], realign = true) {
+	async loadCustomRefsItems(items: ResolvedRefItem[], realign = true) {
 		const seq = ++this._loadSeq;
 		this.isLoading = true;
 		this.loadingMessage = 'Loading custom references...';

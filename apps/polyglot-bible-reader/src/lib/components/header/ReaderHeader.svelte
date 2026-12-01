@@ -153,8 +153,9 @@
     if (!q) return readerState.verseKeys;
     if (readerState.viewMode === 'custom') {
       return readerState.verseKeys.filter((v) => {
-        const label = formatCustomVerseKey(v).toLowerCase();
-        return label.includes(q) || v.toLowerCase().includes(q);
+        const label = readerState.getCustomVerseDisplayLabel(v).toLowerCase();
+        const stdLabel = formatCustomVerseKey(v).toLowerCase();
+        return label.includes(q) || stdLabel.includes(q) || v.toLowerCase().includes(q);
       });
     }
     const starts = readerState.verseKeys.filter((v) => v.startsWith(q));
@@ -168,13 +169,11 @@
     const byHeading = new Map<string, { key: string; verseLabel: string }[]>();
 
     for (const vKey of filteredVerses) {
-      const parts = vKey.split('-');
-      if (parts.length >= 3) {
-        const bookCode = parts[0];
-        const chap = parts[1];
-        const verseLabel = parts.slice(2).join('-');
-        const displayBook = formatBookAbbreviation(getCanonicalBook(bookCode)?.standardAbbrev || bookCode);
-        const heading = `${displayBook} ${chap}`;
+      const displayLabel = readerState.getCustomVerseDisplayLabel(vKey);
+      const colonMatch = displayLabel.match(/^(.+?)\s+(\d+):(\d+[a-z]?)$/);
+      if (colonMatch) {
+        const heading = `${colonMatch[1]} ${colonMatch[2]}`;
+        const verseLabel = colonMatch[3];
         let list = byHeading.get(heading);
         if (!list) {
           list = [];
@@ -183,14 +182,30 @@
         }
         list.push({ key: vKey, verseLabel });
       } else {
-        const heading = 'Verses';
-        let list = byHeading.get(heading);
-        if (!list) {
-          list = [];
-          byHeading.set(heading, list);
-          groups.push({ heading, items: list });
+        const parts = vKey.split('-');
+        if (parts.length >= 3) {
+          const bookCode = parts[0];
+          const chap = parts[1];
+          const verseLabel = parts.slice(2).join('-');
+          const displayBook = formatBookAbbreviation(getCanonicalBook(bookCode)?.standardAbbrev || bookCode);
+          const heading = `${displayBook} ${chap}`;
+          let list = byHeading.get(heading);
+          if (!list) {
+            list = [];
+            byHeading.set(heading, list);
+            groups.push({ heading, items: list });
+          }
+          list.push({ key: vKey, verseLabel });
+        } else {
+          const heading = 'Verses';
+          let list = byHeading.get(heading);
+          if (!list) {
+            list = [];
+            byHeading.set(heading, list);
+            groups.push({ heading, items: list });
+          }
+          list.push({ key: vKey, verseLabel: displayLabel });
         }
-        list.push({ key: vKey, verseLabel: vKey });
       }
     }
     return groups;

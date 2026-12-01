@@ -234,4 +234,67 @@ describe('bibleDataLoader', () => {
 		expect(loaded.chapterDataByVerse['JHN-1-1']['WEB'].label).toBe('John 1:1');
 		expect(loaded.chapterDataByVerse['GEN-1-1']['WEB'].label).toBe('Gen 1:1');
 	});
+
+	it('resolves native versification (e.g. BHS Ps 39:7 -> std Ps 39:6 -> LXX Ps 38:7)', async () => {
+		vi.spyOn(dbClient, 'getNativeChapterCoords').mockResolvedValue([
+			{
+				std_book: 'PSA',
+				std_chapter: 39,
+				std_verse: 6,
+				std_subverse: null,
+				native_chapter: 39,
+				native_verse: 7,
+				native_subverse: null
+			},
+			{
+				std_book: 'PSA',
+				std_chapter: 39,
+				std_verse: 7,
+				std_subverse: null,
+				native_chapter: 39,
+				native_verse: 8,
+				native_subverse: null
+			}
+		]);
+
+		vi.spyOn(dbClient, 'getChapterVerses').mockResolvedValue([
+			{
+				base_cref_id: 1,
+				ord: 39006,
+				hierarchy: '39,6',
+				base_label: 'PSA 39:6',
+				version: 'BHS',
+				work_unit_id: 10,
+				verse_label: '39:7',
+				native_citation: 'Ps 39:7',
+				body: 'וְעַתָּה מַה־קִּוִּיתִי אֲדֹנָי'
+			},
+			{
+				base_cref_id: 2,
+				ord: 39006,
+				hierarchy: '39,6',
+				base_label: 'PSA 39:6',
+				version: 'LXX',
+				work_unit_id: 11,
+				verse_label: '38:7',
+				native_citation: 'Ps 38:7',
+				body: 'καὶ νῦν τίς ἡ ὑπομονή μου'
+			}
+		]);
+
+		const verified = await verifyCustomRefsForVersion('Psa 39:7', 'BHS');
+		expect(verified.isValid).toBe(true);
+		expect(verified.items[0].resolvedCoords?.[0]).toMatchObject({
+			stdBook: 'PSA',
+			stdChapter: 39,
+			stdVerse: 6,
+			nativeChapter: 39,
+			nativeVerse: 7
+		});
+
+		const loaded = await loadCustomRefsFromDb(verified.items, ['BHS', 'LXX'], 'BHS');
+		expect(loaded.verseKeys).toEqual(['PSA-39-6']);
+		expect(loaded.chapterDataByVerse['PSA-39-6']['BHS'].label).toBe('Ps 39:7');
+		expect(loaded.chapterDataByVerse['PSA-39-6']['LXX'].label).toBe('Ps 38:7');
+	});
 });

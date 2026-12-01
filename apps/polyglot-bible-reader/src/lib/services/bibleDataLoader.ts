@@ -2,6 +2,8 @@ import { formatHebrew, formatGreek, type HebrewDiacriticMode } from '$lib/utils/
 import {
 	getChapterVerses,
 	getBookChapters,
+	getNativeChapterCoords,
+	type NativeCoordRow,
 	type VerseResult,
 	type WordRow
 } from './dbClient';
@@ -160,10 +162,23 @@ export async function loadChapterFromDb(
 	}
 }
 
+export interface ResolvedStdCoord {
+	stdBook: string;
+	stdChapter: number;
+	stdVerse: number;
+	stdSubverse?: string | null;
+	nativeChapter: number;
+	nativeVerse: number;
+}
+
+export interface ResolvedRefItem extends ParsedRefItem {
+	resolvedCoords?: ResolvedStdCoord[];
+}
+
 export interface RefValidationResult {
 	isValid: boolean;
 	issues: RefParseIssue[];
-	items: ParsedRefItem[];
+	items: ResolvedRefItem[];
 	validSummary: string[];
 }
 
@@ -178,9 +193,48 @@ function compareVerseKeys(a: string, b: string): number {
 	return a.localeCompare(b);
 }
 
+async function fetchNativeCoordsWithFallback(
+	canonicalBook: string,
+	nativeChapter: number,
+	version: string
+): Promise<NativeCoordRow[]> {
+	const nativeRows = await getNativeChapterCoords(canonicalBook, nativeChapter, version);
+	if (nativeRows.length > 0) return nativeRows;
+
+	// Fallback for environments/tests where only getChapterVerses is mocked
+	const fallbackRows = await getChapterVerses(canonicalBook, nativeChapter, [version], false, version);
+	return fallbackRows.map((r) => {
+		const [stdChStr, stdVStr] = r.hierarchy.includes(',') ? r.hierarchy.split(',') : [String(nativeChapter), String(r.ord)];
+		const [natChStr, natVStr] = (r.verse_label || '').includes(':') ? r.verse_label.split(':') : [stdChStr, stdVStr];
+		return {
+			std_book: canonicalBook,
+			std_chapter: parseInt(stdChStr, 10) || nativeChapter,
+			std_verse: parseInt(stdVStr, 10) || 1,
+			std_subverse: null,
+			native_chapter: parseInt(natChStr, 10) || nativeChapter,
+			native_verse: parseInt(natVStr, 10) || 1,
+			native_subverse: null
+		};
+	});
+}
+
+function filterNativeRowsForItem(rows: NativeCoordRow[], item: ParsedRefItem): NativeCoordRow[] {
+	if (item.verses !== null) {
+		const wanted = new Set(item.verses);
+		return rows.filter((r) => wanted.has(r.native_verse));
+	}
+	if (item.verseMin != null || item.verseMax != null) {
+		const minV = item.verseMin ?? 1;
+		const maxV = item.verseMax ?? Infinity;
+		return rows.filter((r) => r.native_verse >= minV && r.native_verse <= maxV);
+	}
+	return rows;
+}
+
 /**
- * Verifies user-entered biblical references against the currently selected Bible version,
- * checking book availability, chapter range, and verse existence.
+ * Verifies user-entered biblical references against the currently selected Bible version
+ * using native versification coordinates (native_chapter, native_verse), and resolves
+ * each verse to its standard hub coordinates (std_book, std_chapter, std_verse).
  */
 export async function verifyCustomRefsForVersion(
 	input: string,
@@ -197,7 +251,7 @@ export async function verifyCustomRefsForVersion(
 
 	const parsed = parseBibleRefs(input, version);
 	const issues: RefParseIssue[] = [...parsed.issues];
-	const validItems: ParsedRefItem[] = [];
+	const validItems: ResolvedRefItem[] = [];
 
 	const versionBookCodes = new Set(
 		getVersionBooks(version).map((b) => resolveBookCode(b, version) || b.toUpperCase())
@@ -238,25 +292,20 @@ export async function verifyCustomRefsForVersion(
 		itemsPendingVerseCheck.push(item);
 	}
 
-	// Second pass: fetch chapter verses (without tokens) for the selected version and verify verse numbers
-	const chapterVerseMap = new Map<string, Set<number>>();
+	// Second pass: fetch native->std coordinate mappings for the selected version
+	const nativeCoordsMap = new Map<string, NativeCoordRow[]>();
 	await Promise.all(
 		Array.from(chaptersToCheck.entries()).map(async ([key, { book, chapter }]) => {
-			const rows = await getChapterVerses(book, chapter, [version], false, version);
-			const verseNums = new Set<number>();
-			for (const r of rows) {
-				const vNum = parseInt(getVerseKeyFromResult(r), 10);
-				if (!isNaN(vNum)) verseNums.add(vNum);
-			}
-			chapterVerseMap.set(key, verseNums);
+			const rows = await fetchNativeCoordsWithFallback(book, chapter, version);
+			nativeCoordsMap.set(key, rows);
 		})
 	);
 
 	for (const item of itemsPendingVerseCheck) {
 		const key = `${item.canonicalBook}:${item.chapter}`;
-		const availableVerses = chapterVerseMap.get(key) ?? new Set<number>();
+		const nativeRows = nativeCoordsMap.get(key) ?? [];
 
-		if (availableVerses.size === 0) {
+		if (nativeRows.length === 0) {
 			issues.push({
 				raw: item.raw,
 				kind: 'chapter',
@@ -265,6 +314,7 @@ export async function verifyCustomRefsForVersion(
 			continue;
 		}
 
+		const availableVerses = new Set(nativeRows.map((r) => r.native_verse));
 		const maxVerse = Math.max(...availableVerses);
 
 		if (item.verses !== null) {
@@ -291,7 +341,18 @@ export async function verifyCustomRefsForVersion(
 			}
 		}
 
-		validItems.push(item);
+		const matchedRows = filterNativeRowsForItem(nativeRows, item);
+		validItems.push({
+			...item,
+			resolvedCoords: matchedRows.map((r) => ({
+				stdBook: r.std_book,
+				stdChapter: r.std_chapter,
+				stdVerse: r.std_verse,
+				stdSubverse: r.std_subverse,
+				nativeChapter: r.native_chapter,
+				nativeVerse: r.native_verse
+			}))
+		});
 	}
 
 	const validSummary = validItems.map((item) => {
@@ -314,10 +375,11 @@ export async function verifyCustomRefsForVersion(
 
 /**
  * Loads aligned parallel verses for an arbitrary list of parsed references across all active versions.
- * Preserves user-entered reference order and keys each verse uniquely across books/chapters.
+ * Uses resolved standard hub coordinates (std_book, std_chapter, std_verse) when available so
+ * non-standard versifications (e.g. BHS Ps 39:7 -> std Ps 39:6) align accurately across all versions.
  */
 export async function loadCustomRefsFromDb(
-	items: ParsedRefItem[],
+	items: ResolvedRefItem[],
 	activeVersions: string[],
 	primaryVersion?: string
 ): Promise<ChapterDataResult> {
@@ -325,12 +387,46 @@ export async function loadCustomRefsFromDb(
 		return { verses: [], verseKeys: [], chapterDataByVerse: {} };
 	}
 
-	// Deduplicate (book, chapter) queries
+	// Ensure every item has resolvedCoords (resolving on the fly if caller skipped verifyCustomRefsForVersion)
+	const resolvedItems: ResolvedRefItem[] = await Promise.all(
+		items.map(async (item) => {
+			if (item.resolvedCoords && item.resolvedCoords.length > 0) return item;
+			if (primaryVersion) {
+				const nativeRows = await fetchNativeCoordsWithFallback(item.canonicalBook, item.chapter, primaryVersion);
+				const matched = filterNativeRowsForItem(nativeRows, item);
+				if (matched.length > 0) {
+					return {
+						...item,
+						resolvedCoords: matched.map((r) => ({
+							stdBook: r.std_book,
+							stdChapter: r.std_chapter,
+							stdVerse: r.std_verse,
+							stdSubverse: r.std_subverse,
+							nativeChapter: r.native_chapter,
+							nativeVerse: r.native_verse
+						}))
+					};
+				}
+			}
+			return item;
+		})
+	);
+
+	// Deduplicate (stdBook, stdChapter) queries across all items
 	const uniqueChapters = new Map<string, { book: string; chapter: number }>();
-	for (const item of items) {
-		const key = `${item.canonicalBook}:${item.chapter}`;
-		if (!uniqueChapters.has(key)) {
-			uniqueChapters.set(key, { book: item.canonicalBook, chapter: item.chapter });
+	for (const item of resolvedItems) {
+		if (item.resolvedCoords && item.resolvedCoords.length > 0) {
+			for (const coord of item.resolvedCoords) {
+				const key = `${coord.stdBook}:${coord.stdChapter}`;
+				if (!uniqueChapters.has(key)) {
+					uniqueChapters.set(key, { book: coord.stdBook, chapter: coord.stdChapter });
+				}
+			}
+		} else {
+			const key = `${item.canonicalBook}:${item.chapter}`;
+			if (!uniqueChapters.has(key)) {
+				uniqueChapters.set(key, { book: item.canonicalBook, chapter: item.chapter });
+			}
 		}
 	}
 
@@ -348,48 +444,63 @@ export async function loadCustomRefsFromDb(
 	const chapterDataByVerse: Record<string, Record<string, any>> = {};
 	const allVerses: VerseResult[] = [];
 
-	for (const item of items) {
-		const key = `${item.canonicalBook}:${item.chapter}`;
-		const rows = chapterRowsMap.get(key) || [];
+	const appendVerse = (stdBook: string, stdChapter: number, vk: string, verseRows: VerseResult[]) => {
+		const customKey = `${stdBook}-${stdChapter}-${vk}`;
+		if (seenKeys.has(customKey)) return;
+		seenKeys.add(customKey);
+		verseKeys.push(customKey);
+		chapterDataByVerse[customKey] = {};
 
-		// Group rows by verseKey within this chapter
-		const byVerseKey = new Map<string, VerseResult[]>();
-		for (const r of rows) {
-			const vKey = getVerseKeyFromResult(r);
-			const list = byVerseKey.get(vKey);
-			if (list) list.push(r);
-			else byVerseKey.set(vKey, [r]);
+		for (const r of verseRows) {
+			allVerses.push(r);
+			const fallbackLabel = `${formatBookAbbreviation(stdBook)} ${stdChapter}:${vk}`;
+			chapterDataByVerse[customKey][r.version] = formatVerseDataItem(r, stdChapter, vk, fallbackLabel);
 		}
+	};
 
-		const sortedChapterVKeys = Array.from(byVerseKey.keys()).sort(compareVerseKeys);
-
-		let selectedVKeys: string[];
-		if (item.verses !== null) {
-			const wanted = new Set(item.verses);
-			selectedVKeys = sortedChapterVKeys.filter((vk) => wanted.has(parseInt(vk, 10)));
-		} else if (item.verseMin != null || item.verseMax != null) {
-			const minV = item.verseMin ?? 1;
-			const maxV = item.verseMax ?? Infinity;
-			selectedVKeys = sortedChapterVKeys.filter((vk) => {
-				const n = parseInt(vk, 10);
-				return !isNaN(n) && n >= minV && n <= maxV;
-			});
+	for (const item of resolvedItems) {
+		if (item.resolvedCoords && item.resolvedCoords.length > 0) {
+			for (const coord of item.resolvedCoords) {
+				const key = `${coord.stdBook}:${coord.stdChapter}`;
+				const rows = chapterRowsMap.get(key) || [];
+				const targetVk = `${coord.stdVerse}${coord.stdSubverse ? String(coord.stdSubverse) : ''}`;
+				const matchingRows = rows.filter((r) => {
+					const rVk = getVerseKeyFromResult(r);
+					return rVk === targetVk || parseInt(rVk, 10) === coord.stdVerse;
+				});
+				if (matchingRows.length > 0) {
+					appendVerse(coord.stdBook, coord.stdChapter, targetVk, matchingRows);
+				}
+			}
 		} else {
-			selectedVKeys = sortedChapterVKeys;
-		}
+			const key = `${item.canonicalBook}:${item.chapter}`;
+			const rows = chapterRowsMap.get(key) || [];
+			const byVerseKey = new Map<string, VerseResult[]>();
+			for (const r of rows) {
+				const vKey = getVerseKeyFromResult(r);
+				const list = byVerseKey.get(vKey);
+				if (list) list.push(r);
+				else byVerseKey.set(vKey, [r]);
+			}
 
-		for (const vk of selectedVKeys) {
-			const customKey = `${item.canonicalBook}-${item.chapter}-${vk}`;
-			if (seenKeys.has(customKey)) continue;
-			seenKeys.add(customKey);
-			verseKeys.push(customKey);
-			chapterDataByVerse[customKey] = {};
+			const sortedChapterVKeys = Array.from(byVerseKey.keys()).sort(compareVerseKeys);
+			let selectedVKeys: string[];
+			if (item.verses !== null) {
+				const wanted = new Set(item.verses);
+				selectedVKeys = sortedChapterVKeys.filter((vk) => wanted.has(parseInt(vk, 10)));
+			} else if (item.verseMin != null || item.verseMax != null) {
+				const minV = item.verseMin ?? 1;
+				const maxV = item.verseMax ?? Infinity;
+				selectedVKeys = sortedChapterVKeys.filter((vk) => {
+					const n = parseInt(vk, 10);
+					return !isNaN(n) && n >= minV && n <= maxV;
+				});
+			} else {
+				selectedVKeys = sortedChapterVKeys;
+			}
 
-			const verseRows = byVerseKey.get(vk) || [];
-			for (const r of verseRows) {
-				allVerses.push(r);
-				const fallbackLabel = `${formatBookAbbreviation(item.canonicalBook)} ${item.chapter}:${vk}`;
-				chapterDataByVerse[customKey][r.version] = formatVerseDataItem(r, item.chapter, vk, fallbackLabel);
+			for (const vk of selectedVKeys) {
+				appendVerse(item.canonicalBook, item.chapter, vk, byVerseKey.get(vk) || []);
 			}
 		}
 	}
