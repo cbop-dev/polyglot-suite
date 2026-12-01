@@ -8,6 +8,7 @@ import GridHeader from '$lib/components/grid/GridHeader.svelte';
 import VerseCard from '$lib/components/grid/VerseCard.svelte';
 import LemmaModal from '$lib/components/lexicon/LemmaModal.svelte';
 import HotkeyHelpModal from '$lib/components/ui/HotkeyHelpModal.svelte';
+import CustomRefsModal from '$lib/components/header/CustomRefsModal.svelte';
 import FloatingSidePanel from '$lib/components/ui/FloatingSidePanel.svelte';
 import LemmaSearchPanel from '$lib/components/search/LemmaSearchPanel.svelte';
 import { hotkeyManager } from '$lib/services/hotkeyManager';
@@ -16,6 +17,7 @@ import { highlightStore } from '$lib/stores/highlightStore.svelte';
 import { page } from '$app/state';
 import { onMount } from 'svelte';
 import { mylog } from '$lib/utils/logger';
+import { formatCustomBookSection } from '@polyglot/bible';
 
     
 let {
@@ -97,6 +99,27 @@ function reloadChapter(){
 	function onkeydown(event: KeyboardEvent) {
 		hotkeyManager.handleKeyDown(event, readerState);
 	}
+
+	let customBookSections = $derived.by(() => {
+		if (readerState.viewMode !== 'custom') return [];
+		const sections: { bookCode: string; label: string; keys: string[] }[] = [];
+		let currentGroup: { bookCode: string; keys: string[] } | null = null;
+
+		for (const vk of readerState.verseKeys) {
+			const bookCode = vk.split('-')[0];
+			if (!currentGroup || currentGroup.bookCode !== bookCode) {
+				currentGroup = { bookCode, keys: [vk] };
+				sections.push({ bookCode, label: '', keys: currentGroup.keys });
+			} else {
+				currentGroup.keys.push(vk);
+			}
+		}
+
+		for (const sec of sections) {
+			sec.label = formatCustomBookSection(sec.keys);
+		}
+		return sections;
+	});
 $inspect('versions grid:', readerState.versionGrid);
 //$inspect('params: ', page.params);
 </script>
@@ -126,9 +149,23 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
     <p class="text-center text-ink-soft py-10">{readerState.loadingMessage}</p>
     {:else}
     
-    {#each readerState.verseKeys as v (v)}
-        <VerseCard verseKey={v} />
-    {/each}
+    {#if readerState.viewMode === 'custom'}
+        {#each customBookSections as section, sIdx (`${sIdx}-${section.bookCode}`)}
+            {#if sIdx > 0}
+                <hr class="my-4 border-t-2 border-rule/80 w-full" aria-hidden="true" />
+            {/if}
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-ink-soft px-1 pt-1 pb-0.5 text-center">
+                {section.label}
+            </h3>
+            {#each section.keys as v (v)}
+                <VerseCard verseKey={v} />
+            {/each}
+        {/each}
+    {:else}
+        {#each readerState.verseKeys as v (v)}
+            <VerseCard verseKey={v} />
+        {/each}
+    {/if}
     {/if}
 </div>
 {/key}
@@ -167,6 +204,7 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
 {/key}
 {/if}
 <HotkeyHelpModal />
+<CustomRefsModal />
 <FloatingSidePanel
 	isOpen={readerState.showSearchPanel}
 	onClose={() => readerState.closeSearchPanel()}

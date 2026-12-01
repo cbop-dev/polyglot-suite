@@ -22,7 +22,8 @@ import {
 	sortBooksFunc,
 	parseBibleRefs,
 	formatCompactRefsLabel,
-	formatCustomVerseKey
+	formatCustomVerseKey,
+	formatCustomBookSection
 } from '../src/index.js';
 
 describe('Ancient Languages: Bible Books & References', () => {
@@ -214,6 +215,11 @@ describe('Ancient Languages: Bible Books & References', () => {
 		it('formats custom verse keys into readable citations', () => {
 			expect(formatCustomVerseKey('ISA-25-6')).toBe('Isa 25:6');
 			expect(formatCustomVerseKey('1SA-1-1')).toBe('1 Sam 1:1');
+		});
+
+		it('formats contiguous custom verse keys into book section headers', () => {
+			expect(formatCustomBookSection(['ISA-25-6', 'ISA-25-7', 'ISA-25-8', 'ISA-25-9'])).toBe('Isa 25:6-9');
+			expect(formatCustomBookSection(['ISA-25-6', 'ISA-25-7', 'ISA-40-1', 'ISA-40-2'])).toBe('Isa 25:6-7; 40:1-2');
 		});
 	});
 });

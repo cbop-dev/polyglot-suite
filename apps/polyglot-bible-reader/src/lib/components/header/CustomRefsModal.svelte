@@ -100,11 +100,12 @@
 {#if readerState.customRefsModalOpen}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4"
+    class="fixed inset-0 bg-black/20 z-50 flex items-center justify-center p-4"
+    style="z-index: 1300;"
     onclick={closeModal}
   >
     <div
-      class="bg-page border border-rule rounded-lg shadow-xl p-4 sm:p-5 z-50 max-h-[85vh] flex flex-col w-full max-w-2xl text-ink"
+      class="bg-page border border-rule rounded-lg shadow-xl p-4 sm:p-5 z-10 max-h-[85vh] flex flex-col w-full max-w-2xl text-ink"
       onclick={(e) => e.stopPropagation()}
       role="dialog"
       tabindex="-1"

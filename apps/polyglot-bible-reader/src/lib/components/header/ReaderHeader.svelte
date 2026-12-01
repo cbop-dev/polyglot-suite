@@ -17,7 +17,6 @@
   //import { expandRefs } from '$lib/utils/bible-utils';
   import GridButtonReactive from '../ui/grid-button-reactive.svelte';
   import Icon from '../ui/Icon.svelte';
-  import CustomRefsModal from './CustomRefsModal.svelte';
   import { theme,size } from '@polyglot/theme';
   
   let displayedLanguages: string[]=$derived(Array.from(new Set(readerState.visibleVersions.map((v)=>getVersionLanguage(v)))));
@@ -522,7 +521,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
         
         {#if readerState.versionDropdownOpen}
           <div 
-            class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" 
+            class="fixed inset-0 bg-black/20 z-50 flex items-center justify-center p-4" 
             onclick={() => readerState.versionDropdownOpen = false}
           >
             <div 
@@ -714,7 +713,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 
       <!-- Book Selector Modal (accessible in any mode via hotkey 'b') -->
       {#if readerState.bookDropdownOpen}
-        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.bookDropdownOpen = false}>
+        <div class="fixed inset-0 bg-black/20 z-50 flex items-center justify-center p-4" onclick={() => readerState.bookDropdownOpen = false}>
           <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-3xl" onclick={(e) => e.stopPropagation()}>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
               <h3 class="font-bold text-lg">Available Books ({readerState.selectedVersion})</h3>
@@ -749,7 +748,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 
       <!-- Chapter Selector Modal (accessible in any mode via hotkey 'c') -->
       {#if readerState.chapterDropdownOpen}
-        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.chapterDropdownOpen = false}>
+        <div class="fixed inset-0 bg-black/20 z-50 flex items-center justify-center p-4" onclick={() => readerState.chapterDropdownOpen = false}>
           <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-lg" onclick={(e) => e.stopPropagation()}>
             <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
               <h3 class="font-bold text-lg truncate">{formatBookAbbreviation(readerState.selectedBook)} - Chapter</h3>
@@ -784,7 +783,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 
       <!-- Verse Selector Modal (grouped by Book Chapter in custom mode) -->
       {#if readerState.verseDropdownOpen}
-        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.verseDropdownOpen = false}>
+        <div class="fixed inset-0 bg-black/20 z-50 flex items-center justify-center p-4" onclick={() => readerState.verseDropdownOpen = false}>
           <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-lg" onclick={(e) => e.stopPropagation()}>
             <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
               <h3 class="font-bold text-lg truncate">
@@ -854,7 +853,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
    
   <button
     type="button"
-    class="absolute left-1/2 -translate-x-1/2 {readerState.showGridHeader ? '-bottom-6' :'-bottom-3'} z-40 
+    class="absolute left-1/2 -translate-x-1/2 {readerState.showGridHeader ? '-bottom-6' :'-bottom-3'} z-10 
     flex items-center justify-center w-6 h-6 bg-page border border-rule rounded-full 
      font-bold hover:text-ink text-gray-500  transition-colors hover:cursor-pointer "
     onclick={(e) => { /*e.stopPropagation();*/ readerState.gridHeaderExpanded = !readerState.gridHeaderExpanded; }}
@@ -866,4 +865,3 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
   </button>
   
 </header>
-<CustomRefsModal />

@@ -812,3 +812,38 @@ export function formatCustomVerseKey(verseKey: string): string {
 	const displayBook = formatBookAbbreviation(getCanonicalBook(bookCode)?.standardAbbrev || bookCode);
 	return `${displayBook} ${chap}:${verse}`;
 }
+
+/**
+ * Formats a contiguous list of custom verse keys from a single book (e.g. ["ISA-25-6", "ISA-25-7", "ISA-25-8", "ISA-25-9"])
+ * into a compact section header string (e.g. "Isa 25:6-9", or "Isa 25:6-9; 40:1-2").
+ */
+export function formatCustomBookSection(verseKeys: string[]): string {
+	if (!verseKeys || verseKeys.length === 0) return '';
+	const firstBookCode = verseKeys[0].split('-')[0];
+	const displayBook = formatBookAbbreviation(getCanonicalBook(firstBookCode)?.standardAbbrev || firstBookCode);
+
+	const byChapter = new Map<string, (number | string)[]>();
+	const chapOrder: string[] = [];
+
+	for (const vk of verseKeys) {
+		const parts = vk.split('-');
+		if (parts.length < 3) continue;
+		const chap = parts[1];
+		const verseRaw = parts.slice(2).join('-');
+		const verseNum = /^\d+$/.test(verseRaw) ? parseInt(verseRaw, 10) : verseRaw;
+		if (!byChapter.has(chap)) {
+			byChapter.set(chap, []);
+			chapOrder.push(chap);
+		}
+		byChapter.get(chap)!.push(verseNum);
+	}
+
+	if (chapOrder.length === 0) return displayBook;
+
+	const chapParts = chapOrder.map((chap) => {
+		const verses = byChapter.get(chap)!;
+		return `${chap}:${joinInRanges(verses)}`;
+	});
+
+	return `${displayBook} ${chapParts.join('; ')}`;
+}
