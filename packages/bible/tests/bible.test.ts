@@ -20,7 +20,9 @@ import {
 	getBookAbbrev,
 	getBookOrder,
 	sortBooksFunc,
-	parseBibleRefs
+	parseBibleRefs,
+	formatCompactRefsLabel,
+	formatCustomVerseKey
 } from '../src/index.js';
 
 describe('Ancient Languages: Bible Books & References', () => {
@@ -199,6 +201,19 @@ describe('Ancient Languages: Bible Books & References', () => {
 			const res = parseBibleRefs('Foo 1:1; Gen; John 3:18-16; Matt 1:abc');
 			expect(res.items).toEqual([]);
 			expect(res.issues.map((i) => i.kind)).toEqual(['book', 'chapter', 'verse', 'verse']);
+		});
+
+		it('progressively compacts reference labels (full -> chapters -> books -> truncated)', () => {
+			const { items } = parseBibleRefs('Isaiah 25:6-9; Psalms 23; John 1:1-5; Romans 8:28');
+			expect(formatCompactRefsLabel(items, 60).label).toBe('Isa 25:6-9; Ps 23; John 1:1-5; Rom 8:28');
+			expect(formatCompactRefsLabel(items, 32).label).toBe('Isa 25; Ps 23; John 1; Rom 8');
+			expect(formatCompactRefsLabel(items, 20).label).toBe('Isa, Ps, John, Rom');
+			expect(formatCompactRefsLabel(items, 10).label).toBe('Isa, Ps,…');
+		});
+
+		it('formats custom verse keys into readable citations', () => {
+			expect(formatCustomVerseKey('ISA-25-6')).toBe('Isa 25:6');
+			expect(formatCustomVerseKey('1SA-1-1')).toBe('1 Sam 1:1');
 		});
 	});
 });

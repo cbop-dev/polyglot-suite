@@ -746,3 +746,69 @@ export function parseBibleRefs(input: string, version?: string): ParsedBibleRefs
 
 	return { items, issues };
 }
+
+/**
+ * Formats parsed references into a compact, progressively abbreviated label:
+ * 1. Full abbreviated refs (e.g. "Isa 25:6-9; Ps 23")
+ * 2. Books + chapters only (e.g. "Isa 25; Ps 23; John 1")
+ * 3. Books only (e.g. "Isa, Ps, John")
+ * 4. Truncated book list with ellipsis
+ */
+export function formatCompactRefsLabel(
+	items: ParsedRefItem[],
+	maxLen = 28
+): { label: string; full: string } {
+	if (!items || items.length === 0) return { label: '', full: '' };
+
+	const fullParts: string[] = [];
+	const chapParts: string[] = [];
+	const seenChaps = new Set<string>();
+	const bookParts: string[] = [];
+	const seenBooks = new Set<string>();
+
+	for (const item of items) {
+		if (item.verses && item.verses.length > 0) {
+			fullParts.push(`${item.displayBook} ${item.chapter}:${joinInRanges(item.verses)}`);
+		} else if (item.verseMin != null || item.verseMax != null) {
+			fullParts.push(`${item.displayBook} ${item.chapter}:${item.verseMin ?? 1}-${item.verseMax ?? 'end'}`);
+		} else {
+			fullParts.push(`${item.displayBook} ${item.chapter}`);
+		}
+
+		const chapKey = `${item.canonicalBook}:${item.chapter}`;
+		if (!seenChaps.has(chapKey)) {
+			seenChaps.add(chapKey);
+			chapParts.push(`${item.displayBook} ${item.chapter}`);
+		}
+
+		if (!seenBooks.has(item.canonicalBook)) {
+			seenBooks.add(item.canonicalBook);
+			bookParts.push(item.displayBook);
+		}
+	}
+
+	const full = fullParts.join('; ');
+	if (full.length <= maxLen) return { label: full, full };
+
+	const chapOnly = chapParts.join('; ');
+	if (chapOnly.length <= maxLen) return { label: chapOnly, full };
+
+	const booksOnly = bookParts.join(', ');
+	if (booksOnly.length <= maxLen) return { label: booksOnly, full };
+
+	const clipped = booksOnly.slice(0, Math.max(1, maxLen - 1)).trimEnd() + '…';
+	return { label: clipped, full };
+}
+
+/**
+ * Formats a DOM-safe custom verse key (e.g. "ISA-25-6" or "1SA-1-1") into a readable citation ("Isa 25:6", "1 Sam 1:1").
+ */
+export function formatCustomVerseKey(verseKey: string): string {
+	const parts = verseKey.split('-');
+	if (parts.length < 3) return verseKey;
+	const bookCode = parts[0];
+	const chap = parts[1];
+	const verse = parts.slice(2).join('-');
+	const displayBook = formatBookAbbreviation(getCanonicalBook(bookCode)?.standardAbbrev || bookCode);
+	return `${displayBook} ${chap}:${verse}`;
+}

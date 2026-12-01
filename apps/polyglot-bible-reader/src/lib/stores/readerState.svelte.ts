@@ -427,6 +427,7 @@ export class ReaderState {
 		this.chapterDropdownOpen = false;
 		this.verseDropdownOpen = false;
 		this.customRefsModalOpen = false;
+		this.showGridPresets = false;
 	}
 
 	openSearchPanel(tab?: 'lemma' | 'phrase' | 'corpus') {

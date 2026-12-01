@@ -1,11 +1,21 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import { formatCustomVerseKey } from '@polyglot/bible';
 
   let {
     verses = []
   }: {
     verses?: string[];
   } = $props();
+
+  function formatPillVerse(v: string): string {
+    if (v && /^[A-Za-z0-9]+-\d+-/.test(v)) {
+      return formatCustomVerseKey(v);
+    }
+    return `v. ${v}`;
+  }
+
+  let hasCustomKeys = $derived(verses.some((v) => /^[A-Za-z0-9]+-\d+-/.test(v)));
 
   let currentVerseIdx = $state(0);
   let activeVerseLabel = $state(verses[0] || '1');
@@ -153,16 +163,17 @@
             <span>Jump to Verse</span>
             <button type="button" class="popup-close-btn" onclick={() => (dropdownOpen = false)} aria-label="Close">✕</button>
           </div>
-          <div class="verse-grid">
+          <div class="verse-grid {hasCustomKeys ? 'verse-grid-custom' : ''}">
             {#each verses as v, vIdx (vIdx)}
+              {@const displayLabel = formatPillVerse(v)}
               <button
                 type="button"
                 class="verse-item-btn"
                 class:active={vIdx === currentVerseIdx}
                 onclick={() => scrollToVerse(vIdx)}
-                title={`Jump to Verse ${v}`}
+                title={`Jump to ${displayLabel}`}
               >
-                v. {v}
+                {displayLabel}
               </button>
             {/each}
           </div>
@@ -208,11 +219,11 @@
         type="button"
         class="pill-badge"
         onclick={() => (dropdownOpen = !dropdownOpen)}
-        title={`Current Verse: v. ${activeVerseLabel}. Click to select verse.`}
+        title={`Current Verse: ${formatPillVerse(activeVerseLabel)}. Click to select verse.`}
         aria-expanded={dropdownOpen}
         aria-haspopup="true"
       >
-        <span>v. {activeVerseLabel}</span><span class="pill-badge-arrow"> ▾</span>
+        <span>{formatPillVerse(activeVerseLabel)}</span><span class="pill-badge-arrow"> ▾</span>
       </button>
 
       <button
@@ -407,6 +418,10 @@
     max-height: 240px;
     overflow-y: auto;
     padding-right: 0.2rem;
+  }
+
+  .verse-grid.verse-grid-custom {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .verse-item-btn {

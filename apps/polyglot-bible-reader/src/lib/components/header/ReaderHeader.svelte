@@ -9,7 +9,7 @@
   import VersionButton from '$lib/components/ui/VersionButton.svelte';
   import { versionGroups, formatVersionLabel, getVersionLanguage, dataSets } from '$lib/config/versions';
   import { formatBookAbbreviation, normalizeBookName } from '$lib/config/bookMapping.js';
-  import { resolveCorpus } from '@polyglot/bible';
+  import { resolveCorpus, formatCompactRefsLabel, formatCustomVerseKey, getCanonicalBook } from '@polyglot/bible';
   import { readerState } from '$lib/stores/readerState.svelte';
   import { getLexemeExplorerUrl } from '$lib/utils/navigation';
   import { findTopmostDiv } from '$lib/utils/ui-utils';
@@ -145,12 +145,56 @@
     return [...starts, ...rest];
   });
 
+  let compactRefs = $derived(
+    formatCompactRefsLabel(readerState.customRefsItems, size.current === 'base' ? 16 : 28)
+  );
+
   let filteredVerses = $derived.by(() => {
-    const q = verseSearch.trim();
+    const q = verseSearch.trim().toLowerCase();
     if (!q) return readerState.verseKeys;
+    if (readerState.viewMode === 'custom') {
+      return readerState.verseKeys.filter((v) => {
+        const label = formatCustomVerseKey(v).toLowerCase();
+        return label.includes(q) || v.toLowerCase().includes(q);
+      });
+    }
     const starts = readerState.verseKeys.filter((v) => v.startsWith(q));
     const rest = readerState.verseKeys.filter((v) => !v.startsWith(q) && v.includes(q));
     return [...starts, ...rest];
+  });
+
+  let groupedCustomVerses = $derived.by(() => {
+    if (readerState.viewMode !== 'custom') return [];
+    const groups: { heading: string; items: { key: string; verseLabel: string }[] }[] = [];
+    const byHeading = new Map<string, { key: string; verseLabel: string }[]>();
+
+    for (const vKey of filteredVerses) {
+      const parts = vKey.split('-');
+      if (parts.length >= 3) {
+        const bookCode = parts[0];
+        const chap = parts[1];
+        const verseLabel = parts.slice(2).join('-');
+        const displayBook = formatBookAbbreviation(getCanonicalBook(bookCode)?.standardAbbrev || bookCode);
+        const heading = `${displayBook} ${chap}`;
+        let list = byHeading.get(heading);
+        if (!list) {
+          list = [];
+          byHeading.set(heading, list);
+          groups.push({ heading, items: list });
+        }
+        list.push({ key: vKey, verseLabel });
+      } else {
+        const heading = 'Verses';
+        let list = byHeading.get(heading);
+        if (!list) {
+          list = [];
+          byHeading.set(heading, list);
+          groups.push({ heading, items: list });
+        }
+        list.push({ key: vKey, verseLabel: vKey });
+      }
+    }
+    return groups;
   });
 
   function handleVersionKeydown(e: KeyboardEvent) {
@@ -321,7 +365,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
 {#if readerState.meditationMode}
 <div class="absolute right-1 max-w-52 sm:max-w-sm flex items-center gap-1.5">
   <div class="truncate">
-    <h2 class="inline block text-md/1 sm:text-lg/1 leading-0 font-bold ">{readerState.viewMode === 'custom' ? (readerState.customRefsInput || 'Custom Refs') : `${formatBookAbbreviation(readerState.selectedBook)} ${readerState.selectedChapter}`}</h2>
+    <h2 class="inline block text-md/1 sm:text-lg/1 leading-0 font-bold ">{readerState.viewMode === 'custom' ? (compactRefs.label || readerState.customRefsInput || 'Custom Refs') : `${formatBookAbbreviation(readerState.selectedBook)} ${readerState.selectedChapter}`}</h2>
     {#if size.current!='base'} <br class="leading-0"/><span class="text-xs leading-0">({readerState.visibleVersions.join('/') })</span>{/if}
   </div>
   <button
@@ -539,7 +583,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
         {/if}
       </div>
     <div class="flex flex-nowrap items-end gap-1">
-      <!-- Custom References Button -->
+      <!-- Custom References Button (expands with compact reference summary in custom mode) -->
       <div class="relative">
         <label class="hidden lg:block text-sm font-bold mb-1 opacity-0 pointer-events-none" for="custom-refs-btn">Refs</label>
         <button
@@ -547,10 +591,10 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
           type="button"
           aria-label="Open Custom References Modal (Hotkey: r)"
           title={readerState.viewMode === 'custom'
-            ? `Custom References active: ${readerState.customRefsInput} (click to edit)`
+            ? `Custom References: ${compactRefs.full || readerState.customRefsInput} (click to edit)`
             : 'Enter Custom Biblical References (Hotkey: r)'}
-          class="border rounded p-1 sm:p-2 h-[26px] sm:h-[38px] flex items-center justify-center cursor-pointer transition-colors shadow-xs sm:shadow-sm {readerState.viewMode === 'custom'
-            ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 font-bold'
+          class="border rounded p-1 sm:p-2 h-[26px] sm:h-[38px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs sm:shadow-sm {readerState.viewMode === 'custom'
+            ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 font-semibold max-w-36 sm:max-w-56 text-xs sm:text-sm'
             : 'border-rule bg-page text-ink-soft hover:text-ink hover:bg-rule/40'}"
           onclick={(e) => {
             e.stopPropagation();
@@ -559,13 +603,51 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
             readerState.customRefsModalOpen = !prev;
           }}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-3.5 h-3.5 sm:w-4 sm:h-4">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
           </svg>
+          {#if readerState.viewMode === 'custom'}
+            <span class="truncate">{compactRefs.label || 'Refs'}</span>
+          {/if}
         </button>
       </div>
 
-      <!-- Book Selector Button & Modal -->
+      {#if readerState.viewMode === 'custom'}
+        <!-- Mode Pill Toggle: Custom | Chapter -->
+        <div class="relative">
+          <label class="hidden lg:block text-sm font-bold mb-1 opacity-0 pointer-events-none">Mode</label>
+          <div
+            class="inline-flex items-center rounded border border-rule bg-page p-0.5 h-[26px] sm:h-[38px] shadow-xs sm:shadow-sm text-[11px] sm:text-xs"
+            role="group"
+            aria-label="Reader View Mode"
+          >
+            <button
+              type="button"
+              class="px-1.5 sm:px-2.5 h-full rounded-xs bg-blue-600 text-white font-semibold cursor-pointer"
+              onclick={(e) => {
+                e.stopPropagation();
+                readerState.closeAllPopups();
+                readerState.customRefsModalOpen = true;
+              }}
+              title="Edit custom references"
+            >
+              Cust<span class="hidden sm:inline">om</span>
+            </button>
+            <button
+              type="button"
+              class="px-1.5 sm:px-2.5 h-full rounded-xs text-ink-soft hover:text-ink hover:bg-rule/40 cursor-pointer transition-colors"
+              onclick={(e) => {
+                e.stopPropagation();
+                readerState.exitCustomRefsMode();
+              }}
+              title="Switch back to Chapter view ({formatBookAbbreviation(readerState.selectedBook)} {readerState.selectedChapter})"
+            >
+              Chap<span class="hidden sm:inline">ter</span>
+            </button>
+          </div>
+        </div>
+      {:else}
+      <!-- Book Selector Button -->
       <div class="relative">
         <label class="hidden lg:block text-sm font-bold mb-1">Book</label>
         <button 
@@ -576,43 +658,9 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
           <span class="truncate">{formatBookAbbreviation(readerState.selectedBook)}</span>
           <span class="text-[10px] sm:text-xs text-ink-soft ml-0.5">▼</span>
         </button>
-        
-        {#if readerState.bookDropdownOpen}
-          <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.bookDropdownOpen = false}>
-            <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-3xl" onclick={(e) => e.stopPropagation()}>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
-                <h3 class="font-bold text-lg">Available Books ({readerState.selectedVersion})</h3>
-                <input
-                  type="text"
-                  bind:value={bookSearch}
-                  use:autofocus
-                  placeholder="Filter books (e.g. Ex, Exodus)..."
-                  class="text-sm px-3 py-1.5 rounded-md bg-base-200/50 border border-rule focus:outline-none focus:ring-1 focus:ring-link w-full sm:w-64 text-ink"
-                  onkeydown={handleBookKeydown}
-                />
-              </div>
-              <div class="overflow-y-auto">
-                {#if filteredBooks.length > 0}
-                  <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
-                    {#each filteredBooks as book}
-                      <button 
-                        class="p-2 text-center text-sm rounded hover:bg-rule cursor-pointer {book === readerState.selectedBook ? 'bg-blue-500 text-white hover:bg-blue-600 font-semibold' : 'bg-page border'}"
-                        onclick={() => { readerState.selectBook(book); readerState.bookDropdownOpen = false; }}
-                      >
-                        {formatBookAbbreviation(book)}
-                      </button>
-                    {/each}
-                  </div>
-                {:else}
-                  <p class="text-center text-sm text-ink-soft py-8">No books matching "{bookSearch}"</p>
-                {/if}
-              </div>
-            </div>
-          </div>
-        {/if}
       </div>
 
-      <!-- Chapter Selector Button & Modal -->
+      <!-- Chapter Selector Button -->
       <div class="relative">
         <label class="hidden lg:block text-sm font-bold mb-1" for="chapter">Chapter</label>
         <button 
@@ -624,88 +672,21 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
           <span class="truncate">{readerState.selectedChapter}</span>
           <span class="text-[10px] sm:text-xs text-ink-soft ml-0.5">▼</span>
         </button>
-        
-        {#if readerState.chapterDropdownOpen}
-          <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.chapterDropdownOpen = false}>
-            <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-lg" onclick={(e) => e.stopPropagation()}>
-              <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
-                <h3 class="font-bold text-lg truncate">{formatBookAbbreviation(readerState.selectedBook)} - Chapter</h3>
-                <input
-                  type="text"
-                  bind:value={chapterSearch}
-                  use:autofocus
-                  placeholder="Chapter #..."
-                  class="text-sm px-3 py-1 rounded-md bg-base-200/50 border border-rule focus:outline-none focus:ring-1 focus:ring-link w-28 sm:w-36 text-center text-ink"
-                  onkeydown={handleChapterKeydown}
-                />
-              </div>
-              <div class="overflow-y-auto">
-                {#if filteredChapters.length > 0}
-                  <div class="grid grid-cols-5 md:grid-cols-8 gap-2">
-                    {#each filteredChapters as ch}
-                      <button 
-                        class="p-2 text-center rounded hover:bg-rule cursor-pointer {String(ch) === String(readerState.selectedChapter) ? 'bg-blue-500 text-white hover:bg-blue-600 font-semibold' : 'bg-page border'}"
-                        onclick={() => { readerState.selectChapter(String(ch)); readerState.chapterDropdownOpen = false; }}
-                      >
-                        {ch}
-                      </button>
-                    {/each}
-                  </div>
-                {:else}
-                  <p class="text-center text-sm text-ink-soft py-8">No chapters matching "{chapterSearch}"</p>
-                {/if}
-              </div>
-            </div>
-          </div>
-        {/if}
       </div>
-          <!-- Verse Selector Button & Modal (Desktop) -->
-    <div class="relative hidden sm:block">
-      <label class="hidden lg:block text-sm font-bold mb-1" for="verse">Verse</label>
-      <button 
-        id="verse"
-        aria-label="Select verse"
-        class="border border-rule rounded p-1 sm:p-2 w-6 sm:w-12  text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
-        onclick={(e) => { e.stopPropagation(); const prev = readerState.verseDropdownOpen; readerState.closeAllPopups(); readerState.verseDropdownOpen = !prev; }}
-      >
-        <span class="truncate">v.</span>
-        <span class="text-[10px] sm:text-xs text-ink-soft ml-0.5">▼</span>
-      </button>
-      
-      {#if readerState.verseDropdownOpen}
-        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.verseDropdownOpen = false}>
-          <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-lg" onclick={(e) => e.stopPropagation()}>
-            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
-              <h3 class="font-bold text-lg truncate">{formatBookAbbreviation(readerState.selectedBook)} {readerState.selectedChapter} - Verse</h3>
-              <input
-                type="text"
-                bind:value={verseSearch}
-                use:autofocus
-                placeholder="Verse #..."
-                class="text-sm px-3 py-1 rounded-md bg-base-200/50 border border-rule focus:outline-none focus:ring-1 focus:ring-link w-28 sm:w-36 text-center text-ink"
-                onkeydown={handleVerseKeydown}
-              />
-            </div>
-            <div class="overflow-y-auto">
-              {#if filteredVerses.length > 0}
-                <div class="grid grid-cols-5 md:grid-cols-8 gap-2">
-                  {#each filteredVerses as v}
-                    <button 
-                      class="p-2 text-center rounded hover:bg-rule bg-page border cursor-pointer"
-                      onclick={() => { readerState.scrollToVerse(v); readerState.verseDropdownOpen = false; }}
-                    >
-                      {v}
-                    </button>
-                  {/each}
-                </div>
-              {:else}
-                <p class="text-center text-sm text-ink-soft py-8">No verses matching "{verseSearch}"</p>
-              {/if}
-            </div>
-          </div>
-        </div>
-      {/if}
-    </div>
+
+      <!-- Verse Selector Button (Desktop) -->
+      <div class="relative hidden sm:block">
+        <label class="hidden lg:block text-sm font-bold mb-1" for="verse">Verse</label>
+        <button 
+          id="verse"
+          aria-label="Select verse"
+          class="border border-rule rounded p-1 sm:p-2 w-6 sm:w-12 text-xs sm:text-sm text-left bg-page flex justify-between items-center shadow-xs sm:shadow-sm cursor-pointer"
+          onclick={(e) => { e.stopPropagation(); const prev = readerState.verseDropdownOpen; readerState.closeAllPopups(); readerState.verseDropdownOpen = !prev; }}
+        >
+          <span class="truncate">v.</span>
+          <span class="text-[10px] sm:text-xs text-ink-soft ml-0.5">▼</span>
+        </button>
+      </div>
 
       <!-- Analyze Chapter in Biblical Lexeme Explorer -->
       <div class="relative hidden sm:block ml-1">
@@ -729,6 +710,141 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
           </svg>
         </a>
       </div>
+      {/if}
+
+      <!-- Book Selector Modal (accessible in any mode via hotkey 'b') -->
+      {#if readerState.bookDropdownOpen}
+        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.bookDropdownOpen = false}>
+          <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-3xl" onclick={(e) => e.stopPropagation()}>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
+              <h3 class="font-bold text-lg">Available Books ({readerState.selectedVersion})</h3>
+              <input
+                type="text"
+                bind:value={bookSearch}
+                use:autofocus
+                placeholder="Filter books (e.g. Ex, Exodus)..."
+                class="text-sm px-3 py-1.5 rounded-md bg-base-200/50 border border-rule focus:outline-none focus:ring-1 focus:ring-link w-full sm:w-64 text-ink"
+                onkeydown={handleBookKeydown}
+              />
+            </div>
+            <div class="overflow-y-auto">
+              {#if filteredBooks.length > 0}
+                <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+                  {#each filteredBooks as book}
+                    <button 
+                      class="p-2 text-center text-sm rounded hover:bg-rule cursor-pointer {book === readerState.selectedBook ? 'bg-blue-500 text-white hover:bg-blue-600 font-semibold' : 'bg-page border'}"
+                      onclick={() => { readerState.selectBook(book); readerState.bookDropdownOpen = false; }}
+                    >
+                      {formatBookAbbreviation(book)}
+                    </button>
+                  {/each}
+                </div>
+              {:else}
+                <p class="text-center text-sm text-ink-soft py-8">No books matching "{bookSearch}"</p>
+              {/if}
+            </div>
+          </div>
+        </div>
+      {/if}
+
+      <!-- Chapter Selector Modal (accessible in any mode via hotkey 'c') -->
+      {#if readerState.chapterDropdownOpen}
+        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.chapterDropdownOpen = false}>
+          <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-lg" onclick={(e) => e.stopPropagation()}>
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
+              <h3 class="font-bold text-lg truncate">{formatBookAbbreviation(readerState.selectedBook)} - Chapter</h3>
+              <input
+                type="text"
+                bind:value={chapterSearch}
+                use:autofocus
+                placeholder="Chapter #..."
+                class="text-sm px-3 py-1 rounded-md bg-base-200/50 border border-rule focus:outline-none focus:ring-1 focus:ring-link w-28 sm:w-36 text-center text-ink"
+                onkeydown={handleChapterKeydown}
+              />
+            </div>
+            <div class="overflow-y-auto">
+              {#if filteredChapters.length > 0}
+                <div class="grid grid-cols-5 md:grid-cols-8 gap-2">
+                  {#each filteredChapters as ch}
+                    <button 
+                      class="p-2 text-center rounded hover:bg-rule cursor-pointer {String(ch) === String(readerState.selectedChapter) ? 'bg-blue-500 text-white hover:bg-blue-600 font-semibold' : 'bg-page border'}"
+                      onclick={() => { readerState.selectChapter(String(ch)); readerState.chapterDropdownOpen = false; }}
+                    >
+                      {ch}
+                    </button>
+                  {/each}
+                </div>
+              {:else}
+                <p class="text-center text-sm text-ink-soft py-8">No chapters matching "{chapterSearch}"</p>
+              {/if}
+            </div>
+          </div>
+        </div>
+      {/if}
+
+      <!-- Verse Selector Modal (grouped by Book Chapter in custom mode) -->
+      {#if readerState.verseDropdownOpen}
+        <div class="fixed inset-0 bg-black/20 z-40 flex items-center justify-center p-4" onclick={() => readerState.verseDropdownOpen = false}>
+          <div class="bg-page border border-rule rounded-lg shadow-xl p-4 z-50 max-h-[80vh] flex flex-col w-full max-w-lg" onclick={(e) => e.stopPropagation()}>
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-rule">
+              <h3 class="font-bold text-lg truncate">
+                {readerState.viewMode === 'custom'
+                  ? 'Custom References - Jump to Verse'
+                  : `${formatBookAbbreviation(readerState.selectedBook)} ${readerState.selectedChapter} - Verse`}
+              </h3>
+              <input
+                type="text"
+                bind:value={verseSearch}
+                use:autofocus
+                placeholder={readerState.viewMode === 'custom' ? 'Filter (e.g. Isa, 23:4)...' : 'Verse #...'}
+                class="text-sm px-3 py-1 rounded-md bg-base-200/50 border border-rule focus:outline-none focus:ring-1 focus:ring-link w-32 sm:w-40 text-center text-ink"
+                onkeydown={handleVerseKeydown}
+              />
+            </div>
+            <div class="overflow-y-auto">
+              {#if readerState.viewMode === 'custom'}
+                {#if groupedCustomVerses.length > 0}
+                  <div class="space-y-4">
+                    {#each groupedCustomVerses as group}
+                      <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-ink-soft mb-1.5 border-b border-rule pb-1">
+                          {group.heading}
+                        </div>
+                        <div class="grid grid-cols-5 md:grid-cols-8 gap-2">
+                          {#each group.items as item}
+                            <button
+                              class="p-2 text-center rounded hover:bg-rule bg-page border cursor-pointer"
+                              onclick={() => { readerState.scrollToVerse(item.key); readerState.verseDropdownOpen = false; }}
+                              title="{group.heading}:{item.verseLabel}"
+                            >
+                              {item.verseLabel}
+                            </button>
+                          {/each}
+                        </div>
+                      </div>
+                    {/each}
+                  </div>
+                {:else}
+                  <p class="text-center text-sm text-ink-soft py-8">No verses matching "{verseSearch}"</p>
+                {/if}
+              {:else if filteredVerses.length > 0}
+                <div class="grid grid-cols-5 md:grid-cols-8 gap-2">
+                  {#each filteredVerses as v}
+                    <button 
+                      class="p-2 text-center rounded hover:bg-rule bg-page border cursor-pointer"
+                      onclick={() => { readerState.scrollToVerse(v); readerState.verseDropdownOpen = false; }}
+                    >
+                      {v}
+                    </button>
+                  {/each}
+                </div>
+              {:else}
+                <p class="text-center text-sm text-ink-soft py-8">No verses matching "{verseSearch}"</p>
+              {/if}
+            </div>
+          </div>
+        </div>
+      {/if}
     </div>
 
     {/if}

@@ -131,10 +131,10 @@ export const READER_HOTKEYS: HotkeyAction[] = [
 	},
 	{
 		id: 'open-verse-dropdown',
-		name: 'Select a verse',
+		name: 'Select/jump to a verse',
 		description: 'Show the list of available verses for the current chapter.',
 		category: 'Navigation',
-		keys: ['e'],
+		keys: ['e','j'],
 		preventDefault: true,
 		action: (state) => {
 			state.verseDropdownOpen = true;
