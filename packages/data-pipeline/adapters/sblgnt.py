@@ -77,6 +77,34 @@ LEMMA_OVERRIDES: Dict[str, Tuple[str, str]] = {
     "πρωΐα": ("G4405", "early morning"),
     "ἀφυστερέω": ("G853", "fall short"),
     "περισπάομαι": ("G4049", "be distracted"),
+    "Μωϋσῆς": ("G3475", "Moses"),
+    "ἕνεκεν": ("G1752", "because of, on account of"),
+    "Σαμαρίτης": ("G4541", "Samaritan"),
+    "Σαμαρῖτις": ("G4542", "Samaritan woman"),
+    "εἰδωλόθυτον": ("G1494", "sacrificed to idols"),
+    "μήγε": ("G3361", "not, otherwise"),
+    "σιδηροῦς": ("G4603", "iron"),
+    "Νεφθαλίμ": ("G3508", "Naphtali"),
+    "λεπτόν": ("G3016", "small copper coin, lepton"),
+    "Ἐλιακίμ": ("G1662", "Eliakim"),
+    "Νέα": ("G3496", "Neapolis"),
+    "θανάσιμον": ("G2286", "deadly"),
+    "κεφαλιόω": ("G2775", "strike on the head"),
+    "κημόω": ("G5392", "muzzle"),
+    "παρακαθέζομαι": ("G3869", "sit beside"),
+    "πρόϊμος": ("G4406", "early (rain)"),
+    "σκῦλα": ("G4661", "plunder, spoil"),
+    "συνιστάνω": ("G4921", "commend, stand with"),
+    "χαλκοῦς": ("G5470", "bronze, brass"),
+    "ἀγαθουργέω": ("G14", "do good"),
+    "ἀφθορία": ("G861", "incorruptibility"),
+    "ἅλα": ("G217", "salt"),
+    "Ἁρμαγεδών": ("G717", "Armageddon"),
+    "ἐκκρέμαμαι": ("G1582", "hang upon, listen attentively"),
+    "ἐνέος": ("G1769", "speechless"),
+    "ἔννυχα": ("G1773", "at night"),
+    "ἱππικόν": ("G2461", "cavalry, horsemen"),
+    "Ἰάρετ": ("G2391", "Jared"),
 }
 
 
@@ -138,13 +166,26 @@ class SBLGNTAdapter(BaseAdapter):
         if lemma in LEMMA_OVERRIDES:
             return LEMMA_OVERRIDES[lemma]
 
-        t_lem = to_tonos(lemma)
-        if t_lem in self._lexicon_cache:
-            return self._lexicon_cache[t_lem]
+        # Strip optional movable letters like (ς) or (ν) (e.g. οὕτω(ς), ἔξεστι(ν), εἴκοσι(ν))
+        cleaned_lemma = re.sub(r"\([ςν]\)", "", lemma)
+        if cleaned_lemma in LEMMA_OVERRIDES:
+            return LEMMA_OVERRIDES[cleaned_lemma]
 
-        p_lem = strip_accents(t_lem)
-        if p_lem in self._plain_cache:
-            return self._plain_cache[p_lem]
+        for candidate in (lemma, cleaned_lemma):
+            t_lem = to_tonos(candidate)
+            if t_lem in self._lexicon_cache:
+                return self._lexicon_cache[t_lem]
+
+            p_lem = strip_accents(t_lem)
+            if p_lem in self._plain_cache:
+                return self._plain_cache[p_lem]
+
+        p_lem = strip_accents(to_tonos(cleaned_lemma))
+        # For οὕτω(ς) -> οὕτω, also check + σ (strip_accents normalizes ς -> σ)
+        if "(" in lemma and not p_lem.endswith("σ"):
+            with_sigma = p_lem + "σ"
+            if with_sigma in self._plain_cache:
+                return self._plain_cache[with_sigma]
 
         # Middle/deponent variations: -ομαι -> -ω, -εω, -αω
         if p_lem.endswith("ομαι"):

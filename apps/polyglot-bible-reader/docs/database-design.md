@@ -313,6 +313,8 @@ CREATE TABLE lexicon_entries (
 
 CREATE INDEX idx_lexicon_strongs ON lexicon_entries(strongs_id);
 CREATE INDEX idx_lexicon_dict_strongs ON lexicon_entries(dictionary, strongs_id);
+CREATE INDEX idx_lexicon_dict_lemma ON lexicon_entries(dictionary, lemma);
+CREATE INDEX idx_lexicon_dict_consonant ON lexicon_entries(dictionary, consonant_key);
 CREATE INDEX idx_lexicon_consonant ON lexicon_entries(consonant_key);
 CREATE INDEX idx_lexicon_lexeme_id ON lexicon_entries(lexeme_id);
 ```
