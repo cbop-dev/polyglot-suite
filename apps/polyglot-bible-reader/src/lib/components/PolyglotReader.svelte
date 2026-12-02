@@ -47,47 +47,46 @@ readerState.isLoading=true;
 onMount(async ()=>{
     readerState.isLoading=true;    
     readerState.closeAllPopups();
-
-    if (highlights) {
-        await highlightStore.fromUrlParam(highlights);
-    }
-
-    if(version){
-        
-        await readerState.selectVersion(version, false);
-        
-    }
-    if(grid.length){
-        await readerState.setDisplayGrid(grid, false);
-//        mylog(`PolyglotReader, got/set grid array! [${grid.flat().join(',')}]`, true);
-        if(!readerState.visibleVersions.includes(readerState.selectedVersion)){
-            await readerState.ensureVisibleCompatibleWithSelectedVersion(false);
+    try {
+        if (highlights) {
+            await highlightStore.fromUrlParam(highlights);
         }
-    }
-        
+
+        if(version){
             
-
-    if (book) await readerState.selectBook(book, false);
-    if (chapter) await readerState.selectChapter(chapter, false);
-    if(meditate){
-        readerState.meditationMode=true;
-    }
-
-    if (refs) {
-        const res = await readerState.loadCustomRefs(refs, true);
-        if (!res.ok) {
-            await readerState.loadCurrentChapter();
+            await readerState.selectVersion(version, false);
+            
         }
-    } else {
-        readerState.loadCurrentChapter().then(()=>{
-            if (verse) {
-                    readerState.scrollToVerse(verse);   
+        if(grid.length){
+            await readerState.setDisplayGrid(grid, false);
+//        mylog(`PolyglotReader, got/set grid array! [${grid.flat().join(',')}]`, true);
+            if(!readerState.visibleVersions.includes(readerState.selectedVersion)){
+                await readerState.ensureVisibleCompatibleWithSelectedVersion(false);
             }
-        });
+        }
+            
+                
+
+        if (book) await readerState.selectBook(book, false);
+        if (chapter) await readerState.selectChapter(chapter, false);
+        if(meditate){
+            readerState.meditationMode=true;
+        }
+
+        if (refs) {
+            const res = await readerState.loadCustomRefs(refs, true);
+            if (!res.ok) {
+                await readerState.loadCurrentChapter();
+            }
+        } else {
+            await readerState.loadCurrentChapter();
+            if (verse) {
+                readerState.scrollToVerse(verse);   
+            }
+        }
+    } finally {
+        readerState.isLoading = false;
     }
-
-    
-
 });
 
 function reloadChapter(){

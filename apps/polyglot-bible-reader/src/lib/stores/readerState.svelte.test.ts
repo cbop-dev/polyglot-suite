@@ -543,6 +543,36 @@ describe('realign cell', ()=>{
             expect(res.validation?.issues[0].kind).toBe('book');
             expect(rs.viewMode).toBe('chapter');
             expect(rs.customRefsModalOpen).toBe(true);
+            expect(rs.isLoading).toBe(false);
+        });
+
+        it('keeps isLoading active during selectVersion(..., false) and sets isLoading before custom ref verification', async () => {
+            const rs = new ReaderState();
+            rs.isLoading = true;
+            await rs.selectVersion('OpenGNT', false);
+            expect(rs.isLoading).toBe(true);
+
+            vi.spyOn(dbClient, 'getChapterVerses').mockResolvedValue([
+                {
+                    base_cref_id: 1,
+                    ord: 1,
+                    hierarchy: '19,47',
+                    base_label: 'Luke 19:47',
+                    version: 'OpenGNT',
+                    work_unit_id: 1,
+                    verse_label: '19:47',
+                    native_citation: 'Luke 19:47',
+                    body: 'καὶ ἦν διδάσκων'
+                }
+            ]);
+
+            const promise = rs.loadCustomRefs('Luke 19:47', true);
+            expect(rs.isLoading).toBe(true);
+            expect(rs.loadingMessage).toBe('Loading custom references...');
+
+            const res = await promise;
+            expect(res.ok).toBe(true);
+            expect(rs.isLoading).toBe(false);
         });
 
         it('loads custom references, sets viewMode to custom, and emits refs URL parameter', async () => {

@@ -397,29 +397,41 @@ export class ReaderState {
 		verify = true
 	): Promise<{ ok: boolean; validation?: RefValidationResult }> {
 		const trimmed = refString.trim();
-		if (verify) {
-			const validation = await verifyCustomRefsForVersion(trimmed, this.selectedVersion);
-			if (!validation.isValid) {
-				return { ok: false, validation };
+		this.isLoading = true;
+		this.loadingMessage = 'Loading custom references...';
+		let delegated = false;
+		try {
+			if (verify) {
+				const validation = await verifyCustomRefsForVersion(trimmed, this.selectedVersion);
+				if (!validation.isValid) {
+					return { ok: false, validation };
+				}
+				this.customRefsInput = trimmed;
+				this.customRefsItems = validation.items;
+				this.viewMode = 'custom';
+				this.customRefsModalOpen = false;
+				delegated = true;
+				await this.loadCustomRefsItems(validation.items, true);
+				return { ok: true, validation };
+			}
+
+			const parsed = parseBibleRefs(trimmed, this.selectedVersion);
+			if (parsed.items.length === 0) {
+				return { ok: false };
 			}
 			this.customRefsInput = trimmed;
-			this.customRefsItems = validation.items;
+			this.customRefsItems = parsed.items;
 			this.viewMode = 'custom';
 			this.customRefsModalOpen = false;
-			await this.loadCustomRefsItems(validation.items, true);
-			return { ok: true, validation };
+			delegated = true;
+			await this.loadCustomRefsItems(parsed.items, true);
+			return { ok: true };
+		} finally {
+			if (!delegated) {
+				this.isLoading = false;
+				this.loadingMessage = 'Loading Book and Chapter...';
+			}
 		}
-
-		const parsed = parseBibleRefs(trimmed, this.selectedVersion);
-		if (parsed.items.length === 0) {
-			return { ok: false };
-		}
-		this.customRefsInput = trimmed;
-		this.customRefsItems = parsed.items;
-		this.viewMode = 'custom';
-		this.customRefsModalOpen = false;
-		await this.loadCustomRefsItems(parsed.items, true);
-		return { ok: true };
 	}
 
 	async exitCustomRefsMode() {
@@ -910,74 +922,67 @@ export class ReaderState {
 		// Yield to event loop to allow immediate UI paint before background DB queries
 		await new Promise((resolve) => setTimeout(resolve, 0));
 
+		const books = getVersionBooks(matchingVersion);
+		const currentCh = parseInt(prevChapter, 10) || 1;
+
+		let resolvedBook = '';
+		let resolvedChapter = prevChapter;
+
+		// 1. Attempt reference translation directly via SQLite text_units
 		try {
-			const books = getVersionBooks(matchingVersion);
-			const currentCh = parseInt(prevChapter, 10) || 1;
-
-			let resolvedBook = '';
-			let resolvedChapter = prevChapter;
-
-			// 1. Attempt reference translation directly via SQLite text_units
-			try {
-				const translated = await translateReference(prevBook, currentCh, 1, oldVersion, matchingVersion);
-				if (translated?.book) {
-					const match = books.find((b) => b.toLowerCase() === translated.book.toLowerCase());
-					if (match) {
-						resolvedBook = match;
-						resolvedChapter = String(translated.chapter);
-					}
-				}
-			} catch (e) {
-				console.warn('[ReaderState] Reference translation error:', e);
-			}
-
-			// 2. Fallback: check naming map for current book in target version (e.g. Qoh -> Eccl)
-			if (!resolvedBook) {
-				const mapped = getBookForVersion(prevBook, matchingVersion);
-				if (mapped) {
-					const match = books.find((b) => b.toLowerCase() === mapped.toLowerCase());
-					if (match) {
-						resolvedBook = match;
-					}
+			const translated = await translateReference(prevBook, currentCh, 1, oldVersion, matchingVersion);
+			if (translated?.book) {
+				const match = books.find((b) => b.toLowerCase() === translated.book.toLowerCase());
+				if (match) {
+					resolvedBook = match;
+					resolvedChapter = String(translated.chapter);
 				}
 			}
+		} catch (e) {
+			console.warn('[ReaderState] Reference translation error:', e);
+		}
 
-			// 3. Fallback: check if the current book name itself exists in target version
-			if (!resolvedBook) {
-				const match = books.find((b) => b.toLowerCase() === prevBook.toLowerCase());
+		// 2. Fallback: check naming map for current book in target version (e.g. Qoh -> Eccl)
+		if (!resolvedBook) {
+			const mapped = getBookForVersion(prevBook, matchingVersion);
+			if (mapped) {
+				const match = books.find((b) => b.toLowerCase() === mapped.toLowerCase());
 				if (match) {
 					resolvedBook = match;
 				}
 			}
+		}
 
-			// 4. Final fallback: book does not exist in target version (e.g. OT book -> OpenGNT),
-			// so switch to the first available book in target version
-			if (!resolvedBook) {
-				resolvedBook = books[0] || 'Gen';
-				const availCh = getVersionBookChapters(matchingVersion, resolvedBook);
-				resolvedChapter = String(availCh[0] ?? 1);
-			}
-
-			this.ensureVisibleContainsSelectedVersion();
-			this.ensureVisibleCompatibleWithSelectedVersion(false);
-			this.selectedBook = resolvedBook;
-			const availForTarget = getVersionBookChapters(matchingVersion, resolvedBook);
-			const parsedTargetCh = parseInt(resolvedChapter, 10);
-			if (!availForTarget.includes(isNaN(parsedTargetCh) ? 1 : parsedTargetCh)) {
-				resolvedChapter = String(availForTarget[0] ?? 1);
-			}
-			this.selectedChapter = resolvedChapter;
-
-			if (realign) this.realignAll();
-			if (reload) await this.reloadActiveView();
-
-			return true;
-		} finally {
-			if (!reload && this.isLoading) {
-				this.isLoading = false;
-				//this.loadingMessage = 'Loading Book and Chapter...';
+		// 3. Fallback: check if the current book name itself exists in target version
+		if (!resolvedBook) {
+			const match = books.find((b) => b.toLowerCase() === prevBook.toLowerCase());
+			if (match) {
+				resolvedBook = match;
 			}
 		}
+
+		// 4. Final fallback: book does not exist in target version (e.g. OT book -> OpenGNT),
+		// so switch to the first available book in target version
+		if (!resolvedBook) {
+			resolvedBook = books[0] || 'Gen';
+			const availCh = getVersionBookChapters(matchingVersion, resolvedBook);
+			resolvedChapter = String(availCh[0] ?? 1);
+		}
+
+		this.ensureVisibleContainsSelectedVersion();
+		this.ensureVisibleCompatibleWithSelectedVersion(false);
+		this.selectedBook = resolvedBook;
+		const availForTarget = getVersionBookChapters(matchingVersion, resolvedBook);
+		const parsedTargetCh = parseInt(resolvedChapter, 10);
+		if (!availForTarget.includes(isNaN(parsedTargetCh) ? 1 : parsedTargetCh)) {
+			resolvedChapter = String(availForTarget[0] ?? 1);
+		}
+		this.selectedChapter = resolvedChapter;
+
+		if (realign) this.realignAll();
+		if (reload) await this.reloadActiveView();
+
+		return true;
 	}
 
 	async selectBook(book: string, reload=true): Promise<boolean> {
