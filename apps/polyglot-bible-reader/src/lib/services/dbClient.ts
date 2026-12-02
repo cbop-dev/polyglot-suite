@@ -850,36 +850,39 @@ export async function getLemma(
 
 		const str = String(identifier).trim();
 		if (str) {
-			const row = await queryOne<{
-				id: number;
-				lexeme_id?: number | null;
-				dictionary: string;
-				strongs_id: string;
-				lemma: string;
-				gloss: string;
-				consonant_key: string;
-			}>(`
-				SELECT id, lexeme_id, dictionary, strongs_id, lemma, gloss, consonant_key
-				FROM lexicon_entries
-				WHERE dictionary = ? AND (lemma = ? OR consonant_key = ?)
-				LIMIT 1
-			`, [dict, str, str]);
+			const cleanKey = isHebrew ? removeHebrewDiacritics(str) : normalizeGreek(str).replace(/σ$/, 'ς');
+			if (cleanKey) {
+				const row = await queryOne<{
+					id: number;
+					lexeme_id?: number | null;
+					dictionary: string;
+					strongs_id: string;
+					lemma: string;
+					gloss: string;
+					consonant_key: string;
+				}>(`
+					SELECT id, lexeme_id, dictionary, strongs_id, lemma, gloss, consonant_key
+					FROM lexicon_entries
+					WHERE dictionary = ? AND consonant_key = ?
+					LIMIT 1
+				`, [dict, cleanKey]);
 
-			if (row) {
-				const masterId = row.lexeme_id || row.id;
-				return {
-					id: masterId,
-					lexeme_id: masterId,
-					corpus: dict,
-					lex_id: masterId,
-					lemma: row.lemma,
-					gloss: row.gloss,
-					pos: null,
-					strongs: row.strongs_id,
-					beta: '',
-					plain: row.consonant_key || '',
-					total: 0
-				};
+				if (row) {
+					const masterId = row.lexeme_id || row.id;
+					return {
+						id: masterId,
+						lexeme_id: masterId,
+						corpus: dict,
+						lex_id: masterId,
+						lemma: row.lemma,
+						gloss: row.gloss,
+						pos: null,
+						strongs: row.strongs_id,
+						beta: '',
+						plain: row.consonant_key || '',
+						total: 0
+					};
+				}
 			}
 		}
 	} catch (e) {
@@ -1753,19 +1756,7 @@ export async function getLexiconEntry(
 			if (exactBoth.length > 0) return exactBoth[0];
 		}
 
-		// 2. Direct lookup of headword/lemma field
-		if (trimmedKey) {
-			const headwordRows = await query<LexiconEntryRow>(
-				`SELECT id, dictionary, consonant_key AS key, lemma AS headword, strongs_id AS strongs, definition
-				 FROM lexicon_entries
-				 WHERE dictionary = 'bdb' AND lemma = ?
-				 LIMIT 1`,
-				[trimmedKey]
-			);
-			if (headwordRows.length > 0) return headwordRows[0];
-		}
-
-		// 3. Consonants key lookup
+		// 2. Indexed consonant_key lookup (avoids unindexed lemma scan on lexicon_entries)
 		if (cleanKey) {
 			const keyRows = await query<LexiconEntryRow>(
 				`SELECT id, dictionary, consonant_key AS key, lemma AS headword, strongs_id AS strongs, definition
@@ -1777,7 +1768,7 @@ export async function getLexiconEntry(
 			if (keyRows.length > 0) return keyRows[0];
 		}
 
-		// 4. Fallback: Query by strongs alone (e.g. Strong's search or when no consonant match exists)
+		// 3. Fallback: Query by strongs alone (e.g. Strong's search or when no consonant match exists)
 		if (sId) {
 			const sCode = sId.toUpperCase().startsWith('H') ? sId.toUpperCase() : `H${sId}`;
 			const rows = await query<LexiconEntryRow>(
@@ -1811,15 +1802,17 @@ export async function getLexiconEntry(
 		}
 
 		if (key && key.trim()) {
-			const cleanKey = normalizeGreek(key);
-			const rows = await query<LexiconEntryRow>(
-				`SELECT id, dictionary, consonant_key AS key, lemma AS headword, strongs_id AS strongs, definition
-				 FROM lexicon_entries
-				 WHERE dictionary = 'lsj' AND (consonant_key = ? OR lemma = ?)
-				 LIMIT 1`,
-				[cleanKey, key.trim()]
-			);
-			if (rows.length > 0) return rows[0];
+			const cleanKey = normalizeGreek(key).replace(/σ$/, 'ς');
+			if (cleanKey) {
+				const rows = await query<LexiconEntryRow>(
+					`SELECT id, dictionary, consonant_key AS key, lemma AS headword, strongs_id AS strongs, definition
+					 FROM lexicon_entries
+					 WHERE dictionary = 'lsj' AND consonant_key = ?
+					 LIMIT 1`,
+					[cleanKey]
+				);
+				if (rows.length > 0) return rows[0];
+			}
 		}
 		return null;
 	}

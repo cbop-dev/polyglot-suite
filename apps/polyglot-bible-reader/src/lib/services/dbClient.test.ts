@@ -400,8 +400,8 @@ describe('dbClient service', () => {
 			expect(lemma?.strongs).toBe('G3056');
 			expect(lemma?.lexeme_id).toBe(14680);
 			expect(mockQuery).toHaveBeenCalledWith(
-				expect.stringContaining('SELECT id, lexeme_id, dictionary, strongs_id, lemma, gloss, consonant_key\n\t\t\t\tFROM lexicon_entries'),
-				['lsj', 'λόγος', 'λόγος']
+				expect.stringContaining('SELECT id, lexeme_id, dictionary, strongs_id, lemma, gloss, consonant_key\n\t\t\t\t\tFROM lexicon_entries\n\t\t\t\t\tWHERE dictionary = ? AND consonant_key = ?'),
+				['lsj', 'λογος']
 			);
 		});
 
@@ -534,10 +534,10 @@ describe('dbClient service', () => {
 				['H7225', 'בְּרֵאשִׁית', 'בְּרֵאשִׁית', 'בראשית', 'בראשית']
 			);
 
-			// Case 2: Direct headword lookup (when no strongs supplied)
+			// Case 2: Indexed consonant_key lookup (when no strongs supplied)
 			mockQuery.mockResolvedValueOnce([
 				{
-					id: 2,
+					id: 3,
 					dictionary: 'bdb',
 					key: 'ברא',
 					headword: 'בָּרָא',
@@ -545,28 +545,6 @@ describe('dbClient service', () => {
 					definition: '<div><p><b>H1254. bara</b></p></div>'
 				}
 			]);
-
-			const bdbHeadwordRes = await getLexiconEntry('bdb', 'בָּרָא');
-			expect(bdbHeadwordRes).not.toBeNull();
-			expect(bdbHeadwordRes?.headword).toBe('בָּרָא');
-			expect(mockQuery).toHaveBeenCalledWith(
-				expect.stringContaining("WHERE dictionary = 'bdb' AND lemma = ?"),
-				['בָּרָא']
-			);
-
-			// Case 3: Stripped key fallback when headword not matched
-			mockQuery
-				.mockResolvedValueOnce([]) // headword query returns empty
-				.mockResolvedValueOnce([   // key query returns match
-					{
-						id: 3,
-						dictionary: 'bdb',
-						key: 'ברא',
-						headword: 'ברא',
-						strongs: 'H1254',
-						definition: '<div><p><b>H1254. bara</b></p></div>'
-					}
-				]);
 
 			const bdbKeyRes = await getLexiconEntry('bdb', 'בָּרָא');
 			expect(bdbKeyRes).not.toBeNull();
@@ -576,7 +554,7 @@ describe('dbClient service', () => {
 				['ברא']
 			);
 
-			// Case 4: LSJ lookup with Greek normalization
+			// Case 3: LSJ lookup with Greek normalization (indexed consonant_key)
 			mockQuery.mockResolvedValueOnce([
 				{
 					id: 4,
@@ -592,8 +570,8 @@ describe('dbClient service', () => {
 			expect(lsjRes).not.toBeNull();
 			expect(lsjRes?.key).toBe('ποιεω');
 			expect(mockQuery).toHaveBeenCalledWith(
-				expect.stringContaining("WHERE dictionary = 'lsj' AND (consonant_key = ? OR lemma = ?)"),
-				['ποιεω', 'ποιέω']
+				expect.stringContaining("WHERE dictionary = 'lsj' AND consonant_key = ?"),
+				['ποιεω']
 			);
 		});
 

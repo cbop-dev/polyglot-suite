@@ -1113,16 +1113,17 @@ export class ReaderState {
 		this.showLemmaModal = true;
 
 		try {
-			// Query lexemes table directly, prioritizing strongs when available
+			// Query lexicon/lexemes prioritizing lemma over inflected surface form
 			const rawKey = wordObj.lemma || wordObj.normalized || wordObj.word || wordObj.surface || wordObj.id;
-			const lookupKey = isSyriac ? cleanSyriac(rawKey) : (wordObj.normalized || wordObj.word || wordObj.id);
+			const lookupKey = isSyriac ? cleanSyriac(rawKey) : rawKey;
+			const surfaceKey = isSyriac ? cleanSyriac(wordObj.normalized || wordObj.word || rawKey) : (wordObj.normalized || wordObj.word || wordObj.id);
 			const lexData = isSyriac ? null : await getLemma(corpusId, lookupKey, wordObj.strongs);
 
 			// Query lexicon entry (BDB or LSJ) to get the true dictionary headword
 			let lexiconRow: LexiconEntryRow | null = null;
 			if (!isSyriac) {
 				try {
-					lexiconRow = await getLexiconEntry(dictionary as 'bdb' | 'lsj', lookupKey, wordObj.strongs);
+					lexiconRow = await getLexiconEntry(dictionary as 'bdb' | 'lsj', lookupKey, lexData?.strongs || wordObj.strongs);
 				} catch (e) {
 					console.warn('[ReaderState] Error fetching lexicon entry in inspectWord:', e);
 				}
@@ -1136,6 +1137,9 @@ export class ReaderState {
 			let totalCount = 0;
 			try {
 				totalCount = await getLemmaTotalCount(corpusId, lookupKey, primaryStrongs);
+				if (totalCount === 0 && surfaceKey && surfaceKey !== lookupKey) {
+					totalCount = await getLemmaTotalCount(corpusId, surfaceKey, primaryStrongs);
+				}
 			} catch (e) {
 				console.warn('[ReaderState] Error fetching lemma total_count:', e);
 			}

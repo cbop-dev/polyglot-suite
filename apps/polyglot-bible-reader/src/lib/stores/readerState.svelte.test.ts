@@ -292,6 +292,33 @@ describe('realign cell', ()=>{
         expect(rs.activeWord?.total_count).toBe(45);
     });
 
+    it('inspectWord uses lemma for lexicon lookup and falls back to normalized surface form for total count', async () => {
+        const rs = new ReaderState();
+        const getLemmaSpy = vi.spyOn(dbClient, 'getLemma').mockResolvedValue(null);
+        const getLexSpy = vi.spyOn(dbClient, 'getLexiconEntry').mockResolvedValue(null);
+        const countSpy = vi.spyOn(dbClient, 'getLemmaTotalCount')
+            .mockResolvedValueOnce(0)
+            .mockResolvedValueOnce(1);
+
+        await rs.inspectWord(
+            {
+                word: 'ἐξεκρέματο',
+                normalized: 'ἐξεκρέματο',
+                lemma: 'ἐκκρέμαμαι',
+                strongs: '',
+                morph: 'V- 3AMI-S--'
+            },
+            'SBLGNT'
+        );
+
+        expect(getLemmaSpy).toHaveBeenCalledWith('sblgnt', 'ἐκκρέμαμαι', '');
+        expect(getLexSpy).toHaveBeenCalledWith('lsj', 'ἐκκρέμαμαι', '');
+        expect(countSpy).toHaveBeenNthCalledWith(1, 'sblgnt', 'ἐκκρέμαμαι', '');
+        expect(countSpy).toHaveBeenNthCalledWith(2, 'sblgnt', 'ἐξεκρέματο', '');
+        expect(rs.activeWord?.lemma).toBe('ἐκκρέμαμαι');
+        expect(rs.activeWord?.total_count).toBe(1);
+    });
+
     it('immediately activates selected version, closes dropdown, and sets loading state before async lookup resolves', async () => {
         let resolveChapters: (val: any) => void;
         let resolveVerses: (val: any) => void;

@@ -1,6 +1,6 @@
 {
   "name": "polyglot-suite",
-  "version": "0.6.53",
+  "version": "0.6.54",
   "private": true,
   "description": "Monorepo workspace for ancient language readers and linguistic toolkits",
   "workspaces": [
