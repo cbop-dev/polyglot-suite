@@ -36,6 +36,12 @@ export const GRID_PRESETS: GridPreset[] = [
       ['WEB', 'Brenton', 'Douay']
     ]
   },
+   {
+    name: 'OT: BHS + LXX + Vulgate',
+    description: 'BHS, Swete LXX, and Vulgate of OT side by side',
+    testament: 'ot',
+    layout: [['BHS', 'LXX', 'Vulgate']]
+  },
   {
     name: 'OT Hebrew + Septuagint',
     description: 'Classic 2-column Hebrew and Greek Old Testament',

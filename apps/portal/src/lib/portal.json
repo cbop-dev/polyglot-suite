@@ -47,12 +47,13 @@
     "ancient-corpora-reader": {
       "title": "Ancient Corpora Reader",
       "shortDescription": "Read ancient Jewish (Philo & Josephus) and patristic texts in Greek/Latin and English.",
-      "description": "Greek/English parallel reader for a several 1st-2nd century Jewish and Christian texts. Currently includes: the Apostolic Fathers, Philo of Alexandria, and Flavius Josephus. Includes lexeme searches and LSJ lexicon entries.)",
+      "description": "Greek/English parallel reader for a several 1st-2nd century Jewish and Christian texts. Currently includes: the Apostolic Fathers, Philo, Josephus, Justin, Irenaeus, Clement of Alexandria, and Origen. Includes lexeme searches and LSJ lexicon entries.",
       "tags": [
         "Apostolic Fathers",
         "Philo of Alexandria",
-        "Flavius Josephus",
-        "LSJ Lexicon"
+        "Flavius Josephus", "Justin Martyr", "Irenaeus",
+        "Clement of Alexandria", "Origen",
+        "LSJ"
       ],
       "slug":"corpora",
       "icon": "icon-512.png",
