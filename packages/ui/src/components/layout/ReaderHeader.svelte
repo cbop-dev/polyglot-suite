@@ -125,7 +125,7 @@
 				class="text-xs font-semibold text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] shrink-0"
 				title="Back to Polyglot Suite"
 			>
-				&larr;<span class="hidden sm:inline">&nbsp;Suite</span>
+				&larr;<span class="hidden lg:inline">&nbsp;Suite</span>
 			</a>
 			<span class="text-slate-300 dark:text-slate-700">/</span>
 
@@ -133,8 +133,8 @@
 			<div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
 				<a href={homeHref || suiteHref} class="text-xs sm:text-sm font-bold tracking-tight text-[var(--color-ink)] hover:underline">
 					{#if titleShort}
-						<span class="hidden sm:inline">{title}</span>
-						<span class="sm:hidden">{titleShort}</span>
+						<span class="hidden lg:inline">{title}</span>
+						<span class="lg:hidden">{titleShort}</span>
 					{:else}
 						<span>{title}</span>
 					{/if}
@@ -187,8 +187,8 @@
 					class="book-picker-trigger section-picker-trigger rounded border border-[var(--color-rule)] bg-[var(--color-card-bg)] px-2 py-1 text-xs sm:text-sm font-semibold text-[var(--color-ink)] shadow-2xs hover:bg-[var(--color-rule)] cursor-pointer flex items-center gap-1"
 					title="Jump to Book & Section (Hot key: 'c' or 'j')"
 				>
-					<span class="hidden sm:inline">{locationLabel}</span>
-					<span class="sm:hidden">{locationShort}</span>
+					<span class="hidden lg:inline">{locationLabel}</span>
+					<span class="lg:hidden">{locationShort}</span>
 					<span class="text-[10px] text-[var(--color-ink-soft)]">▾</span>
 				</button>
 
@@ -214,7 +214,7 @@
 		<!-- Right: Desktop controls & Mobile hamburger menu button -->
 		<div class="flex items-center gap-1 sm:gap-2 shrink-0">
 			<!-- Desktop Right Controls (hidden on small screens) -->
-			<div class="hidden sm:flex items-center gap-1.5 sm:gap-2">
+			<div class="hidden lg:flex items-center gap-1.5 sm:gap-2">
 				{#if showLayoutOptions}
 					<LayoutOptions bind:viewMode onchange={onViewModeChange}
 					bind:isOpen={layoutIsOpen}
@@ -223,6 +223,18 @@
 					{columnToggleButtons}
 					{/if}
 					</LayoutOptions>
+				{/if}
+
+				{#if showBookmarks && onOpenBookmarks}
+					<button
+						type="button"
+						class="bookmarks-trigger-btn inline-flex items-center gap-1 rounded border border-[var(--color-rule)] bg-[var(--color-card-bg)] px-2 py-1 text-xs font-semibold text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-rule)] cursor-pointer"
+						onclick={onOpenBookmarks}
+						title="Bookmarks (Hot key: 'o')"
+					>
+						<span>🔖</span>
+						<!--<span class="hidden md:inline">Bookmarks</span>-->
+					</button>
 				{/if}
 
 				{#if showCitation && onOpenCitation}
@@ -235,7 +247,7 @@
 						<svg class="h-3.5 w-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
 						</svg>
-						<span class="hidden md:inline">Cite</span>
+						<span class="hidden xl:inline">Cite</span>
 					</button>
 				{/if}
 
@@ -249,19 +261,7 @@
 						<svg class="h-3.5 w-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
 						</svg>
-						<span class="hidden md:inline">Search</span>
-					</button>
-				{/if}
-
-				{#if showBookmarks && onOpenBookmarks}
-					<button
-						type="button"
-						class="bookmarks-trigger-btn inline-flex items-center gap-1 rounded border border-[var(--color-rule)] bg-[var(--color-card-bg)] px-2 py-1 text-xs font-semibold text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-rule)] cursor-pointer"
-						onclick={onOpenBookmarks}
-						title="Bookmarks (Hot key: 'b' when not in input)"
-					>
-						<span>🔖</span>
-						<span class="hidden md:inline">Bookmarks</span>
+						<span class="hidden xl:inline">Search</span>
 					</button>
 				{/if}
 					
@@ -296,7 +296,7 @@
 			<!-- Mobile Hamburger Button -->
 			<button
 				type="button"
-				class="sm:hidden hamburger-btn inline-flex items-center justify-center rounded-lg border border-[var(--color-rule)] bg-[var(--color-card-bg)] p-1.5 text-[var(--color-ink)] hover:bg-[var(--color-rule)] cursor-pointer"
+				class="lg:hidden hamburger-btn inline-flex items-center justify-center rounded-lg border border-[var(--color-rule)] bg-[var(--color-card-bg)] p-1.5 text-[var(--color-ink)] hover:bg-[var(--color-rule)] cursor-pointer"
 				onclick={() => (isMobileMenuOpen = !isMobileMenuOpen)}
 				aria-label="Toggle navigation menu"
 				aria-expanded={isMobileMenuOpen}
@@ -316,7 +316,7 @@
 
 	<!-- Mobile Slide-down Panel -->
 	{#if isMobileMenuOpen}
-		<div class="sm:hidden border-t border-[var(--color-rule)] bg-[var(--color-page)]/98 backdrop-blur px-4 py-3 shadow-md animate-in slide-in-from-top-2 duration-150">
+		<div class="lg:hidden border-t border-[var(--color-rule)] bg-[var(--color-page)]/98 backdrop-blur px-4 py-3 shadow-md animate-in slide-in-from-top-2 duration-150">
 			<div class="flex items-center justify-between gap-3">
 				{#if showLayoutOptions}
 					<div class="flex items-center gap-2">
@@ -352,7 +352,7 @@
 						<svg class="h-3.5 w-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
 						</svg>
-						<span>Search</span>
+						<span class="hidden xl:inline">Search</span>
 					</button>
 				{/if}
 
@@ -368,7 +368,7 @@
 						<svg class="h-3.5 w-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
 						</svg>
-						<span>Cite</span>
+						<span class="hidden xl:inline">Cite</span>
 					</button>
 				{/if}
 
@@ -382,7 +382,7 @@
 						}}
 					>
 						<span>🔖</span>
-						<span>Bookmarks</span>
+						<!--<span>Bookmarks</span>-->
 					</button>
 				{/if}
 

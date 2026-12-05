@@ -4,6 +4,8 @@ export { default as OptionButton } from './components/controls/OptionButton.svel
 export { default as Modal2 } from './components/controls/Modal2.svelte';
 export { default as Modal } from './components/controls/Modal2.svelte';
 export { default as AcademicCitationModal } from './components/modals/AcademicCitationModal.svelte';
+export { default as BookmarksModal } from './components/modals/BookmarksModal.svelte';
+export type { BookmarkItem } from './components/modals/BookmarksModal.svelte';
 export { default as CommandPaletteModal } from './components/modals/CommandPaletteModal.svelte';
 export { default as WorkPickerModal } from './components/modals/WorkPickerModal.svelte';
 export { default as CorpusPickerModal } from './components/modals/CorpusPickerModal.svelte';

@@ -8,6 +8,7 @@ import GridHeader from '$lib/components/grid/GridHeader.svelte';
 import VerseCard from '$lib/components/grid/VerseCard.svelte';
 import LemmaModal from '$lib/components/lexicon/LemmaModal.svelte';
 import HotkeyHelpModal from '$lib/components/ui/HotkeyHelpModal.svelte';
+import BookmarksModalWrapper from '$lib/components/BookmarksModalWrapper.svelte';
 import CustomRefsModal from '$lib/components/header/CustomRefsModal.svelte';
 import FloatingSidePanel from '$lib/components/ui/FloatingSidePanel.svelte';
 import LemmaSearchPanel from '$lib/components/search/LemmaSearchPanel.svelte';
@@ -216,6 +217,7 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
 {/key}
 {/if}
 <HotkeyHelpModal />
+<BookmarksModalWrapper />
 <CustomRefsModal />
 <FloatingSidePanel
 	isOpen={readerState.showSearchPanel}

@@ -42,6 +42,8 @@
 	viewMode={readerState.viewMode as ViewMode}
 	onViewModeChange={(m) => (readerState.viewMode = m as any)}
 	showLayoutOptions={true}
+	showBookmarks={true}
+	onOpenBookmarks={() => (readerState.isBookmarksModalOpen = true)}
 	showSearch={true}
 	onOpenSearch={() => readerState.toggleSidePanel('search')}
 	showCitation={true}
@@ -67,7 +69,8 @@
 			title="Choose corpus (Hot key: 'b')"
 		>
 			<span class="font-bold truncate">
-				{readerState.currentCorpusConfig.name}
+				<span class="hidden lg:inline">{readerState.currentCorpusConfig.name}</span>
+				<span class="lg:hidden">{readerState.currentCorpusConfig.badge}</span>
 			</span>
 			<span class="text-[10px] text-[var(--color-ink-soft)] shrink-0">▾</span>
 		</button>

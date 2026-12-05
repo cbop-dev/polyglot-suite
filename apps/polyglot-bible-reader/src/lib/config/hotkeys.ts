@@ -52,6 +52,17 @@ export const READER_HOTKEYS: HotkeyAction[] = [
 		}
 	},
 	{
+		id: 'toggle-bookmarks',
+		name: 'Bookmarks',
+		description: 'Open reading bookmarks modal',
+		category: 'Navigation',
+		keys: ['o'],
+		preventDefault: true,
+		action: (state) => {
+			state.isBookmarksModalOpen = !state.isBookmarksModalOpen;
+		}
+	},
+	{
 		id: 'next-chapter',
 		name: 'Next Chapter',
 		description: 'Advance to the next chapter in the current book',

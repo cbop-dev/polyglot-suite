@@ -7,8 +7,10 @@ import {
 	findWork,
 	resolveWorkPage,
 	getAdjacentPage,
+	formatPageLabel,
 	type CorpusWork
 } from '../config/corpora.data.js';
+import type { BookmarkItem } from '@polyglot/ui';
 import {
 	getCorpusConfig,
 	getApplicableTextVersions
@@ -17,6 +19,15 @@ import type { CorpusConfig } from '@polyglot/ancient-languages/corpora-types';
 import type { Token } from '../services/dbClient.js';
 
 export type ViewMode = 'parallel' | 'greek' | 'english' | 'latin' | 'stacked' | 'single';
+
+export interface AcrBookmark extends BookmarkItem {
+	corpus: AncientCorpusId;
+	workCode: string;
+	division: string;
+	section: string | number | null;
+}
+
+const BOOKMARKS_STORAGE_KEY = 'acr-bookmarks';
 
 export class ReaderState {
 	currentCorpus = $state<AncientCorpusId>('af');
@@ -188,10 +199,75 @@ export class ReaderState {
 	isCorpusModalOpen = $state<boolean>(false);
 	isWorkModalOpen = $state<boolean>(false);
 	isDivisionModalOpen = $state<boolean>(false);
+	isBookmarksModalOpen = $state<boolean>(false);
 	showHotkeyHelp = $state<boolean>(false);
 	isCommandPaletteOpen = $state<boolean>(false);
 	showCitationModal = $state<boolean>(false);
 	hotkeysEnabled = $state<boolean>(true);
+
+	// Bookmarks (persisted in localStorage)
+	bookmarks = $state<AcrBookmark[]>(ReaderState._loadBookmarks());
+
+	private static _loadBookmarks(): AcrBookmark[] {
+		if (typeof window === 'undefined' || !window.localStorage) return [];
+		try {
+			const raw = window.localStorage.getItem(BOOKMARKS_STORAGE_KEY);
+			return raw ? JSON.parse(raw) : [];
+		} catch {
+			return [];
+		}
+	}
+
+	private _saveBookmarks() {
+		if (typeof window === 'undefined' || !window.localStorage) return;
+		try {
+			window.localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(this.bookmarks));
+		} catch {
+			// Ignore storage quota / private mode errors
+		}
+	}
+
+	addBookmark(note?: string) {
+		const work = this.currentWork;
+		const pageLabel = formatPageLabel(work, this.currentDivision, true);
+		const sectionSuffix = this.currentSection !== null ? `.${this.currentSection}` : '';
+		const id =
+			typeof crypto !== 'undefined' && crypto.randomUUID
+				? crypto.randomUUID()
+				: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+		const entry: AcrBookmark = {
+			id,
+			corpus: this.currentCorpus,
+			workCode: this.currentWorkCode,
+			division: this.currentDivision,
+			section: this.currentSection,
+			label: `${work.titleEnglish} ${pageLabel}${sectionSuffix}`,
+			sublabel: this.currentCorpusConfig.name,
+			note: note || undefined,
+			createdAt: Date.now()
+		};
+		this.bookmarks = [entry, ...this.bookmarks];
+		this._saveBookmarks();
+	}
+
+	removeBookmark(id: string) {
+		this.bookmarks = this.bookmarks.filter((b) => b.id !== id);
+		this._saveBookmarks();
+	}
+
+	updateBookmarkNote(id: string, note?: string) {
+		this.bookmarks = this.bookmarks.map((b) =>
+			b.id === id ? { ...b, note: note || undefined } : b
+		);
+		this._saveBookmarks();
+	}
+
+	goToBookmark(id: string) {
+		const bm = this.bookmarks.find((b) => b.id === id);
+		if (!bm) return;
+		this.setCorpus(bm.corpus, bm.workCode, bm.division, bm.section);
+		this.isBookmarksModalOpen = false;
+	}
 
 	get currentWork(): CorpusWork {
 		const target = findWork(this.currentCorpus, this.currentWorkCode);
@@ -212,6 +288,7 @@ export class ReaderState {
 		this.isCorpusModalOpen = false;
 		this.isWorkModalOpen = false;
 		this.isDivisionModalOpen = false;
+		this.isBookmarksModalOpen = false;
 		this.showCitationModal = false;
 		this.showHotkeyHelp = false;
 		this.isCommandPaletteOpen = false;

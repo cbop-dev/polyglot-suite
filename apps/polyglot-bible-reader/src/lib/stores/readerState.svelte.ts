@@ -11,6 +11,7 @@ import {
 	type ResolvedRefItem
 } from '$lib/services/bibleDataLoader';
 import { parseBibleRefs, formatCustomVerseKey } from '@polyglot/bible';
+import type { BookmarkItem } from '@polyglot/ui';
 //import { availableBibles } from '$lib/services/bible-datasets';
 import { isValidVersion, availableBibles,dataSets,getCorrectVersionName } from '$lib/config/versions'
 import {page} from "$app/state";
@@ -39,6 +40,14 @@ import {
 
 
 
+
+export interface PbrBookmark extends BookmarkItem {
+	book: string;
+	chapter: string;
+	verse?: string | null;
+}
+
+const PBR_BOOKMARKS_STORAGE_KEY = 'pbr-bookmarks';
 
 export interface VerseDataItem {
 	exists: boolean;
@@ -98,12 +107,76 @@ export class ReaderState {
 	chapterDropdownOpen = $state<boolean>(false);
 	verseDropdownOpen = $state<boolean>(false);
 	customRefsModalOpen = $state<boolean>(false);
+	isBookmarksModalOpen = $state<boolean>(false);
+	lastSelectedVerse = $state<string | null>(null);
 	showLemmaModal = $state<boolean>(false);
 	showHotkeyHelp = $state<boolean>(false);
 	showSearchPanel = $state<boolean>(false);
 	searchPanelTab = $state<'lemma' | 'phrase' | 'corpus'>('lemma');
 	activeWord = $state<any>(null);
 	hotkeysEnabled=$state(true);
+
+	// Bookmarks (persisted in localStorage)
+	bookmarks = $state<PbrBookmark[]>(ReaderState._loadBookmarks());
+
+	private static _loadBookmarks(): PbrBookmark[] {
+		if (typeof window === 'undefined' || !window.localStorage) return [];
+		try {
+			const raw = window.localStorage.getItem(PBR_BOOKMARKS_STORAGE_KEY);
+			return raw ? JSON.parse(raw) : [];
+		} catch {
+			return [];
+		}
+	}
+
+	private _saveBookmarks() {
+		if (typeof window === 'undefined' || !window.localStorage) return;
+		try {
+			window.localStorage.setItem(PBR_BOOKMARKS_STORAGE_KEY, JSON.stringify(this.bookmarks));
+		} catch {
+			// Ignore storage quota / private mode errors
+		}
+	}
+
+	addBookmark(note?: string) {
+		const verseSuffix = this.lastSelectedVerse ? `:${this.lastSelectedVerse}` : '';
+		const label = `${formatBookAbbreviation(this.selectedBook)} ${this.selectedChapter}${verseSuffix}`;
+		const id =
+			typeof crypto !== 'undefined' && crypto.randomUUID
+				? crypto.randomUUID()
+				: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+		const entry: PbrBookmark = {
+			id,
+			book: this.selectedBook,
+			chapter: this.selectedChapter,
+			verse: this.lastSelectedVerse,
+			label,
+			sublabel: this.visibleVersions.join(' / '),
+			note: note || undefined,
+			createdAt: Date.now()
+		};
+		this.bookmarks = [entry, ...this.bookmarks];
+		this._saveBookmarks();
+	}
+
+	removeBookmark(id: string) {
+		this.bookmarks = this.bookmarks.filter((b) => b.id !== id);
+		this._saveBookmarks();
+	}
+
+	updateBookmarkNote(id: string, note?: string) {
+		this.bookmarks = this.bookmarks.map((b) =>
+			b.id === id ? { ...b, note: note || undefined } : b
+		);
+		this._saveBookmarks();
+	}
+
+	async goToBookmark(id: string) {
+		const bm = this.bookmarks.find((b) => b.id === id);
+		if (!bm) return;
+		this.isBookmarksModalOpen = false;
+		await this.navigateToReference(bm.book, bm.chapter, bm.verse ?? undefined);
+	}
 	visibleVersions = $derived<string[]>(
 		Array.from(new Set(this.versionGrid.flat()))
 	);
@@ -450,6 +523,7 @@ export class ReaderState {
 		this.chapterDropdownOpen = false;
 		this.verseDropdownOpen = false;
 		this.customRefsModalOpen = false;
+		this.isBookmarksModalOpen = false;
 		this.showGridPresets = false;
 	}
 
@@ -1053,6 +1127,7 @@ export class ReaderState {
 		let ret = false;
 		this.viewMode = 'chapter';
 		this.selectedChapter = chapter;
+		this.lastSelectedVerse = null;
 		this.chapterDropdownOpen = false;
 		if (reload) {
 			this.isLoading = true;
@@ -1086,6 +1161,7 @@ export class ReaderState {
 	}
 
 	async scrollToVerse(verseKey: string) {
+		this.lastSelectedVerse = verseKey;
 		if (typeof document === 'undefined') return;
 		const el = document.getElementById(`verse-${verseKey}`);
 		if (el) {

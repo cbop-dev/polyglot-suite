@@ -344,6 +344,20 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
             </svg>
           </button>
         </span>
+        <span class="sm:inline-flex items-center flex-shrink-0">
+          <button
+            type="button"
+            onclick={() => { readerState.isBookmarksModalOpen = true; }}
+            class="bookmarks-trigger-btn btn btn-circle btn-ghost btn-xs text-base-content/80 
+            sm:btn-sm hover:bg-base-200 hover:text-base-content inline-flex items-center justify-center rounded-full p-0.5 sm:p-1 
+            text-ink-soft hover:text-ink hover:bg-rule/50 transition-colors align-super relative -top-0.5 sm:-top-1 ml-0.5 sm:ml-1
+            {readerState.isBookmarksModalOpen ? 'text-link bg-rule/70 font-bold' : ''}"
+            title="Bookmarks (Hot key: 'o')"
+            aria-label="Open Bookmarks"
+          >
+            <span class="text-xs sm:text-sm leading-none">🔖</span>
+          </button>
+        </span>
       </h1>
     </div>
      {/if}

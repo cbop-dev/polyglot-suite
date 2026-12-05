@@ -82,6 +82,17 @@ export const ACR_HOTKEYS: HotkeyAction[] = [
 			state.isDivisionModalOpen = true;
 		}
 	},
+	{
+		id: 'open-bookmarks',
+		name: 'Bookmarks',
+		description: 'Open reading bookmarks modal',
+		category: 'Navigation',
+		keys: ['o'],
+		preventDefault: true,
+		action: (state) => {
+			state.isBookmarksModalOpen = !state.isBookmarksModalOpen;
+		}
+	},
 	/*
 	{
 		id: 'view-parallel',

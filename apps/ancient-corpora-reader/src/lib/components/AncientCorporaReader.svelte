@@ -9,6 +9,7 @@
 	import WorkPickerModalWrapper from './WorkPickerModalWrapper.svelte';
 	import DivisionPickerModalWrapper from './DivisionPickerModalWrapper.svelte';
 	import AcademicCitationModalWrapper from './AcademicCitationModalWrapper.svelte';
+	import BookmarksModalWrapper from './BookmarksModalWrapper.svelte';
 	import HotkeyHelpModal from './HotkeyHelpModal.svelte';
 	import { hotkeyManager } from '../services/hotkeyManager.js';
 
@@ -295,6 +296,7 @@
 	<WorkPickerModalWrapper />
 	<DivisionPickerModalWrapper sectionsCount={maxSectionCount} />
 	<AcademicCitationModalWrapper />
+	<BookmarksModalWrapper />
 	<HotkeyHelpModal />
 	<Modal2
 		bind:showModal={readerState.showThemeSlider}
