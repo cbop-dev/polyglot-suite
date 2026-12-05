@@ -251,4 +251,23 @@ describe('ReaderState Store', () => {
 		state.setWork('PRIN');
 		expect(state.currentColumnOrder).toEqual(['origen_cc_lat', 'origen_mgr_grc', 'origen_anf_grc_eng']);
 	});
+
+	it('manages per-version column font scales with clamping and reset', () => {
+		const state = new ReaderState();
+		expect(state.getColumnFontScale('grc')).toBe(1);
+
+		state.setColumnFontScale('grc', 1.254);
+		expect(state.getColumnFontScale('grc')).toBe(1.25);
+
+		// Clamps to [0.5, 2.0]
+		state.setColumnFontScale('grc', 0.2);
+		expect(state.getColumnFontScale('grc')).toBe(0.5);
+		state.setColumnFontScale('grc', 3.5);
+		expect(state.getColumnFontScale('grc')).toBe(2);
+
+		// Resetting to 1 removes the override entry
+		state.setColumnFontScale('grc', 1);
+		expect(state.getColumnFontScale('grc')).toBe(1);
+		expect(state.columnFontScales['grc']).toBeUndefined();
+	});
 });

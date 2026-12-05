@@ -48,6 +48,65 @@ export class ReaderState {
 	// Per-work column ordering (keyed by `${corpusId}:${workCode}`)
 	columnOrdersByWork = $state<Record<string, string[]>>(ReaderState._loadColumnOrders());
 
+	// Per-version column font scale (0.5 to 2.0, default 1)
+	private static readonly COLUMN_FONT_SCALES_KEY = 'acr-column-font-scales';
+	private static readonly MIN_COLUMN_FONT_SCALE = 0.5;
+	private static readonly MAX_COLUMN_FONT_SCALE = 2.0;
+	columnFontScales = $state<Record<string, number>>(ReaderState._loadColumnFontScales());
+
+	private static _loadColumnFontScales(): Record<string, number> {
+		if (typeof window === 'undefined' || !window.localStorage) return {};
+		try {
+			const raw = window.localStorage.getItem(ReaderState.COLUMN_FONT_SCALES_KEY);
+			if (!raw) return {};
+			const parsed = JSON.parse(raw);
+			if (!parsed || typeof parsed !== 'object') return {};
+			const result: Record<string, number> = {};
+			for (const [key, val] of Object.entries(parsed)) {
+				if (typeof val === 'number' && !Number.isNaN(val)) {
+					result[key] = Math.min(
+						ReaderState.MAX_COLUMN_FONT_SCALE,
+						Math.max(ReaderState.MIN_COLUMN_FONT_SCALE, Math.round(val * 100) / 100)
+					);
+				}
+			}
+			return result;
+		} catch {
+			return {};
+		}
+	}
+
+	private _saveColumnFontScales() {
+		if (typeof window === 'undefined' || !window.localStorage) return;
+		try {
+			window.localStorage.setItem(
+				ReaderState.COLUMN_FONT_SCALES_KEY,
+				JSON.stringify(this.columnFontScales)
+			);
+		} catch {
+			// Ignore storage quota / private mode errors
+		}
+	}
+
+	getColumnFontScale(versionId: string): number {
+		return this.columnFontScales[versionId] ?? 1;
+	}
+
+	setColumnFontScale(versionId: string, scale: number) {
+		const clamped = Math.min(
+			ReaderState.MAX_COLUMN_FONT_SCALE,
+			Math.max(ReaderState.MIN_COLUMN_FONT_SCALE, scale)
+		);
+		const rounded = Math.round(clamped * 100) / 100;
+		if (rounded === 1) {
+			const { [versionId]: _, ...rest } = this.columnFontScales;
+			this.columnFontScales = rest;
+		} else {
+			this.columnFontScales = { ...this.columnFontScales, [versionId]: rounded };
+		}
+		this._saveColumnFontScales();
+	}
+
 	private static _loadColumnOrders(): Record<string, string[]> {
 		if (typeof window === 'undefined' || !window.localStorage) return {};
 		try {

@@ -136,7 +136,7 @@
 						<span class="hidden lg:inline">{title}</span>
 						<span class="lg:hidden">{titleShort}</span>
 					{:else}
-						<span>{title}</span>
+						<span class="truncate">{title}</span>
 					{/if}
 				</a>
 				{#if version}
@@ -173,7 +173,7 @@
 						type="button"
 						onclick={onPrevBook}
 						disabled={!canPrevBook}
-						class="rounded p-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-rule)] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+						class="hidden sm:inline rounded p-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-rule)] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
 						aria-label="Previous book"
 						title="Previous Book (← / [)"
 					>
@@ -197,7 +197,7 @@
 						type="button"
 						onclick={onNextBook}
 						disabled={!canNextBook}
-						class="rounded p-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-rule)] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+						class="hidden sm:inline rounded p-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-rule)] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
 						aria-label="Next book"
 						title="Next Book (→ / ])"
 					>
@@ -288,7 +288,7 @@
 						onclick={onOpenHelp}
 						title="Keyboard shortcuts (Hot key: '?')"
 					>
-						? Help
+						? <span class="hidden xl:inline">Help</span>
 					</button>
 				{/if}
 			</div>

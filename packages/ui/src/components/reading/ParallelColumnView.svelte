@@ -66,6 +66,9 @@
 		onSwapVersion?: (oldVersionId: string, newVersionId: string) => void;
 		columnOrder?: string[];
 		onMoveColumn?: (versionId: string, direction: 'left' | 'right', activeVersionIds: string[]) => void;
+		columnFontScales?: Record<string, number>;
+		onColumnFontScaleChange?: (versionId: string, scale: number) => void;
+		showStackedVersionHeaders?: boolean;
 		onBookmarkToggle?: (secKey: string, snippet: string) => void;
 		onCitationClick?: (secKey: number | string, unitsByVersion: Record<string, TextUnitData>) => void;
 		onBiblicalCitationClick?: (bookCode: string, chapter: number, verse: number, display: string, bookName?: string) => void;
@@ -113,6 +116,9 @@
 		onSwapVersion,
 		columnOrder = [],
 		onMoveColumn,
+		columnFontScales,
+		onColumnFontScaleChange,
+		showStackedVersionHeaders = true,
 		onBookmarkToggle,
 		onCitationClick,
 		onBiblicalCitationClick,
@@ -424,7 +430,50 @@
 	}
 
 	const PUNCT_REGEX = /^[,.;:·)—\]]+$/;
+
+	const MIN_COLUMN_FONT_SCALE = 0.5;
+	const MAX_COLUMN_FONT_SCALE = 2.0;
+
+	let openFontPopoverVersionId = $state<string | null>(null);
+
+	function getColumnFontScale(versionId: string): number {
+		const raw = columnFontScales?.[versionId];
+		if (typeof raw !== 'number' || Number.isNaN(raw)) return 1;
+		return Math.min(MAX_COLUMN_FONT_SCALE, Math.max(MIN_COLUMN_FONT_SCALE, raw));
+	}
+
+	function setColumnFontScale(versionId: string, scale: number) {
+		if (!onColumnFontScaleChange) return;
+		const clamped = Math.min(MAX_COLUMN_FONT_SCALE, Math.max(MIN_COLUMN_FONT_SCALE, scale));
+		const rounded = Math.round(clamped * 100) / 100;
+		onColumnFontScaleChange(versionId, rounded);
+	}
+
+	function stepColumnFontScale(versionId: string, delta: number) {
+		setColumnFontScale(versionId, getColumnFontScale(versionId) + delta);
+	}
+
+	function toggleFontPopover(versionId: string, e: MouseEvent) {
+		e.stopPropagation();
+		openFontPopoverVersionId = openFontPopoverVersionId === versionId ? null : versionId;
+	}
+
+	function handleWindowPointerDown(e: PointerEvent) {
+		if (!openFontPopoverVersionId) return;
+		const target = e.target as HTMLElement | null;
+		if (!target?.closest('[data-column-font-popover]')) {
+			openFontPopoverVersionId = null;
+		}
+	}
+
+	function handleWindowKeyDown(e: KeyboardEvent) {
+		if (e.key === 'Escape' && openFontPopoverVersionId) {
+			openFontPopoverVersionId = null;
+		}
+	}
 </script>
+
+<svelte:window onpointerdown={handleWindowPointerDown} onkeydown={handleWindowKeyDown} />
 
 <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
 	{#if isLoading}
@@ -443,10 +492,12 @@
 			</div>
 		</div>
 	{:else}
-		<!-- Column Headers (desktop) -->
+		<!-- Column Headers (parallel & stacked) -->
 	<!-- Tailwind scan anchor: md:grid lg:grid md:grid-cols-2 lg:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 -->
-	{#if !isStacked}
-		<div class="column-headers hidden {gridBreakpoint === 'md' ? 'md:grid' : 'lg:grid'} {gridColsClass} gap-6 sm:gap-8 border-b border-[var(--color-rule)] pb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-ink-soft)]">
+	{#if activeVersions.length > 0}
+		{@const desktopGridClass = gridBreakpoint === 'md' ? 'md:grid md:gap-6 lg:gap-8' : 'lg:grid lg:gap-8'}
+		{@const desktopItemResetClass = gridBreakpoint === 'md' ? 'md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-0' : 'lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-0'}
+		<div class="column-headers {isStacked ? 'flex flex-wrap items-center gap-2 sm:gap-3' : `flex flex-wrap items-center gap-2 ${desktopGridClass} ${gridColsClass}`} border-b border-[var(--color-rule)] pb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-ink-soft)]">
 			{#each activeVersions as ver, colIdx (ver.versionId)}
 				{@const swappableVersions = onSwapVersion
 					? resolvedTextVersions.filter(
@@ -454,7 +505,10 @@
 						)
 					: []}
 				{@const currentIds = activeVersions.map((v) => v.versionId)}
-				<div class="flex items-center justify-between gap-2 min-w-0">
+				{@const colScale = getColumnFontScale(ver.versionId)}
+				{@const colScalePct = Math.round(colScale * 100)}
+				{@const isPopoverOpen = openFontPopoverVersionId === ver.versionId}
+				<div class="flex items-center justify-between gap-2 min-w-0 rounded-md border border-[var(--color-rule)]/70 bg-[var(--color-card-bg)]/60 px-2.5 py-1 {isStacked ? '' : desktopItemResetClass}">
 					{#if onSwapVersion && swappableVersions.length > 1}
 						<select
 							aria-label="Select text version for column {ver.label}"
@@ -472,6 +526,68 @@
 					<div class="flex items-center gap-1 shrink-0">
 						{#if ver.shortLabel && ver.shortLabel !== ver.label}
 							<span class="text-[10px] font-normal normal-case text-[var(--color-ink-soft)]">{ver.shortLabel}</span>
+						{/if}
+						{#if onColumnFontScaleChange}
+							<div class="relative shrink-0 normal-case tracking-normal" data-column-font-popover>
+								<button
+									type="button"
+									class="h-5 px-1.5 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all cursor-pointer shrink-0 shadow-2xs {colScalePct !== 100 ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' : 'bg-[var(--color-page,#fff)] text-[var(--color-ink-soft)] border-[var(--color-rule)] hover:bg-[var(--color-rule)]/50 hover:text-[var(--color-ink)]'}"
+									onclick={(e) => toggleFontPopover(ver.versionId, e)}
+									title="{ver.label} text size: {colScalePct}% (click to adjust)"
+									aria-label="Adjust text size for {ver.label}"
+									aria-expanded={isPopoverOpen}
+								>
+									{colScalePct === 100 ? 'Aa' : `${colScalePct}%`}
+								</button>
+
+								{#if isPopoverOpen}
+									<div
+										class="absolute {colIdx === 0 ? 'left-0 md:left-auto md:right-0' : 'right-0'} top-7 z-40 w-48 rounded-lg border border-[var(--color-rule)] bg-[var(--color-page,#fff)] p-2.5 shadow-lg text-[var(--color-ink)] flex flex-col gap-2"
+									>
+										<div class="flex items-center justify-between text-[11px] font-semibold">
+											<span>Column Size</span>
+											<button
+												type="button"
+												class="font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+												onclick={() => setColumnFontScale(ver.versionId, 1)}
+												title="Reset to 100%"
+											>
+												{colScalePct}% (Reset)
+											</button>
+										</div>
+										<div class="flex items-center gap-1.5">
+											<button
+												type="button"
+												class="px-1.5 py-0.5 rounded border border-[var(--color-rule)] text-xs font-serif font-bold hover:bg-[var(--color-rule)]/50 cursor-pointer"
+												onclick={() => stepColumnFontScale(ver.versionId, -0.1)}
+												title="Decrease text size"
+												aria-label="Decrease text size for {ver.label}"
+											>
+												A-
+											</button>
+											<input
+												type="range"
+												min="50"
+												max="200"
+												step="5"
+												value={colScalePct}
+												oninput={(e) => setColumnFontScale(ver.versionId, parseInt(e.currentTarget.value, 10) / 100)}
+												class="w-full cursor-pointer accent-blue-600"
+												aria-label="Text size percentage for {ver.label}"
+											/>
+											<button
+												type="button"
+												class="px-1.5 py-0.5 rounded border border-[var(--color-rule)] text-sm font-serif font-bold hover:bg-[var(--color-rule)]/50 cursor-pointer"
+												onclick={() => stepColumnFontScale(ver.versionId, 0.1)}
+												title="Increase text size"
+												aria-label="Increase text size for {ver.label}"
+											>
+												A+
+											</button>
+										</div>
+									</div>
+								{/if}
+							</div>
 						{/if}
 						{#if onMoveColumn && activeVersions.length > 1}
 							<button
@@ -533,9 +649,18 @@
 					{:else}
 						<div
 							class="column-version text-base leading-relaxed text-[var(--color-ink)] {ver.fontClass || ''}"
+							style="--column-font-scale: {getColumnFontScale(ver.versionId)};"
 							dir={ver.direction || 'ltr'}
 							onclick={(e) => handleColumnClick(e, unit, ver, citation)}
 						>
+							{#if showStackedVersionHeaders && activeVersions.length > 1}
+								<div
+									class="{isStacked ? 'flex' : `flex ${gridBreakpoint === 'md' ? 'md:hidden' : 'lg:hidden'}`} items-center gap-1.5 mb-1 text-[11px] font-sans font-semibold uppercase tracking-wider text-[var(--color-ink-soft)] select-none"
+									dir="ltr"
+								>
+									<span>{ver.shortLabel || ver.label}</span>
+								</div>
+							{/if}
 							<!-- Section Badge & Actions in primary leading column -->
 							{#if isPrimary}
 								{#if sectionBadge}
@@ -648,17 +773,17 @@
 	}
 	.column-version {
   /* Scale font-size and line-height proportionally based on the CSS variable */
-  font-size: calc(1rem * var(--reading-font-scale, 1));
+  font-size: calc(1rem * var(--reading-font-scale, 1) * var(--column-font-scale, 1));
 /*  line-height: calc(1.65 * var(--reading-font-scale, 1));*/
 }
 
 /* Optional per-language base proportion adjustments if needed */
 :global(.column-version.font-hebrew) {
-  font-size: calc(1.2rem * var(--reading-font-scale, 1));
+  font-size: calc(1.2rem * var(--reading-font-scale, 1) * var(--column-font-scale, 1));
 }
 
 :global(.column-version.font-syriac) {
-  font-size: calc(1.25rem * var(--reading-font-scale, 1));
+  font-size: calc(1.25rem * var(--reading-font-scale, 1) * var(--column-font-scale, 1));
 }
 
 button.token-word.hl-token{

@@ -32,6 +32,8 @@
 	onSwapVersion={(oldId, newId) => readerState.swapVersion(oldId, newId)}
 	columnOrder={readerState.currentColumnOrder}
 	onMoveColumn={(versionId, direction, activeIds) => readerState.moveColumn(versionId, direction, activeIds)}
+	columnFontScales={readerState.columnFontScales}
+	onColumnFontScaleChange={(versionId, scale) => readerState.setColumnFontScale(versionId, scale)}
 	onBiblicalCitationClick={(bookCode, ch, v, disp, name) =>
 		readerState.openScriptureCitation(bookCode, ch, v, disp, name)}
 >
