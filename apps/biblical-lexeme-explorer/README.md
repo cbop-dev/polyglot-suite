@@ -71,7 +71,7 @@ graph TD
 
 - **LXX Base Text**:
   - Henry Barclay Swete, *The Old Testament in Greek according to the Septuagint* (Cambridge: Cambridge University Press, 3 vols., 1887–1912, reprint 1930; Public Domain worldwide).
-  - Digital transcription curated by Eliran Wong and collaborators ([eliranwong/LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930), Public Domain).
+  - Digital transcription curated by Eliran Wong and collaborators ([eliranwong/LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930), GPL-3.0).
 - **LXX Morphology & Lemmatization Pipeline**:
   - Autonomous open-source neural and constraint-satisfaction pipeline (`pipeline/swete_morphology/`).
   - Neural POS tagging & lemmatization: Stanford Stanza Ancient Greek `grc_proiel` model.

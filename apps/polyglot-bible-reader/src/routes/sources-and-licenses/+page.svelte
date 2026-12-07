@@ -174,10 +174,10 @@
 			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
 				<div class="flex flex-wrap items-baseline justify-between gap-2">
 					<h3 class="text-lg font-bold">Henry Barclay Swete Septuagint Edition (1887–1912, reprint 1930)</h3>
-					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">Public Domain</span>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">Public Domain / GPL-3.0 / CC BY-NC-SA 3.0</span>
 				</div>
 				<p class="text-sm opacity-90">
-					Base text: Henry Barclay Swete, <em>The Old Testament in Greek according to the Septuagint</em> (Cambridge University Press, 3 vols., 1887–1912, reprint 1930; author died 1917). Public domain worldwide. Digital transcription curated by Eliran Wong and collaborators (<a href="https://github.com/eliranwong/LXX-Swete-1930" target="_blank" rel="noopener noreferrer" class="text-link underline">eliranwong/LXX-Swete-1930</a>).
+					Base text: Henry Barclay Swete, <em>The Old Testament in Greek according to the Septuagint</em> (Cambridge University Press, 3 vols., 1887–1912, reprint 1930; author died 1917). Public domain worldwide. Digital transcription curated by Eliran Wong and collaborators (<a href="https://github.com/eliranwong/LXX-Swete-1930" target="_blank" rel="noopener noreferrer" class="text-link underline">eliranwong/LXX-Swete-1930</a>, GPL-3.0). Morphology &amp; glosses via <code>swete_morphology</code> (Stanza <code>grc_proiel</code> / CC BY-NC-SA 3.0, <code>greek-inflexion</code> / MIT, SBLGNT / CC BY 4.0, CenterBLC/BibleOL, and LSJ).
 				</p>
 			</div>
 

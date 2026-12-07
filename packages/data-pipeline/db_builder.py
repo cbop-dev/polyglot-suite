@@ -338,8 +338,8 @@ class DatabaseBuilder:
                 "lsj",
                 "lxx,swete,swete_lxx,swete-lxx",
                 '["Septuagint", "Greek Old Testament", "Swete Septuagint"]',
-                "Public Domain / CC BY-NC-SA 4.0",
-                "Swete Septuagint & Biblical Data Pipeline Lemmatization",
+                "Public Domain (Text) / GPL-3.0 (Transcription) / CC BY-NC-SA 3.0 (Morphology)",
+                "H.B. Swete (1930) / eliranwong/LXX-Swete-1930 (GPL-3.0) / swete_morphology (Stanza grc_proiel)",
             ),
             (
                 "ognt",

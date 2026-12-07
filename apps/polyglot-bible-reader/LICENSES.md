@@ -73,9 +73,10 @@ The developer(s) is(are) grateful to the digital humanities projects whose open-
 
 ### Septuagint (LXX)
 1. **Henry Barclay Swete Septuagint Edition (1887–1912, reprint 1930)**
-   - **License**: **Public Domain worldwide** (published 1887–1912, reprint 1930, author Henry Barclay Swete died 1917; fully unencumbered public domain under US, EU, and international copyright).
+   - **Base Text License**: **Public Domain worldwide** (published 1887–1912, reprint 1930, author Henry Barclay Swete died 1917; fully unencumbered public domain under US, EU, and international copyright).
    - **Source**: Henry Barclay Swete, *The Old Testament in Greek according to the Septuagint* (Cambridge University Press, 3 vols., 1887–1912, reprint 1930).
-   - **Digital Transcription**: Digitized by Eliran Wong and collaborators ([eliranwong/LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930)), dedicated to the public domain.
+   - **Digital Transcription**: Digitized by Eliran Wong and collaborators ([eliranwong/LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930)), licensed under the [GNU General Public License v3.0 (GPL-3.0)](https://www.gnu.org/licenses/gpl-3.0.html).
+   - **Morphology & Gloss Enrichment (`swete_morphology`)**: Built using Stanza `grc_proiel` (trained on [UD_Ancient_Greek-PROIEL](https://github.com/UniversalDependencies/UD_Ancient_Greek-PROIEL), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)), `greek-inflexion` (MIT), SBLGNT (CC BY 4.0), CenterBLC/BibleOL, and LSJ.
 
 ### Greek New Testament (SBLGNT)
 1. **SBL Greek New Testament**: Edited by Michael W. Holmes, Copyright 2010 Society of Biblical Literature and Logos Bible Software ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

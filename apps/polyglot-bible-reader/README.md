@@ -59,7 +59,7 @@ All textual assets are derived from open datasets that permit non-commercial res
 - **King James Version (KJV)**: Authorized Version (1611 with Apocrypha); sourced from [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (Public Domain).
 - **World English Bible (WEB)**: Produced by Rainbow Missions / Michael Paul Johnson via [eBible.org](https://ebible.org) (Public Domain).
 - **Hebrew Bible (WLC/BHS)**: Curated by the Eep Talstra Centre for Bible and Computer ([ETCBC/bhsa](https://github.com/ETCBC/bhsa)) and Eliran Wong ([BHS-morphology](https://github.com/eliranwong/BHS-morphology)) (CC BY-NC 4.0).
-- **Septuagint (LXX)**: H.B. Swete edition (Cambridge, 1887–1912, reprint 1930), transcribed by Eliran Wong and collaborators ([LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930)) (Public Domain).
+- **Septuagint (LXX)**: H.B. Swete edition (Cambridge, 1887–1912, reprint 1930; Public Domain), transcribed by Eliran Wong and collaborators ([LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930), GPL-3.0), with `swete_morphology` (Stanza `grc_proiel` / CC BY-NC-SA 3.0).
 - **Greek New Testament (SBLGNT)**: Edited by Michael W. Holmes, Copyright 2010 Society of Biblical Literature and Logos Bible Software ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). MorphGNT parsing by James Tauber (CC BY 4.0).
 - **Open Greek New Testament (OpenGNT)**: NA28-aligned open text and parsing curated by Eliran Wong (CC BY 4.0).
 - **Syriac Peshitta**: Leiden Peshitta Institute OT and SEDRA III NT digital datasets curated by George Kiraz (Beth Mardutho) (CC BY-SA 3.0 / Public Domain).

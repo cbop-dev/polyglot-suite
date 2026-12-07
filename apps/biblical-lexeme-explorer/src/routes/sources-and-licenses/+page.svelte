@@ -155,7 +155,7 @@
 					<h3 class="text-lg font-bold">
 						Henry Barclay Swete Septuagint Edition (1887–1912, reprint 1930)
 					</h3>
-					<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono border border-rule/60 text-ink bg-page/60">Public Domain</span>
+					<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono border border-rule/60 text-ink bg-page/60">Public Domain / GPL-3.0</span>
 				</div>
 				<p class="text-sm opacity-90">
 					Base text: Henry Barclay Swete, <em
@@ -167,7 +167,7 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="font-medium">eliranwong/LXX-Swete-1930</a
-					>).
+					>, GPL-3.0).
 				</p>
 			</div>
 

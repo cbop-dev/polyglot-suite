@@ -304,8 +304,8 @@ export const CORPORA_METADATA: Record<CorpusId, CorpusMetadata> = {
       "Greek Old Testament",
       "Swete Septuagint"
     ],
-    "license": "Public Domain / CC BY-NC-SA 4.0",
-    "attribution": "Swete Septuagint & Biblical Data Pipeline Lemmatization"
+    "license": "Public Domain (Text) / GPL-3.0 (Transcription) / CC BY-NC-SA 3.0 (Morphology)",
+    "attribution": "H.B. Swete (1930) / eliranwong/LXX-Swete-1930 (GPL-3.0) / swete_morphology (Stanza grc_proiel)"
   },
   "vamvas": {
     "id": "vamvas",
