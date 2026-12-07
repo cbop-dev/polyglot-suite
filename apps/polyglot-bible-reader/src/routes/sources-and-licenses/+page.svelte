@@ -68,12 +68,12 @@
 					</div>
 				</div>
 				<p class="mb-3 text-sm opacity-90">
-					The Latin Vulgate, King James Version (KJV), World English Bible (WEB), Swete Septuagint, and classical lexica are in the <strong>Public Domain</strong> worldwide.
-					Scholarly morphological datasets and versification tables are licensed under CC BY-SA 4.0 or CC BY-NC 4.0 (<strong>Commercial use prohibited for BHS and TVTMS</strong>).
+					The Latin Vulgate, King James Version (KJV), World English Bible (WEB), Brenton LXX, Douay-Rheims, Lutherbibel 1912, Vamvas Modern Greek, Swete Septuagint base text, and classical lexica are in the <strong>Public Domain</strong> worldwide.
+					Scholarly datasets and alignments are licensed under CC BY 4.0 (SBLGNT, TVTMS), CC BY-SA 4.0 (OpenGNT), or CC BY-NC 4.0 (<strong>Commercial use prohibited for BHS and Syriac Peshitta OT</strong>).
 				</p>
 				<ul class="mb-4 list-inside list-disc space-y-1 text-xs text-ink-soft">
-					<li><strong>Public Domain Translations:</strong> Latin Vulgate, King James Version (KJV), and World English Bible (WEB) are fully public domain worldwide.</li>
-					<li><strong>Non-Commercial Restriction:</strong> BHS and TVTMS data are strictly restricted to non-commercial usage.</li>
+					<li><strong>Public Domain Translations:</strong> Latin Vulgate, KJV, WEB, Brenton LXX, Douay-Rheims, Lutherbibel 1912, and Vamvas Modern Greek.</li>
+					<li><strong>Non-Commercial Restriction:</strong> BHS (<code>ETCBC/bhsa</code>) and Syriac Peshitta OT (<code>ETCBC/peshitta</code>) are strictly restricted to non-commercial usage (<code>CC BY-NC 4.0</code>); Swete LXX morphology uses <code>UD_Ancient_Greek-PROIEL</code> (<code>CC BY-NC-SA 3.0</code>).</li>
 				</ul>
 			</div>
 			<div class="flex flex-wrap gap-2 border-t border-rule pt-4 text-xs">
@@ -131,6 +131,71 @@
 				</p>
 				<p>
 					<a href="https://worldenglish.bible" target="_blank" rel="noopener noreferrer" class="text-link text-xs underline hover:opacity-80">View World English Bible Website</a>
+				</p>
+			</div>
+
+			<!-- Brenton's English Septuagint (Brenton LXX) -->
+			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-lg font-bold">The Septuagint with an English Translation (Brenton, 1851)</h3>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">Public Domain</span>
+				</div>
+				<p class="text-sm opacity-90">
+					Sir Lancelot Charles Lee Brenton's classic English translation of the Greek Septuagint (Samuel Bagster &amp; Sons, 1851). The text is in the <strong>Public Domain worldwide</strong>.
+					Dataset sourced from <a href="https://ebible.org/eng-Brenton" target="_blank" rel="noopener noreferrer" class="text-link underline">eBible.org (eng-Brenton)</a>.
+				</p>
+			</div>
+
+			<!-- Douay-Rheims Bible (Challoner Revision) -->
+			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-lg font-bold">Douay-Rheims Bible (Challoner Revision)</h3>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">Public Domain</span>
+				</div>
+				<p class="text-sm opacity-90">
+					Bishop Richard Challoner's revision (1749–1752; 1899 American Edition, 73-book Catholic canon with Vulgate versification). The text is in the <strong>Public Domain worldwide</strong>.
+					Dataset sourced from <a href="https://ebible.org/engDRA" target="_blank" rel="noopener noreferrer" class="text-link underline">eBible.org (engDRA)</a>.
+				</p>
+			</div>
+
+			<!-- Lutherbibel 1912 -->
+			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-lg font-bold">Lutherbibel 1912 (mit den Apokryphen)</h3>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">Public Domain</span>
+				</div>
+				<p class="text-sm opacity-90">
+					The 1912 revision of Martin Luther's German translation with Apocrypha. Both the 66 canonical books and the 10 Deuterocanonical/Apocryphal books are in the <strong>Public Domain worldwide</strong>.
+					Canonical books sourced from <a href="https://ebible.org/Scriptures/deu1912_usfm.zip" target="_blank" rel="noopener noreferrer" class="text-link underline">eBible.org (deu1912)</a>; Apocrypha sourced from <a href="https://github.com/gratis-bible/bible/blob/master/de/luth1912ap.xml" target="_blank" rel="noopener noreferrer" class="text-link underline">gratis-bible/bible (luth1912ap.xml)</a>.
+				</p>
+			</div>
+
+			<!-- Vamvas Modern Greek Bible (1850) -->
+			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-lg font-bold">Vamvas Modern Greek Bible (1850)</h3>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">Public Domain</span>
+				</div>
+				<p class="text-sm opacity-90">
+					Neophytos Vamvas's 1850 Modern Greek translation (66 books). The text is in the <strong>Public Domain worldwide</strong>.
+					Dataset sourced from <a href="https://github.com/scrollmapper/bible_databases" target="_blank" rel="noopener noreferrer" class="text-link underline">scrollmapper/bible_databases (GreVamvas.json)</a> (MIT repository packaging).
+				</p>
+			</div>
+
+			<!-- Syriac Peshitta -->
+			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-lg font-bold">Syriac Peshitta (Leiden OT / SEDRA III NT)</h3>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">
+						<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a> (OT) / MIT
+					</span>
+				</div>
+				<p class="text-sm opacity-90">
+					<strong>Old Testament:</strong> Leiden Peshitta Institute critical edition via <a href="https://github.com/ETCBC/peshitta" target="_blank" rel="noopener noreferrer" class="text-link underline">ETCBC/peshitta</a>.
+					<strong>New Testament:</strong> SEDRA III / BFBS Syriac New Testament via <a href="https://github.com/ETCBC/syrnt" target="_blank" rel="noopener noreferrer" class="text-link underline">ETCBC/syrnt</a>, curated by George A. Kiraz (Beth Mardutho).
+				</p>
+				<p class="text-xs text-ink-soft">
+					While the Text-Fabric conversion scripts are MIT-licensed, the Leiden Peshitta Institute textual data in <code>ETCBC/peshitta</code> is explicitly licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>. <strong>Commercial use is strictly prohibited</strong> without separate permission from ETCBC or Brill.
 				</p>
 			</div>
 
@@ -214,11 +279,11 @@
 				<div class="flex flex-wrap items-baseline justify-between gap-2">
 					<h3 class="text-lg font-bold">STEPBible Tyndale Versification Mapping System (TVTMS)</h3>
 					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">
-						<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>
+						<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY 4.0</a>
 					</span>
 				</div>
 				<p class="text-sm opacity-90">
-					Used for aligning differing chapter and verse numberings across the Hebrew, Greek, and modern traditions. Provided by STEPBible.org and Tyndale House, Cambridge (<a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" rel="noopener noreferrer" class="text-link underline">STEPBible-Data</a>). Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>. <strong>Commercial use prohibited.</strong>
+					Used for aligning differing chapter and verse numberings across the Hebrew, Greek, Latin, Syriac, and modern traditions (with corpus-specific overrides applied in the data pipeline). Attributed to <strong>Tyndale House</strong> and <strong>STEPBible.org</strong> (<a href="https://STEPBible.github.io/STEPBible-Data" target="_blank" rel="noopener noreferrer" class="text-link underline">STEPBible.github.io/STEPBible-Data</a>). Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY 4.0</a>.
 				</p>
 			</div>
 

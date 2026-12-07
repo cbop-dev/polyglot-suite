@@ -34,15 +34,19 @@
 <div id="verse-{verseKey}" class="relative verse-card bg-page text-xs 
 {readerState.meditationMode ? 'meditate':'border-rule border-t-rule border-t-2 border-b-rule border-b-2'}">
   
-  {#each readerState.versionGrid as row, rIdx}
-    {#if rIdx > 0}
-     <hr class="verse-separator-hr"/>
-    {/if}
-    
-    <div class="grid sm:gap-6 verse-grid "
-    style="grid-template-columns: repeat({row.length > 0  ? (size.current != 'base' ? row.length: Math.min(row.length,2)) : 1}, minmax(0, 1fr))"
-    >
-      {#each row as colVersion, cIdx}
+  <div class="grid sm:gap-6 verse-grid"
+  style="grid-template-columns: repeat({readerState.gridCols > 0 ? (size.current != 'base' ? readerState.gridCols : Math.min(readerState.gridCols, 2)) : 1}, minmax(0, 1fr))"
+  >
+    {#each readerState.gridCells as cell (cell.id)}
+      {@const rIdx = cell.row}
+      {@const cIdx = cell.col}
+      {@const colVersion = cell.version}
+      {#if !colVersion}
+        <div
+          style="grid-column: {cIdx + 1} / span {cell.colSpan}; grid-row: {rIdx + 1} / span {cell.rowSpan};"
+          aria-hidden="true"
+        ></div>
+      {:else}
         {@const corpusMeta = resolveCorpus(colVersion)}
         {@const lang = corpusMeta?.languageName ?? myDataSets.lookup(getCorrectVersionName(colVersion) ?? '')?.language}
         {@const targetLang = corpusMeta ? (corpusMeta.languageName.toLowerCase() === 'syriac' ? 'syriac' : corpusMeta.languageName.toLowerCase() === 'hebrew' ? 'hebrew' : corpusMeta.languageName.toLowerCase() === 'greek' ? 'greek' : null) : null}
@@ -61,12 +65,14 @@
           readerState.greekDiacritics
         )}
         {@const isRtl = (corpusMeta?.direction ?? myDataSets.lookup(colVersion)?.direction) === 'rtl'}
-        {#if true || !readerState.meditationMode}
-        <div class="flex flex-col px-1.5 pt-1  {align === 'right' ? 'items-end text-right' : 'items-start text-left'} 
-        {row.length > 1 && size.current !='base' ? (align=='right' && cIdx==0)  ?'pr-0': cIdx==row.length-1 ? 'pl-0': '': ''} ">
+        <div
+          style="grid-column: {cIdx + 1} / span {cell.colSpan}; grid-row: {rIdx + 1} / span {cell.rowSpan};"
+          class="flex flex-col px-1.5 pt-1 {rIdx > 0 && !readerState.meditationMode ? 'border-t border-rule/30 pt-2' : ''} {align === 'right' ? 'items-end text-right' : align === 'center' ? 'items-center text-center' : 'items-start text-left'} 
+          {readerState.gridCols > 1 && size.current !='base' ? (align=='right' && cIdx==0) ?'pr-0': (cIdx + cell.colSpan === readerState.gridCols) ? 'pl-0': '': ''}"
+        >
           
           {#if !readerState.meditationMode}
-          <div class="text-xs font-bold mb-1.5 flex items-center gap-1.5 {align === 'right' ? 'self-end text-right' : 'self-start text-left'} 
+          <div class="text-xs font-bold mb-1.5 flex items-center gap-1.5 {align === 'right' ? 'self-end text-right' : align === 'center' ? 'self-center text-center' : 'self-start text-left'} 
           {vData?.isDivergent ? 'text-amber-600 dark:text-amber-400' : 'text-ink-soft'}">
             <span>{vData?.label}</span>
             <span class="px-1.5 py-0.2 rounded text-[10px] bg-rule/50 font-medium">({colVersion})</span>
@@ -78,7 +84,7 @@
           </div>
           {/if}
           <div
-            class="verse-text {isRtl ? 'verse-text-rtl' : 'verse-text-ltr'} {align === 'right' ? 'text-right' : 'text-left'} leading-snug w-full"
+            class="verse-text {isRtl ? 'verse-text-rtl' : 'verse-text-ltr'} {align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'} leading-snug w-full"
             style="--cell-font-scale: {readerState.getCellFontScale(rIdx, cIdx)};"
             dir={isRtl ? 'rtl' : 'ltr'}
           >
@@ -113,12 +119,9 @@
             {/if}
           </div>
         </div>
-      {:else}
-        
-      {/if}
-      {/each}
-    </div>
-  {/each}
+        {/if}
+    {/each}
+  </div>
 </div>
 <style>
   @reference 'tailwindcss';

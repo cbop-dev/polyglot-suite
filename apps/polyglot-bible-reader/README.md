@@ -52,21 +52,22 @@ The reader includes 12 biblical editions and 2 unabridged lexicons:
 All textual assets are derived from open datasets that permit non-commercial research use. For complete details, see [LICENSES.md](LICENSES.md).
 
 > [!IMPORTANT]
-> **Non-Commercial Data Notice (Hebrew OT)**:
-> The Hebrew Bible text, lemma, and morphological dataset is derived from the **ETCBC / Text-Fabric BHSA** dataset and **Eliran Wong's BHS-morphology** package, licensed under **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** (commercial use prohibited).
+> **Non-Commercial Data Notice (Hebrew OT & Syriac Peshitta OT)**:
+> The Hebrew Bible text, lemma, and morphological dataset is derived from the **ETCBC / Text-Fabric BHSA** dataset and **Eliran Wong's BHS-morphology** package, and the Syriac Peshitta OT is derived from the **ETCBC/peshitta** (Leiden Peshitta Institute) dataset—both licensed under **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** (commercial use prohibited).
 
 - **Latin Vulgate**: Clementine Vulgate (1592); sourced from [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (Public Domain).
 - **King James Version (KJV)**: Authorized Version (1611 with Apocrypha); sourced from [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (Public Domain).
-- **World English Bible (WEB)**: Produced by Rainbow Missions / Michael Paul Johnson via [eBible.org](https://ebible.org) (Public Domain).
+- **World English Bible (WEB)**: Produced by Rainbow Missions / Michael Paul Johnson via [eBible.org](https://ebible.org/eng-webbe) (Public Domain).
+- **Brenton's English Septuagint**: Sir L.C.L. Brenton (1851); sourced via [eBible.org (`eng-Brenton`)](https://ebible.org/eng-Brenton) (Public Domain).
 - **Hebrew Bible (WLC/BHS)**: Curated by the Eep Talstra Centre for Bible and Computer ([ETCBC/bhsa](https://github.com/ETCBC/bhsa)) and Eliran Wong ([BHS-morphology](https://github.com/eliranwong/BHS-morphology)) (CC BY-NC 4.0).
 - **Septuagint (LXX)**: H.B. Swete edition (Cambridge, 1887–1912, reprint 1930; Public Domain), transcribed by Eliran Wong and collaborators ([LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930), GPL-3.0), with `swete_morphology` (Stanza `grc_proiel` / CC BY-NC-SA 3.0).
 - **Greek New Testament (SBLGNT)**: Edited by Michael W. Holmes, Copyright 2010 Society of Biblical Literature and Logos Bible Software ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). MorphGNT parsing by James Tauber (CC BY 4.0).
-- **Open Greek New Testament (OpenGNT)**: NA28-aligned open text and parsing curated by Eliran Wong (CC BY 4.0).
-- **Syriac Peshitta**: Leiden Peshitta Institute OT and SEDRA III NT digital datasets curated by George Kiraz (Beth Mardutho) (CC BY-SA 3.0 / Public Domain).
-- **Douay-Rheims Bible**: Challoner Revision (1749–1752); sourced via [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (Public Domain).
-- **Lutherbibel 1912**: 1912 revision of Martin Luther's translation with Apocrypha (Public Domain worldwide).
-- **Vamvas Modern Greek Bible**: Translation by Neophytos Vamvas (1850) (Public Domain worldwide).
-- **Versification Alignment (TVTMS)**: Tyndale Versification Mapping System provided by STEPBible.org and Tyndale House, Cambridge ([STEPBible-Data](https://github.com/STEPBible/STEPBible-Data)) (CC BY 4.0).
+- **Open Greek New Testament (OpenGNT)**: NA28-aligned open text and parsing curated by Eliran Wong ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+- **Syriac Peshitta**: Leiden Peshitta Institute OT ([ETCBC/peshitta](https://github.com/ETCBC/peshitta), **CC BY-NC 4.0** textual data / MIT scripts) and SEDRA III NT ([ETCBC/syrnt](https://github.com/ETCBC/syrnt), curated by George Kiraz / Beth Mardutho).
+- **Douay-Rheims Bible**: Challoner Revision (1749–1752; 1899 American Edition, 73-book Catholic canon); sourced via [eBible.org (`engDRA`)](https://ebible.org/engDRA) (Public Domain).
+- **Lutherbibel 1912**: 1912 revision of Martin Luther's translation with Apocrypha; sourced via [eBible.org (`deu1912`)](https://ebible.org/Scriptures/deu1912_usfm.zip) and [gratis-bible/bible (`luth1912ap.xml`)](https://github.com/gratis-bible/bible/blob/master/de/luth1912ap.xml) (Public Domain worldwide).
+- **Vamvas Modern Greek Bible**: Translation by Neophytos Vamvas (1850); sourced via [scrollmapper/bible_databases (`GreVamvas.json`)](https://github.com/scrollmapper/bible_databases) (Public Domain worldwide).
+- **Versification Alignment (TVTMS)**: Tyndale Versification Mapping System attributed to Tyndale House and STEPBible.org ([STEPBible.github.io/STEPBible-Data](https://STEPBible.github.io/STEPBible-Data)) (CC BY 4.0).
 - **Lexicons**: Liddell-Scott-Jones (LSJ) and Brown-Driver-Briggs (BDB) (Public Domain).
 
 ---

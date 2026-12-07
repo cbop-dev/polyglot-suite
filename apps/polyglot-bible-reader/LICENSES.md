@@ -10,10 +10,11 @@ This repository follows a dual-licensing model to distinguish between the **appl
 |---|---|---|---|
 | **Application Software** | **GNU AGPL v3.0** | [LICENSE](LICENSE) | Covers all frontend UI code, reader components, navigation logic, scripts, and build tools. |
 | **Data & Static Assets** |
-| Public Domain Bible Texts & Lexica | **Public Domain** | | Latin Vulgate, King James Version (KJV), World English Bible (WEB), Swete LXX, LSJ & BDB Lexicons. |
-| Everything except BHS & TVTMS | **CC BY-SA 4.0** | [LICENSE-DATA](LICENSE-DATA) | Covers static Bible text data, lexicon entries, and search indexes (except BHS and TVTMS). |
-| BHS text, lemma and morphology data | **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** | | Derived from ETCBC/BHSA and Eliran Wong's BHS-morphology package. **Commercial use prohibited.** |
-| TVTMS versification mappings | **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** | | STEPBible Tyndale Versification Mapping System. **Commercial use prohibited.** |
+| Public Domain Bible Texts & Lexica | **Public Domain** | | Latin Vulgate, KJV, WEB, Brenton LXX, Douay-Rheims, Lutherbibel 1912, Vamvas Modern Greek, Swete LXX base text, LSJ & BDB Lexicons. |
+| SBLGNT & TVTMS Versification | **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)** | | Society of Biblical Literature Greek NT (Holmes/MorphGNT) and STEPBible Tyndale Versification Mapping System. |
+| OpenGNT & Derived Static Assets | **CC BY-SA 4.0** | [LICENSE-DATA](LICENSE-DATA) | Open Greek New Testament (`OpenGNT`) and derived static assets/indexes (except `CC BY-NC` datasets). |
+| Swete LXX Transcription & Morphology | **GPL-3.0 / CC BY-NC-SA 3.0** | | `eliranwong/LXX-Swete-1930` transcription (`GPL-3.0`) and `swete_morphology` (`Stanza grc_proiel`, `CC BY-NC-SA 3.0`). |
+| BHS & Syriac Peshitta OT | **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** | | Derived from `ETCBC/bhsa`, `eliranwong/BHS-morphology`, and `ETCBC/peshitta` (Leiden OT). **Commercial use prohibited.** |
 
 ---
 
@@ -22,22 +23,16 @@ This repository follows a dual-licensing model to distinguish between the **appl
 ### Software Code ([GNU AGPL v3.0](LICENSE))
 The GNU Affero General Public License v3.0 governs all executable source code, scripts, build configurations, and styling in this project, including:
 - `src/` — SvelteKit application routes, components, reading interfaces, and stores.
-- `scripts/` — Dataset download, extraction, and preprocessing scripts.
+- `scripts/` — Database download, extraction, and synchronization scripts.
 - Root configuration files (`package.json`, `svelte.config.js`, `vite.config.ts`, `tsconfig.json`).
 
-Several Bible translations and lexical resources are in the **Public Domain**:
-- `static/data/vulgate/` — Latin Vulgate text and concordances (Public Domain).
-- `static/data/kjv/` — King James Version text and concordances (Public Domain).
-- `static/data/web/` — World English Bible text and concordances (Public Domain).
-
-The Creative Commons Attribution-ShareAlike 4.0 International License ([CC BY-SA 4.0](LICENSE-DATA)) governs processed static data assets and indexes generated for runtime search and visualization (except BHS and TVTMS):
-- `static/data/lxx/` — Septuagint static datasets (`lexemes.json`, `books/*.json`).
-- `static/data/sblgnt/` — Greek New Testament static datasets (`lexemes.json`, `books/*.json`).
-- `static/data/lexicons/` — Sharded LSJ Greek and BDB Hebrew dictionary files.
-
-The Creative Commons Attribution-NonCommercial 4.0 International License ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)) governs:
-- `static/data/bhs/` — Hebrew Bible dataset files, morphology, and lemma data derived from ETCBC/BHSA and Eliran Wong's BHS-morphology package. Commercial use is strictly prohibited.
-- `static/data/tvtms_alignment.json` — Versification mapping tables derived from STEPBible TVTMS. Commercial use is strictly prohibited.
+### Compiled Database & Biblical Datasets (`static/db/polyglot.db.*`)
+The Polyglot Bible Reader queries a pre-chunked SQLite database (`static/db/polyglot.db.*`) compiled by `packages/data-pipeline`. Its contents remain governed by their respective upstream licenses:
+- **Public Domain**: Latin Vulgate (`vulgate`), King James Version (`kjv`), World English Bible (`webbe`), Brenton's English Septuagint (`brenton-lxx`), Douay-Rheims Bible (`douay`), Lutherbibel 1912 (`luther1912`), Vamvas Modern Greek Bible (`vamvas`), Swete LXX base text (`swete_lxx`), and BDB/LSJ lexicons (`bdb`, `lsj`).
+- **CC BY 4.0**: SBL Greek New Testament (`sblgnt`) and STEPBible TVTMS versification alignment (`TVTMS`).
+- **CC BY-SA 4.0**: Open Greek New Testament (`ognt`) and derived static assets/indexes ([LICENSE-DATA](LICENSE-DATA)).
+- **GPL-3.0 / CC BY-NC-SA 3.0**: Swete LXX digital transcription (`eliranwong/LXX-Swete-1930`, GPL-3.0) and `swete_morphology` (Stanza `grc_proiel`, CC BY-NC-SA 3.0).
+- **CC BY-NC 4.0 (Non-Commercial Only)**: Hebrew Bible (`wlc` via `ETCBC/bhsa` and `eliranwong/BHS-morphology`) and Syriac Peshitta OT (`peshitta` via `ETCBC/peshitta` Leiden OT). Commercial use is strictly prohibited without separate permission from the rights holders.
 
 ---
 
@@ -60,6 +55,34 @@ The developer(s) is(are) grateful to the digital humanities projects whose open-
    - **License**: **Public Domain worldwide**.
    - **Source**: Modern English translation of the Holy Bible produced by Rainbow Missions, Inc. and Michael Paul Johnson ([World English Bible](https://worldenglish.bible)). The editors and translators dedicated the entire work to the public domain worldwide without copyright restrictions. Sourced via [eBible.org](https://ebible.org).
 
+### Brenton's English Septuagint (Brenton LXX)
+1. **The Septuagint with an English Translation (Sir L.C.L. Brenton, 1851)**:
+   - **License**: **Public Domain worldwide**.
+   - **Source**: Sir Lancelot Charles Lee Brenton's English translation of the Greek Septuagint (Samuel Bagster & Sons, 1851). Sourced via [eBible.org (`eng-Brenton`)](https://ebible.org/eng-Brenton).
+
+### Douay-Rheims Bible (Challoner Revision)
+1. **Douay-Rheims Bible (1899 American Edition)**:
+   - **License**: **Public Domain worldwide**.
+   - **Source**: Bishop Richard Challoner's revision (1749–1752; 1899 American Edition, 73-book Catholic canon with Vulgate versification). Sourced via [eBible.org (`engDRA`)](https://ebible.org/engDRA).
+
+### Lutherbibel 1912 (mit den Apokryphen)
+1. **Lutherbibel 1912**:
+   - **License**: **Public Domain worldwide**.
+   - **Source**: 1912 revision of Martin Luther's German translation with Apocrypha. Canonical 66 books sourced from [eBible.org (`deu1912`)](https://ebible.org/Scriptures/deu1912_usfm.zip); 10 Deuterocanonical/Apocryphal books sourced from [gratis-bible/bible (`luth1912ap.xml`)](https://github.com/gratis-bible/bible/blob/master/de/luth1912ap.xml).
+
+### Vamvas Modern Greek Bible (1850)
+1. **Vamvas Modern Greek Bible**:
+   - **License**: **Public Domain worldwide** (MIT repository packaging).
+   - **Source**: Neophytos Vamvas's 1850 Modern Greek translation (66 books). Sourced from [scrollmapper/bible_databases (`GreVamvas.json`)](https://github.com/scrollmapper/bible_databases).
+
+### Syriac Peshitta (Leiden OT / SEDRA III NT)
+1. **ETCBC Leiden Peshitta (Old Testament)**:
+   - **Source**: Leiden Peshitta Institute critical edition via [ETCBC/peshitta on GitHub](https://github.com/ETCBC/peshitta).
+   - **License**: [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/) for textual data (Text-Fabric conversion scripts are MIT).
+   - **Commercial Restriction**: Commercial use of the textual data is prohibited without separate permission from ETCBC or Brill.
+2. **ETCBC SEDRA III Syriac New Testament**:
+   - **Source**: SEDRA III / BFBS Syriac New Testament via [ETCBC/syrnt on GitHub](https://github.com/ETCBC/syrnt), curated by George A. Kiraz (Beth Mardutho).
+
 ### Hebrew Bible (BHS)
 1. **ETCBC / Text-Fabric**: Hebrew morphological dataset developed by the Eep Talstra Centre for Bible and Computer (Vrije Universiteit Amsterdam).
    - **Source**: The Eep Talstra Centre for Bible and Computer's [Biblia Hebraica Stuttgartensia (Amstelodamensis) project on GitHub](https://github.com/ETCBC/bhsa).
@@ -78,14 +101,17 @@ The developer(s) is(are) grateful to the digital humanities projects whose open-
    - **Digital Transcription**: Digitized by Eliran Wong and collaborators ([eliranwong/LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930)), licensed under the [GNU General Public License v3.0 (GPL-3.0)](https://www.gnu.org/licenses/gpl-3.0.html).
    - **Morphology & Gloss Enrichment (`swete_morphology`)**: Built using Stanza `grc_proiel` (trained on [UD_Ancient_Greek-PROIEL](https://github.com/UniversalDependencies/UD_Ancient_Greek-PROIEL), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)), `greek-inflexion` (MIT), SBLGNT (CC BY 4.0), CenterBLC/BibleOL, and LSJ.
 
+### Open Greek New Testament (OpenGNT)
+1. **OpenGNT**: NA28-aligned Greek New Testament text with word-level lemmatization, Strong's numbers, and RMAC morphology, curated by Eliran Wong ([eliranwong/OpenGNT](https://github.com/eliranwong/OpenGNT)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+
 ### Greek New Testament (SBLGNT)
 1. **SBL Greek New Testament**: Edited by Michael W. Holmes, Copyright 2010 Society of Biblical Literature and Logos Bible Software ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 2. **MorphGNT**: Morphological parsing by James Tauber ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ### Versification Alignment (TVTMS)
 1. **STEPBible Tyndale Versification Mapping System (TVTMS)**:
-   - **Source**: Provided by STEPBible.org and Tyndale House, Cambridge ([STEPBible-Data](https://github.com/STEPBible/STEPBible-Data)).
-   - **License**: [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
+   - **Source**: Attributed to Tyndale House and STEPBible.org ([STEPBible.github.io/STEPBible-Data](https://STEPBible.github.io/STEPBible-Data)).
+   - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Corpus-specific versification overrides are applied in `packages/data-pipeline`.
 
 ### Lexica & Dictionaries
 1. **Liddell-Scott-Jones (LSJ) & Middle Liddell**:

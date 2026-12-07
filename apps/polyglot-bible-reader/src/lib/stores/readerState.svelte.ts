@@ -17,7 +17,23 @@ import { isValidVersion, availableBibles,dataSets,getCorrectVersionName } from '
 import {page} from "$app/state";
 import { getBaseurl } from '$lib/utils/ui-utils';
 import { highlightStore } from '$lib/stores/highlightStore.svelte';
-import { inferPresetTestament, type GridPreset } from '$lib/config/gridPresets';
+import { inferPresetTestament, parseGridCellToken, type GridPreset } from '$lib/config/gridPresets';
+
+export type CellAlign = 'left' | 'center' | 'right';
+
+export interface GridSpan {
+	rowSpan: number;
+	colSpan: number;
+}
+
+export interface GridCell {
+	id: string;
+	version: string | null;
+	row: number;
+	col: number;
+	rowSpan: number;
+	colSpan: number;
+}
 import {
 	getLemma,
 	getLemmaTotalCount,
@@ -77,9 +93,10 @@ export class ReaderState {
 	selectedBook = $state<string>('Gen');
 	selectedChapter = $state<string>('1');
 	enableLemmaClick=$state(true);
-	versionGrid = $state<string[][]>([['BHS', 'LXX']]);
-	gridAlignments = $state<(( 'left' | 'right' ) | null)[][]>([['right', 'left']]);
+	versionGrid = $state<(string | null)[][]>([['BHS', 'LXX']]);
+	gridAlignments = $state<(CellAlign | null)[][]>([['right', 'left']]);
 	gridFontScales = $state<number[][]>(this.loadGridFontScales());
+	gridSpans = $state<Record<string, GridSpan>>({});
 
 	hebrewMode = $state<HebrewDiacriticMode>('all');
 	greekDiacritics = $state<boolean>(true);
@@ -178,11 +195,65 @@ export class ReaderState {
 		await this.navigateToReference(bm.book, bm.chapter, bm.verse ?? undefined);
 	}
 	visibleVersions = $derived<string[]>(
-		Array.from(new Set(this.versionGrid.flat()))
+		Array.from(new Set(this.versionGrid.flat().filter((v): v is string => Boolean(v))))
 	);
 	activeVersions = $derived<string[]>(
-		Array.from(new Set([...this.versionGrid.flat(), this.selectedVersion]))
+		Array.from(new Set([...this.visibleVersions, this.selectedVersion]))
 	);
+	nonBlankCellCount = $derived<number>(
+		this.versionGrid.flat().filter((v) => Boolean(v)).length
+	);
+	gridRows = $derived<number>(this.versionGrid.length);
+	gridCols = $derived<number>(Math.max(1, ...this.versionGrid.map((r) => r.length)));
+	gridCells = $derived.by<GridCell[]>(() => {
+		const rows = this.gridRows;
+		const cols = this.gridCols;
+		const occupied = Array.from({ length: rows }, () => new Array<boolean>(cols).fill(false));
+		const cells: GridCell[] = [];
+
+		for (let r = 0; r < rows; r++) {
+			const rowLen = this.versionGrid[r]?.length ?? 0;
+			for (let c = 0; c < rowLen; c++) {
+				if (occupied[r][c]) continue;
+				const rawSpan = this.gridSpans[`${r}-${c}`];
+				let rowSpan = Math.min(Math.max(1, rawSpan?.rowSpan ?? 1), rows - r);
+				let colSpan = Math.min(Math.max(1, rawSpan?.colSpan ?? 1), rowLen - c);
+
+				// Prevent overlaps with any previously placed spans
+				let validColSpan = 1;
+				for (let cc = c + 1; cc < c + colSpan; cc++) {
+					if (occupied[r][cc]) break;
+					validColSpan++;
+				}
+				colSpan = validColSpan;
+
+				let validRowSpan = 1;
+				outer: for (let rr = r + 1; rr < r + rowSpan; rr++) {
+					for (let cc = c; cc < c + colSpan; cc++) {
+						if (cc >= (this.versionGrid[rr]?.length ?? 0) || occupied[rr][cc]) break outer;
+					}
+					validRowSpan++;
+				}
+				rowSpan = validRowSpan;
+
+				for (let rr = r; rr < r + rowSpan; rr++) {
+					for (let cc = c; cc < c + colSpan; cc++) {
+						occupied[rr][cc] = true;
+					}
+				}
+
+				cells.push({
+					id: `${r}-${c}`,
+					version: this.versionGrid[r][c],
+					row: r,
+					col: c,
+					rowSpan,
+					colSpan
+				});
+			}
+		}
+		return cells;
+	});
 
 	private getCacheKey(book: string, chapter: number, versions: string[]): string {
 		const sortedVersions = [...versions].sort().join(',');
@@ -467,7 +538,8 @@ export class ReaderState {
 
 	async loadCustomRefs(
 		refString: string,
-		verify = true
+		verify = true,
+		realign = true
 	): Promise<{ ok: boolean; validation?: RefValidationResult }> {
 		const trimmed = refString.trim();
 		this.isLoading = true;
@@ -484,7 +556,7 @@ export class ReaderState {
 				this.viewMode = 'custom';
 				this.customRefsModalOpen = false;
 				delegated = true;
-				await this.loadCustomRefsItems(validation.items, true);
+				await this.loadCustomRefsItems(validation.items, realign);
 				return { ok: true, validation };
 			}
 
@@ -540,11 +612,11 @@ export class ReaderState {
 		this.showSearchPanel = !this.showSearchPanel;
 	}
 
-	getDefaultAlign(rIdx: number, cIdx: number, version: string): 'left' | 'right' {
-		return myDataSets.isRtl(version) ? 'right' : 'left';
+	getDefaultAlign(rIdx: number, cIdx: number, version: string | null): CellAlign {
+		return version && myDataSets.isRtl(version) ? 'right' : 'left';
 	}
 
-	getCellAlign(rIdx: number, cIdx: number): 'left' | 'right' {
+	getCellAlign(rIdx: number, cIdx: number): CellAlign {
 		const override = this.gridAlignments[rIdx]?.[cIdx];
 		if (override) return override;
 		const ver = this.versionGrid[rIdx]?.[cIdx] || 'WEB';
@@ -582,7 +654,7 @@ export class ReaderState {
 		} catch {}
 	}
 
-	private syncGridFontScalesShape(grid: string[][]) {
+	private syncGridFontScalesShape(grid: (string | null)[][]) {
 		this.gridFontScales = grid.map((row, rIdx) =>
 			row.map((_, cIdx) => this.gridFontScales[rIdx]?.[cIdx] ?? 1)
 		);
@@ -616,7 +688,7 @@ export class ReaderState {
 
 	toggleCellAlign(rIdx: number, cIdx: number) {
 		const current = this.getCellAlign(rIdx, cIdx);
-		const next = current === 'right' ? 'left' : 'right';
+		const next: CellAlign = current === 'left' ? 'center' : current === 'center' ? 'right' : 'left';
 		this.gridAlignments = this.gridAlignments.map((row, r) => {
 			if (r !== rIdx) return row;
 			const newRow = [...row];
@@ -625,36 +697,86 @@ export class ReaderState {
 		});
 	}
 
-	async setDisplayGrid(grid: string[][], reload=true, fixAlignment=true): Promise<boolean>{
+	async setDisplayGrid(grid: (string | null)[][], reload=true, fixAlignment=true): Promise<boolean>{
 		let changed = false;
-		const newGrid :string[][]= [];
-		grid.forEach((row)=>{
-			const theRow: string[]=[];
-			row.forEach((col)=>{
-				const versionToAdd=getCorrectVersionName(col.trim());
-				if (versionToAdd){
-					theRow.push(versionToAdd);
+		const newGrid: (string | null)[][] = [];
+		const nextSpans: Record<string, GridSpan> = {};
+		const parsedRows: ReturnType<typeof parseGridCellToken>[][] = [];
+
+		grid.forEach((row) => {
+			const parsedRow: ReturnType<typeof parseGridCellToken>[] = [];
+			row.forEach((col) => {
+				const parsed = parseGridCellToken(col);
+				if (parsed.isCovered) {
+					parsedRow.push(parsed);
+				} else if (parsed.version === null) {
+					parsedRow.push(parsed);
+				} else {
+					const versionToAdd = getCorrectVersionName(parsed.version);
+					if (versionToAdd) {
+						parsedRow.push({ ...parsed, version: versionToAdd });
+					}
 				}
 			});
-			if (theRow.length)
-				newGrid.push(theRow);
+			if (parsedRow.length) {
+				parsedRows.push(parsedRow);
+			}
 		});
+
+		const numRows = parsedRows.length;
+		const maxCols = Math.max(0, ...parsedRows.map((r) => r.length));
+		if (numRows === 0 || maxCols === 0) return false;
+
+		const occupied = Array.from({ length: numRows }, () => new Array<boolean>(maxCols).fill(false));
+		const parsedAligns: (CellAlign | null)[][] = [];
+		for (let r = 0; r < numRows; r++) {
+			const theRow: (string | null)[] = new Array<string | null>(maxCols).fill(null);
+			const alignRow: (CellAlign | null)[] = new Array<CellAlign | null>(maxCols).fill(null);
+			const rowTokens = parsedRows[r];
+			for (let c = 0; c < rowTokens.length; c++) {
+				const tok = rowTokens[c];
+				if (tok.isCovered || occupied[r][c]) {
+					continue;
+				}
+				theRow[c] = tok.version;
+				alignRow[c] = tok.align;
+				const colSpan = Math.min(tok.colSpan, maxCols - c);
+				const rowSpan = Math.min(tok.rowSpan, numRows - r);
+				if (colSpan > 1 || rowSpan > 1) {
+					nextSpans[`${r}-${c}`] = { rowSpan, colSpan };
+				}
+				for (let rr = r; rr < r + rowSpan; rr++) {
+					for (let cc = c; cc < c + colSpan; cc++) {
+						occupied[rr][cc] = true;
+					}
+				}
+			}
+			newGrid.push(theRow);
+			parsedAligns.push(alignRow);
+		}
 		
-		if (newGrid.length){
+		if (newGrid.length && newGrid.flat().some((v) => v !== null)){
 			this.versionGrid=newGrid;
+			this.gridSpans=nextSpans;
 			this.syncGridFontScalesShape(newGrid);
 			changed = true;
 			if(fixAlignment) {
 //				mylog(`realigning!`, true);
-				this.realignAll();
+				this.gridAlignments = newGrid.map((row, rIdx) =>
+					row.map((ver, cIdx) => parsedAligns[rIdx]?.[cIdx] ?? this.getDefaultAlign(rIdx, cIdx, ver))
+				);
+			} else {
+				this.gridAlignments = newGrid.map((row, rIdx) =>
+					row.map((_, cIdx) => parsedAligns[rIdx]?.[cIdx] ?? this.gridAlignments[rIdx]?.[cIdx] ?? null)
+				);
 			}
 			if (reload)
-				this.reloadActiveView();
+				this.reloadActiveView(false);
 		}
 		return changed;
 	}
 	addColumn(newVersion='',reload=true) {
-		const used = new Set(this.versionGrid.flat());
+		const used = new Set(this.visibleVersions);
 		const normVersion = newVersion ? (getCorrectVersionName(newVersion) || newVersion) : '';
 		const nextVer = normVersion ? normVersion : (availableBibles.find((d) => !used.has(d)) || 'WEB');
 		this.versionGrid = this.versionGrid.map((row) => [...row, nextVer]);
@@ -665,16 +787,56 @@ export class ReaderState {
 
 	removeColumn(colIndex: number) {
 		if ((this.versionGrid[0]?.length || 0) <= 1) return;
-		this.versionGrid = this.versionGrid.map((row) => row.filter((_, idx) => idx !== colIndex));
-		this.gridAlignments = this.gridAlignments.map((row) => row.filter((_, idx) => idx !== colIndex));
-		this.gridFontScales = this.gridFontScales.map((row) => row.filter((_, idx) => idx !== colIndex));
+		const hasRemainingVersion = this.versionGrid.some((row) =>
+			row.some((cell, idx) => idx !== colIndex && Boolean(cell))
+		);
+		// Also check if a span starting at colIndex has colSpan > 1 (its version would shift into the remaining col)
+		const hasShiftingSpanVersion = this.versionGrid.some((row, r) => {
+			const span = this.gridSpans[`${r}-${colIndex}`];
+			return Boolean(row[colIndex]) && span && span.colSpan > 1;
+		});
+		if (!hasRemainingVersion && !hasShiftingSpanVersion) return;
+
+		const nextGrid = this.versionGrid.map((row) => row.filter((_, idx) => idx !== colIndex));
+		const nextAlignments = this.gridAlignments.map((row) => row.filter((_, idx) => idx !== colIndex));
+		const nextScales = this.gridFontScales.map((row) => row.filter((_, idx) => idx !== colIndex));
+		const nextSpans: Record<string, GridSpan> = {};
+
+		for (const [key, span] of Object.entries(this.gridSpans)) {
+			const [rStr, cStr] = key.split('-');
+			const r = parseInt(rStr, 10);
+			const c = parseInt(cStr, 10);
+			if (c === colIndex) {
+				if (span.colSpan > 1 && colIndex < nextGrid[r]?.length) {
+					nextGrid[r][colIndex] = this.versionGrid[r][colIndex];
+					nextAlignments[r][colIndex] = this.gridAlignments[r]?.[colIndex] ?? null;
+					nextScales[r][colIndex] = this.getCellFontScale(r, colIndex);
+					if (span.colSpan - 1 > 1 || span.rowSpan > 1) {
+						nextSpans[`${r}-${colIndex}`] = { rowSpan: span.rowSpan, colSpan: span.colSpan - 1 };
+					}
+				}
+			} else if (c < colIndex && c + span.colSpan > colIndex) {
+				if (span.colSpan - 1 > 1 || span.rowSpan > 1) {
+					nextSpans[`${r}-${c}`] = { rowSpan: span.rowSpan, colSpan: span.colSpan - 1 };
+				}
+			} else if (c > colIndex) {
+				nextSpans[`${r}-${c - 1}`] = { ...span };
+			} else {
+				nextSpans[key] = { ...span };
+			}
+		}
+
+		this.versionGrid = nextGrid;
+		this.gridAlignments = nextAlignments;
+		this.gridFontScales = nextScales;
+		this.gridSpans = nextSpans;
 		this.saveGridFontScales();
 	}
 
 	addRow() {
 		const cols = this.versionGrid[0]?.length || 2;
 		//const defaults = ['KJV', 'Vulgate', 'WEB', 'Brenton', 'BHS', 'LXX', 'SBLGNT'];
-		const used = new Set(this.versionGrid.flat());
+		const used = new Set(this.visibleVersions);
 		const unused = availableBibles.filter((d) => !used.has(d));
 		const newRow: string[] = [];
 		for (let c = 0; c < cols; c++) {
@@ -688,10 +850,242 @@ export class ReaderState {
 
 	removeRow(rowIndex: number) {
 		if (this.versionGrid.length <= 1) return;
-		this.versionGrid = this.versionGrid.filter((_, idx) => idx !== rowIndex);
-		this.gridAlignments = this.gridAlignments.filter((_, idx) => idx !== rowIndex);
-		this.gridFontScales = this.gridFontScales.filter((_, idx) => idx !== rowIndex);
+		const hasRemainingVersion = this.versionGrid.some((row, idx) =>
+			idx !== rowIndex && row.some((cell) => Boolean(cell))
+		);
+		const hasShiftingSpanVersion = this.versionGrid[rowIndex]?.some((cell, c) => {
+			const span = this.gridSpans[`${rowIndex}-${c}`];
+			return Boolean(cell) && span && span.rowSpan > 1;
+		});
+		if (!hasRemainingVersion && !hasShiftingSpanVersion) return;
+
+		const nextGrid = this.versionGrid.filter((_, idx) => idx !== rowIndex);
+		const nextAlignments = this.gridAlignments.filter((_, idx) => idx !== rowIndex);
+		const nextScales = this.gridFontScales.filter((_, idx) => idx !== rowIndex);
+		const nextSpans: Record<string, GridSpan> = {};
+
+		for (const [key, span] of Object.entries(this.gridSpans)) {
+			const [rStr, cStr] = key.split('-');
+			const r = parseInt(rStr, 10);
+			const c = parseInt(cStr, 10);
+			if (r === rowIndex) {
+				if (span.rowSpan > 1 && rowIndex < nextGrid.length && c < nextGrid[rowIndex].length) {
+					nextGrid[rowIndex][c] = this.versionGrid[rowIndex][c];
+					nextAlignments[rowIndex][c] = this.gridAlignments[rowIndex]?.[c] ?? null;
+					nextScales[rowIndex][c] = this.getCellFontScale(rowIndex, c);
+					if (span.rowSpan - 1 > 1 || span.colSpan > 1) {
+						nextSpans[`${rowIndex}-${c}`] = { rowSpan: span.rowSpan - 1, colSpan: span.colSpan };
+					}
+				}
+			} else if (r < rowIndex && r + span.rowSpan > rowIndex) {
+				if (span.rowSpan - 1 > 1 || span.colSpan > 1) {
+					nextSpans[`${r}-${c}`] = { rowSpan: span.rowSpan - 1, colSpan: span.colSpan };
+				}
+			} else if (r > rowIndex) {
+				nextSpans[`${r - 1}-${c}`] = { ...span };
+			} else {
+				nextSpans[key] = { ...span };
+			}
+		}
+
+		this.versionGrid = nextGrid;
+		this.gridAlignments = nextAlignments;
+		this.gridFontScales = nextScales;
+		this.gridSpans = nextSpans;
 		this.saveGridFontScales();
+	}
+
+	setCellSpan(rIdx: number, cIdx: number, targetRowSpan: number, targetColSpan: number): boolean {
+		return this.setCellRect(rIdx, cIdx, rIdx, cIdx, targetRowSpan, targetColSpan);
+	}
+
+	setCellRect(
+		srcR: number,
+		srcC: number,
+		destR: number,
+		destC: number,
+		targetRowSpan: number,
+		targetColSpan: number
+	): boolean {
+		const rows = this.gridRows;
+		const cols = this.gridCols;
+		if (srcR < 0 || srcR >= rows || srcC < 0 || srcC >= (this.versionGrid[srcR]?.length ?? 0)) {
+			return false;
+		}
+		const cell = this.gridCells.find((c) => c.row === srcR && c.col === srcC);
+		if (!cell) return false;
+
+		const clampedDestR = Math.min(Math.max(0, destR), rows - 1);
+		const clampedDestC = Math.min(Math.max(0, destC), cols - 1);
+		const nextRowSpan = Math.min(Math.max(1, targetRowSpan), rows - clampedDestR);
+		const nextColSpan = Math.min(Math.max(1, targetColSpan), cols - clampedDestC);
+		if (
+			clampedDestR === cell.row &&
+			clampedDestC === cell.col &&
+			nextRowSpan === cell.rowSpan &&
+			nextColSpan === cell.colSpan
+		) {
+			return false;
+		}
+
+		const srcVersion = this.versionGrid[srcR][srcC];
+		const srcAlign = this.gridAlignments[srcR]?.[srcC] ?? null;
+		const srcScale = this.getCellFontScale(srcR, srcC);
+
+		// Ensure we don't wipe out the last remaining non-blank version in the grid
+		const destEndR = clampedDestR + nextRowSpan;
+		const destEndC = clampedDestC + nextColSpan;
+		const hasOutsideVersion = this.versionGrid.some((row, r) =>
+			row.some((v, c) => {
+				if (!v) return false;
+				if (r === srcR && c === srcC) return false;
+				return r < clampedDestR || r >= destEndR || c < clampedDestC || c >= destEndC;
+			})
+		);
+		if (!srcVersion && !hasOutsideVersion) return false;
+
+		const nextSpans: Record<string, GridSpan> = { ...this.gridSpans };
+		delete nextSpans[cell.id];
+		// Unmerge any other spanned cells that intersect the target rectangle
+		for (const other of this.gridCells) {
+			if (other.row === srcR && other.col === srcC) continue;
+			const overlaps =
+				other.row < destEndR &&
+				other.row + other.rowSpan > clampedDestR &&
+				other.col < destEndC &&
+				other.col + other.colSpan > clampedDestC;
+			if (overlaps) {
+				delete nextSpans[other.id];
+			}
+		}
+
+		// Move source cell to (clampedDestR, clampedDestC) and clear covered slots + old source slot
+		const nextGrid = this.versionGrid.map((row, r) =>
+			row.map((val, c) => {
+				if (r === clampedDestR && c === clampedDestC) return srcVersion;
+				if (r >= clampedDestR && r < destEndR && c >= clampedDestC && c < destEndC) return null;
+				if (r === srcR && c === srcC) return null;
+				return val;
+			})
+		);
+		const nextAlignments = this.versionGrid.map((row, r) =>
+			row.map((_, c) => {
+				if (r === clampedDestR && c === clampedDestC) return srcAlign;
+				if (r >= clampedDestR && r < destEndR && c >= clampedDestC && c < destEndC) return null;
+				if (r === srcR && c === srcC) return null;
+				return this.gridAlignments[r]?.[c] ?? null;
+			})
+		);
+		const nextScales = this.versionGrid.map((row, r) =>
+			row.map((_, c) => {
+				if (r === clampedDestR && c === clampedDestC) return srcScale;
+				if (r >= clampedDestR && r < destEndR && c >= clampedDestC && c < destEndC) return 1;
+				if (r === srcR && c === srcC) return 1;
+				return this.getCellFontScale(r, c);
+			})
+		);
+
+		if (nextRowSpan > 1 || nextColSpan > 1) {
+			nextSpans[`${clampedDestR}-${clampedDestC}`] = { rowSpan: nextRowSpan, colSpan: nextColSpan };
+		}
+
+		this.versionGrid = nextGrid;
+		this.gridAlignments = nextAlignments;
+		this.gridFontScales = nextScales;
+		this.gridSpans = nextSpans;
+		this.saveGridFontScales();
+		return true;
+	}
+
+	splitCell(rIdx: number, cIdx: number): boolean {
+		return this.setCellSpan(rIdx, cIdx, 1, 1);
+	}
+
+	serializeGridTokens(): (string | null)[][] {
+		const cellMap = new Map(this.gridCells.map((c) => [`${c.row}-${c.col}`, c]));
+		return this.versionGrid.map((row, r) =>
+			row.map((_, c) => {
+				const cell = cellMap.get(`${r}-${c}`);
+				if (!cell) return '*';
+				if (!cell.version) {
+					return cell.colSpan > 1 || cell.rowSpan > 1
+						? `~${cell.colSpan}x${cell.rowSpan}`
+						: null;
+				}
+				let token = cell.version;
+				if (cell.colSpan > 1 || cell.rowSpan > 1) {
+					token += `~${cell.colSpan}x${cell.rowSpan}`;
+				}
+				const currentAlign = this.getCellAlign(r, c);
+				const defaultAlign = this.getDefaultAlign(r, c, cell.version);
+				if (currentAlign !== defaultAlign) {
+					token += `.${currentAlign[0]}`;
+				}
+				return token;
+			})
+		);
+	}
+
+	clearCell(rIdx: number, cIdx: number): boolean {
+		if (rIdx < 0 || rIdx >= this.versionGrid.length) return false;
+		if (cIdx < 0 || cIdx >= this.versionGrid[rIdx].length) return false;
+		if (!this.versionGrid[rIdx][cIdx]) return false;
+		if (this.nonBlankCellCount <= 1) return false;
+
+		this.versionGrid = this.versionGrid.map((row, r) =>
+			r === rIdx ? row.map((cell, c) => (c === cIdx ? null : cell)) : row
+		);
+		this.gridAlignments = this.gridAlignments.map((row, r) =>
+			r === rIdx ? row.map((align, c) => (c === cIdx ? null : align)) : row
+		);
+		this.gridFontScales = this.versionGrid.map((row, r) =>
+			row.map((_, c) => (r === rIdx && c === cIdx ? 1 : this.getCellFontScale(r, c)))
+		);
+		this.saveGridFontScales();
+		return true;
+	}
+
+	swapCells(r1: number, c1: number, r2: number, c2: number): boolean {
+		if (r1 === r2 && c1 === c2) return false;
+		if (
+			r1 < 0 || r1 >= this.versionGrid.length ||
+			r2 < 0 || r2 >= this.versionGrid.length ||
+			c1 < 0 || c1 >= this.versionGrid[r1].length ||
+			c2 < 0 || c2 >= this.versionGrid[r2].length
+		) {
+			return false;
+		}
+
+		const v1 = this.versionGrid[r1][c1];
+		const v2 = this.versionGrid[r2][c2];
+		const a1 = this.gridAlignments[r1]?.[c1] ?? null;
+		const a2 = this.gridAlignments[r2]?.[c2] ?? null;
+		const s1 = this.getCellFontScale(r1, c1);
+		const s2 = this.getCellFontScale(r2, c2);
+
+		this.versionGrid = this.versionGrid.map((row, r) =>
+			row.map((cell, c) => {
+				if (r === r1 && c === c1) return v2;
+				if (r === r2 && c === c2) return v1;
+				return cell;
+			})
+		);
+		this.gridAlignments = this.versionGrid.map((row, r) =>
+			row.map((_, c) => {
+				if (r === r1 && c === c1) return a2;
+				if (r === r2 && c === c2) return a1;
+				return this.gridAlignments[r]?.[c] ?? null;
+			})
+		);
+		this.gridFontScales = this.versionGrid.map((row, r) =>
+			row.map((_, c) => {
+				if (r === r1 && c === c1) return s2;
+				if (r === r2 && c === c2) return s1;
+				return this.getCellFontScale(r, c);
+			})
+		);
+		this.saveGridFontScales();
+		return true;
 	}
 
 	transposeGrid() {
@@ -699,13 +1093,13 @@ export class ReaderState {
 		const maxCols = Math.max(...this.versionGrid.map((r) => r.length));
 		if (this.versionGrid.length === 1 && maxCols <= 1) return;
 
-		const nextGrid: string[][] = [];
-		const nextAlignments: (('left' | 'right') | null)[][] = [];
+		const nextGrid: (string | null)[][] = [];
+		const nextAlignments: (CellAlign | null)[][] = [];
 		const nextScales: number[][] = [];
 
 		for (let c = 0; c < maxCols; c++) {
-			const gridRow: string[] = [];
-			const alignRow: (('left' | 'right') | null)[] = [];
+			const gridRow: (string | null)[] = [];
+			const alignRow: (CellAlign | null)[] = [];
 			const scaleRow: number[] = [];
 
 			for (let r = 0; r < this.versionGrid.length; r++) {
@@ -723,9 +1117,20 @@ export class ReaderState {
 			}
 		}
 
+		const nextSpans: Record<string, GridSpan> = {};
+		for (const [key, span] of Object.entries(this.gridSpans)) {
+			const [rStr, cStr] = key.split('-');
+			const r = parseInt(rStr, 10);
+			const c = parseInt(cStr, 10);
+			if (span.rowSpan > 1 || span.colSpan > 1) {
+				nextSpans[`${c}-${r}`] = { rowSpan: span.colSpan, colSpan: span.rowSpan };
+			}
+		}
+
 		this.versionGrid = nextGrid;
 		this.gridAlignments = nextAlignments;
 		this.gridFontScales = nextScales;
+		this.gridSpans = nextSpans;
 		this.saveGridFontScales();
 	}
 
@@ -743,7 +1148,7 @@ export class ReaderState {
 					item &&
 					typeof item.name === 'string' &&
 					Array.isArray(item.layout) &&
-					item.layout.every((row: unknown) => Array.isArray(row) && row.every((c) => typeof c === 'string'))
+					item.layout.every((row: unknown) => Array.isArray(row) && row.every((c) => c === null || typeof c === 'string'))
 			);
 		} catch {
 			return [];
@@ -762,7 +1167,7 @@ export class ReaderState {
 	saveCustomGridPreset(name: string): boolean {
 		const trimmed = name.trim();
 		if (!trimmed) return false;
-		const layout = this.versionGrid.map((row) => [...row]);
+		const layout = this.serializeGridTokens();
 		const preset: GridPreset = {
 			name: trimmed,
 			testament: inferPresetTestament(layout),
@@ -798,8 +1203,9 @@ export class ReaderState {
 	realignCell(rIdx: number, cIdx: number){
 		if (this.gridAlignments[rIdx] && this.gridAlignments[rIdx].length){
 			if (this.versionGrid[rIdx].length > cIdx ){
+			const ver = this.versionGrid[rIdx][cIdx];
 			this.gridAlignments[rIdx][cIdx] = 
-				myDataSets.isRtl(this.versionGrid[rIdx][cIdx]) ?
+				ver && myDataSets.isRtl(ver) ?
 				"right" : "left";
 			this.gridAlignments=this.gridAlignments;//for reactivity!)
 				
@@ -815,11 +1221,15 @@ export class ReaderState {
 		}
 	}
 
-	updateCell(rIdx: number, cIdx: number, version: string, realign=false, reload=true) {
+	updateCell(rIdx: number, cIdx: number, version: string | null, realign=false, reload=true) {
+		const nextVer = version && version.trim() !== '' ? version : null;
+		if (!nextVer && this.nonBlankCellCount <= 1 && this.versionGrid[rIdx]?.[cIdx]) {
+			return;
+		}
 		this.versionGrid = this.versionGrid.map((row, r) => {
 			if (r !== rIdx) return row;
 			const newRow = [...row];
-			newRow[cIdx] = version;
+			newRow[cIdx] = nextVer;
 			return newRow;
 		});
 
@@ -828,7 +1238,7 @@ export class ReaderState {
 		}
 
 		
-		if (reload) this.reloadActiveView();
+		if (reload && nextVer) this.reloadActiveView();
 	}
 
 	cycleHebrewMode() {
@@ -902,7 +1312,7 @@ export class ReaderState {
 
 		const newGrid = this.versionGrid.map((row) =>
 			row.map((col) => {
-				if (!incompatVersions.includes(col)) {
+				if (!col || !incompatVersions.includes(col)) {
 					return col;
 				}
 
@@ -1275,7 +1685,7 @@ export class ReaderState {
 			searchParams.set('chapter', this.selectedChapter);
 			searchParams.set('verse', verse);
 		}
-		searchParams.set('grid', this.versionGrid.map((row)=>row.join(',')).join("|"));
+		searchParams.set('grid', this.serializeGridTokens().map((row)=>row.map((c)=>c ?? '').join(',')).join("|"));
 		searchParams.set('meditate', meditate ? '1' : '0');
 
 		const hlParam = highlightStore.toUrlParam();

@@ -75,12 +75,12 @@ onMount(async ()=>{
         }
 
         if (refs) {
-            const res = await readerState.loadCustomRefs(refs, true);
+            const res = await readerState.loadCustomRefs(refs, true, !grid.length);
             if (!res.ok) {
-                await readerState.loadCurrentChapter();
+                await readerState.loadCurrentChapter(!grid.length);
             }
         } else {
-            await readerState.loadCurrentChapter();
+            await readerState.loadCurrentChapter(!grid.length);
             if (verse) {
                 readerState.scrollToVerse(verse);   
             }
@@ -231,8 +231,14 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
 <style>
 @reference 'tailwindcss';
 @media (max-width: 639px) {
-:global(div.verse-card:not(.meditate) .verse-grid)  {
+:global(div.verse-card:not(.meditate) .verse-grid),
+:global(#grid-header .verse-grid) {
     grid-template-columns: 1fr !important;
+}
+:global(div.verse-card:not(.meditate) .verse-grid > *),
+:global(#grid-header .verse-grid > *) {
+    grid-column: auto !important;
+    grid-row: auto !important;
 }
 }
 

@@ -1,4 +1,5 @@
 import { myDataSets } from '$lib/config/versions';
+import {GRID_PRESETS} from "./gridPresetsData";
 
 export type PresetTestament = 'ot' | 'nt' | 'both';
 
@@ -6,16 +7,79 @@ export interface GridPreset {
   name: string;
   description?: string;
   testament?: PresetTestament;
-  layout: string[][];
+  layout: (string | null)[][];
 }
 
-export function inferPresetTestament(layout: string[][]): PresetTestament {
+export type CellAlignToken = 'left' | 'center' | 'right';
+
+export interface ParsedGridToken {
+  isCovered: boolean;
+  version: string | null;
+  colSpan: number;
+  rowSpan: number;
+  align: CellAlignToken | null;
+}
+
+const ALIGN_CHAR_MAP: Record<string, CellAlignToken> = {
+  l: 'left',
+  c: 'center',
+  r: 'right'
+};
+
+/**
+ * Parses a grid cell token such as "BHS", "BHS.c", "BHS~2x1", "BHS~2x1.c", "", or "*".
+ */
+export function parseGridCellToken(token: string | null | undefined): ParsedGridToken {
+  if (token === null || token === undefined) {
+    return { isCovered: false, version: null, colSpan: 1, rowSpan: 1, align: null };
+  }
+  let working = token.trim();
+  if (working === '*') {
+    return { isCovered: true, version: null, colSpan: 1, rowSpan: 1, align: null };
+  }
+  if (working === '') {
+    return { isCovered: false, version: null, colSpan: 1, rowSpan: 1, align: null };
+  }
+
+  let align: CellAlignToken | null = null;
+  const alignMatch = working.match(/^(.*)\.([lcr])$/i);
+  if (alignMatch) {
+    align = ALIGN_CHAR_MAP[alignMatch[2].toLowerCase()] ?? null;
+    working = alignMatch[1].trim();
+  }
+
+  const spanMatch = working.match(/^(.*)~(\d+)x(\d+)$/);
+  if (spanMatch) {
+    const verPart = spanMatch[1].trim();
+    const colSpan = Math.max(1, parseInt(spanMatch[2], 10) || 1);
+    const rowSpan = Math.max(1, parseInt(spanMatch[3], 10) || 1);
+    return {
+      isCovered: false,
+      version: verPart === '' ? null : verPart,
+      colSpan,
+      rowSpan,
+      align
+    };
+  }
+
+  return {
+    isCovered: false,
+    version: working === '' ? null : working,
+    colSpan: 1,
+    rowSpan: 1,
+    align
+  };
+}
+
+export function inferPresetTestament(layout: (string | null)[][]): PresetTestament {
   let hasOtOnly = false;
   let hasNtOnly = false;
 
   for (const row of layout) {
-    for (const ver of row) {
-      const t = myDataSets.lookup(ver)?.testament;
+    for (const rawVer of row) {
+      const { isCovered, version } = parseGridCellToken(rawVer);
+      if (isCovered || !version) continue;
+      const t = myDataSets.lookup(version)?.testament;
       if (t === 'ot') hasOtOnly = true;
       else if (t === 'nt') hasNtOnly = true;
     }
@@ -26,68 +90,4 @@ export function inferPresetTestament(layout: string[][]): PresetTestament {
   return 'both';
 }
 
-export const GRID_PRESETS: GridPreset[] = [
-  {
-    name: 'OT Heb / Greek / Latin + English',
-    description: 'BHS, Swete LXX, and Vulgate paired with WEB, Brenton, and Douay-Rheims',
-    testament: 'ot',
-    layout: [
-      ['BHS', 'LXX', 'Vulgate'],
-      ['WEB', 'Brenton', 'Douay']
-    ]
-  },
-   {
-    name: 'OT: BHS + LXX + Vulgate',
-    description: 'BHS, Swete LXX, and Vulgate of OT side by side',
-    testament: 'ot',
-    layout: [['BHS', 'LXX', 'Vulgate']]
-  },
-  {
-    name: 'OT Hebrew + Septuagint',
-    description: 'Classic 2-column Hebrew and Greek Old Testament',
-    testament: 'ot',
-    layout: [['BHS', 'LXX']]
-  },
-  {
-    name: 'OT Hebrew + Greek + English',
-    description: 'BHS, Swete LXX, and WEB side by side',
-    testament: 'ot',
-    layout: [['BHS', 'LXX', 'WEB']]
-  },
-  {
-    name: 'NT Greek + English',
-    description: 'SBLGNT and OpenGNT paired with WEB and KJV',
-    testament: 'nt',
-    layout: [
-      ['SBLGNT', 'OpenGNT'],
-      ['WEB', 'KJV']
-    ]
-  },
-  {
-    name: 'NT Greek + Latin + Syriac',
-    description: 'SBLGNT, Vulgate, and Peshitta with English',
-    testament: 'nt',
-    layout: [
-      ['SBLGNT', 'Vulgate', 'Peshitta'],
-      ['WEB', 'Douay', 'KJV']
-    ]
-  },
-    {
-    name: 'NT: Ancient Greek editions',
-    description: 'Compare the SBLGNT and Open GNT texts side by side',
-    testament: 'nt',
-    layout: [['SBLGNT', 'OpenGNT']]
-  },
-  {
-    name: 'NT: Ancient and Modern Greek',
-    description: 'Compare the SBLGNT, Open GNT, and modern Greek texts side by side',
-    testament: 'nt',  
-    layout: [['SBLGNT', 'OpenGNT', 'vamvas']]
-  },
-  {
-    name: 'Latin & English',
-    description: 'Clementine Vulgate alongside Douay-Rheims',
-    testament: 'both',
-    layout: [['Vulgate', 'Douay']]
-  }
-];
+export {GRID_PRESETS};

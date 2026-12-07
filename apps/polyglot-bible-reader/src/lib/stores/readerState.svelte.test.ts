@@ -661,4 +661,256 @@ describe('realign cell', ()=>{
             expect(rs.customGridPresets.some((p) => p.name === 'My OT Grid')).toBe(false);
         });
     });
+
+    describe('Stage 1: clearCell, swapCells, and blank-cell URL compatibility', () => {
+        it('clearCell sets a cell to null, resets its scale/align, and prevents clearing the last cell', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [['BHS', 'LXX']];
+            rs.gridAlignments = [['right', 'left']];
+            rs.gridFontScales = [[1.2, 0.9]];
+
+            expect(rs.clearCell(0, 1)).toBe(true);
+            expect(rs.versionGrid).toEqual([['BHS', null]]);
+            expect(rs.visibleVersions).toEqual(['BHS']);
+            expect(rs.nonBlankCellCount).toBe(1);
+            expect(rs.getCellFontScale(0, 1)).toBe(1);
+
+            // Cannot clear the last remaining non-blank cell
+            expect(rs.clearCell(0, 0)).toBe(false);
+            expect(rs.versionGrid).toEqual([['BHS', null]]);
+
+            // Can re-populate a blank cell
+            rs.updateCell(0, 1, 'WEB', true, false);
+            expect(rs.versionGrid).toEqual([['BHS', 'WEB']]);
+            expect(rs.visibleVersions).toEqual(['BHS', 'WEB']);
+        });
+
+        it('swapCells swaps horizontally, vertically, and with blank cells while preserving alignment and scale', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [
+                ['BHS', 'LXX'],
+                ['WEB', null]
+            ];
+            rs.gridAlignments = [
+                ['right', 'left'],
+                ['left', null]
+            ];
+            rs.gridFontScales = [
+                [1.25, 0.9],
+                [1.0, 1.0]
+            ];
+
+            // Horizontal swap
+            expect(rs.swapCells(0, 0, 0, 1)).toBe(true);
+            expect(rs.versionGrid[0]).toEqual(['LXX', 'BHS']);
+            expect(rs.gridAlignments[0]).toEqual(['left', 'right']);
+            expect(rs.gridFontScales[0]).toEqual([0.9, 1.25]);
+
+            // Vertical swap with a blank cell
+            expect(rs.swapCells(0, 1, 1, 1)).toBe(true);
+            expect(rs.versionGrid).toEqual([
+                ['LXX', null],
+                ['WEB', 'BHS']
+            ]);
+            expect(rs.gridAlignments).toEqual([
+                ['left', null],
+                ['left', 'right']
+            ]);
+            expect(rs.gridFontScales).toEqual([
+                [0.9, 1.0],
+                [1.0, 1.25]
+            ]);
+
+            // Out-of-bounds swap returns false
+            expect(rs.swapCells(0, 0, 5, 5)).toBe(false);
+        });
+
+        it('preserves blank cells in setDisplayGrid and round-trips via generatePageStateURL', async () => {
+            const rs = new ReaderState();
+            const changed = await rs.setDisplayGrid([['BHS', ''], ['WEB', 'KJV']], false, true);
+            expect(changed).toBe(true);
+            expect(rs.versionGrid).toEqual([
+                ['BHS', null],
+                ['WEB', 'KJV']
+            ]);
+
+            const url = rs.generatePageStateURL('1', false);
+            const parsed = new URL(url, 'https://example.com');
+            expect(parsed.searchParams.get('grid')).toBe('BHS,|WEB,KJV');
+
+            // Legacy non-blank URL still works identically
+            const changedLegacy = await rs.setDisplayGrid([['BHS', 'LXX'], ['WEB', 'Brenton']], false, true);
+            expect(changedLegacy).toBe(true);
+            const legacyParsed = new URL(rs.generatePageStateURL('1', false), 'https://example.com');
+            expect(legacyParsed.searchParams.get('grid')).toBe('BHS,LXX|WEB,Brenton');
+        });
+    });
+
+    describe('Stage 2: cell spanning (setCellSpan, splitCell, transpose, remove, and ~CxR URLs)', () => {
+        it('setCellSpan expands across columns/rows and splitCell restores 1x1 blank slots', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [
+                ['BHS', 'LXX'],
+                ['WEB', 'Brenton']
+            ];
+            rs.gridAlignments = [
+                ['right', 'left'],
+                ['left', 'left']
+            ];
+            rs.gridFontScales = [
+                [1.0, 1.0],
+                [1.0, 1.0]
+            ];
+
+            expect(rs.setCellSpan(0, 0, 1, 2)).toBe(true);
+            expect(rs.gridCells).toEqual([
+                { id: '0-0', version: 'BHS', row: 0, col: 0, rowSpan: 1, colSpan: 2 },
+                { id: '1-0', version: 'WEB', row: 1, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '1-1', version: 'Brenton', row: 1, col: 1, rowSpan: 1, colSpan: 1 }
+            ]);
+            expect(rs.visibleVersions).toEqual(['BHS', 'WEB', 'Brenton']);
+
+            expect(rs.splitCell(0, 0)).toBe(true);
+            expect(rs.gridCells).toEqual([
+                { id: '0-0', version: 'BHS', row: 0, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '0-1', version: null, row: 0, col: 1, rowSpan: 1, colSpan: 1 },
+                { id: '1-0', version: 'WEB', row: 1, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '1-1', version: 'Brenton', row: 1, col: 1, rowSpan: 1, colSpan: 1 }
+            ]);
+        });
+
+        it('prevents a blank cell from spanning over the last remaining version', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [[null, 'LXX']];
+            expect(rs.setCellSpan(0, 0, 1, 2)).toBe(false);
+            expect(rs.versionGrid).toEqual([[null, 'LXX']]);
+        });
+
+        it('transposes spans and updates spans on removeColumn / removeRow', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [
+                ['BHS', 'LXX', 'Vulgate'],
+                ['WEB', 'Brenton', 'Douay']
+            ];
+            rs.gridAlignments = [
+                ['right', 'left', 'left'],
+                ['left', 'left', 'left']
+            ];
+            rs.gridFontScales = [
+                [1.0, 1.0, 1.0],
+                [1.0, 1.0, 1.0]
+            ];
+
+            expect(rs.setCellSpan(0, 0, 1, 2)).toBe(true);
+            rs.transposeGrid();
+            expect(rs.gridRows).toBe(3);
+            expect(rs.gridCols).toBe(2);
+            expect(rs.gridCells.find((c) => c.id === '0-0')).toEqual({
+                id: '0-0',
+                version: 'BHS',
+                row: 0,
+                col: 0,
+                rowSpan: 2,
+                colSpan: 1
+            });
+
+            // Removing row 1 shrinks the 2x1 span back to 1x1
+            rs.removeRow(1);
+            expect(rs.gridRows).toBe(2);
+            expect(rs.gridCells.find((c) => c.id === '0-0')).toEqual({
+                id: '0-0',
+                version: 'BHS',
+                row: 0,
+                col: 0,
+                rowSpan: 1,
+                colSpan: 1
+            });
+        });
+
+        it('parses and serializes spanned ~CxR and * URLs and clamps out-of-bounds spans', async () => {
+            const rs = new ReaderState();
+            const ok = await rs.setDisplayGrid([['BHS~2x1', '*'], ['WEB', 'KJV']], false, true);
+            expect(ok).toBe(true);
+            expect(rs.gridCells).toEqual([
+                { id: '0-0', version: 'BHS', row: 0, col: 0, rowSpan: 1, colSpan: 2 },
+                { id: '1-0', version: 'WEB', row: 1, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '1-1', version: 'KJV', row: 1, col: 1, rowSpan: 1, colSpan: 1 }
+            ]);
+
+            const parsed = new URL(rs.generatePageStateURL('1', false), 'https://example.com');
+            expect(parsed.searchParams.get('grid')).toBe('BHS~2x1,*|WEB,KJV');
+
+            // Out-of-bounds span clamps to grid dimensions
+            await rs.setDisplayGrid([['BHS~99x99', 'LXX'], ['WEB', 'KJV']], false, true);
+            expect(rs.gridCells).toEqual([
+                { id: '0-0', version: 'BHS', row: 0, col: 0, rowSpan: 2, colSpan: 2 }
+            ]);
+        });
+
+        it('toggleCellAlign cycles through left -> center -> right -> left', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [['BHS', 'LXX']];
+            rs.gridAlignments = [['right', 'left']];
+
+            expect(rs.getCellAlign(0, 1)).toBe('left');
+            rs.toggleCellAlign(0, 1);
+            expect(rs.getCellAlign(0, 1)).toBe('center');
+            rs.toggleCellAlign(0, 1);
+            expect(rs.getCellAlign(0, 1)).toBe('right');
+            rs.toggleCellAlign(0, 1);
+            expect(rs.getCellAlign(0, 1)).toBe('left');
+        });
+
+        it('parses and serializes per-cell alignment suffixes (.l, .c, .r) in URLs and presets', async () => {
+            const rs = new ReaderState();
+            const ok = await rs.setDisplayGrid([['BHS~2x1.c', '*'], ['WEB.r', 'KJV']], false, true);
+            expect(ok).toBe(true);
+            expect(rs.getCellAlign(0, 0)).toBe('center');
+            expect(rs.getCellAlign(1, 0)).toBe('right');
+            expect(rs.getCellAlign(1, 1)).toBe('left'); // default for KJV
+
+            const parsed = new URL(rs.generatePageStateURL('1', false), 'https://example.com');
+            expect(parsed.searchParams.get('grid')).toBe('BHS~2x1.c,*|WEB.r,KJV');
+
+            // Verify reload=true does not overwrite parsed alignments via reloadActiveView -> realignAll
+            const okReload = await rs.setDisplayGrid([['BHS', 'LXX'], ['Vulgate~2x1.c', '*']], true, true);
+            expect(okReload).toBe(true);
+            expect(rs.getCellAlign(1, 0)).toBe('center');
+        });
+
+        it('setCellRect supports expanding left/up and shrinking from the left/top edge', () => {
+            const rs = new ReaderState();
+            rs.versionGrid = [
+                ['BHS', 'LXX'],
+                ['WEB', 'KJV']
+            ];
+            rs.gridAlignments = [
+                ['right', 'left'],
+                ['left', 'left']
+            ];
+            rs.gridFontScales = [
+                [1.0, 1.2],
+                [1.0, 1.0]
+            ];
+
+            // Expand LXX (0, 1) leftward onto (0, 0)
+            expect(rs.setCellRect(0, 1, 0, 0, 1, 2)).toBe(true);
+            expect(rs.gridCells).toEqual([
+                { id: '0-0', version: 'LXX', row: 0, col: 0, rowSpan: 1, colSpan: 2 },
+                { id: '1-0', version: 'WEB', row: 1, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '1-1', version: 'KJV', row: 1, col: 1, rowSpan: 1, colSpan: 1 }
+            ]);
+            expect(rs.getCellFontScale(0, 0)).toBe(1.2);
+
+            // Shrink from the left edge back to col 1
+            expect(rs.setCellRect(0, 0, 0, 1, 1, 1)).toBe(true);
+            expect(rs.gridCells).toEqual([
+                { id: '0-0', version: null, row: 0, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '0-1', version: 'LXX', row: 0, col: 1, rowSpan: 1, colSpan: 1 },
+                { id: '1-0', version: 'WEB', row: 1, col: 0, rowSpan: 1, colSpan: 1 },
+                { id: '1-1', version: 'KJV', row: 1, col: 1, rowSpan: 1, colSpan: 1 }
+            ]);
+            expect(rs.getCellFontScale(0, 1)).toBe(1.2);
+        });
+    });
 });

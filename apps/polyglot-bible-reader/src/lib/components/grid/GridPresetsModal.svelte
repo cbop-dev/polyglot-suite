@@ -3,6 +3,7 @@
   import {
     GRID_PRESETS,
     inferPresetTestament,
+    parseGridCellToken,
     type GridPreset,
     type PresetTestament
   } from '$lib/config/gridPresets';
@@ -41,8 +42,8 @@
   const sortedCustomPresets = $derived(sortByCompatibility(readerState.customGridPresets));
   const sortedBuiltInPresets = $derived(sortByCompatibility(GRID_PRESETS));
 
-  function isPresetActive(layout: string[][]): boolean {
-    const current = readerState.versionGrid;
+  function isPresetActive(layout: (string | null)[][]): boolean {
+    const current = readerState.serializeGridTokens();
     if (current.length !== layout.length) return false;
     return layout.every(
       (row, rIdx) =>
@@ -106,20 +107,22 @@
         <p class="text-xs text-ink-soft mb-2.5">{preset.description}</p>
       {/if}
 
-      <div class="space-y-1.5 mt-1.5">
-        {#each preset.layout as row}
-          <div
-            class="grid gap-1.5"
-            style="grid-template-columns: repeat({row.length > 0 ? row.length : 1}, minmax(0, 1fr))"
-          >
-            {#each row as version}
+      <div
+        class="grid gap-1.5 mt-1.5"
+        style="grid-template-columns: repeat({Math.max(1, ...preset.layout.map((r) => r.length))}, minmax(0, 1fr))"
+      >
+        {#each preset.layout as row, rIdx}
+          {#each row as rawToken, cIdx}
+            {@const tok = parseGridCellToken(rawToken)}
+            {#if !tok.isCovered}
               <div
-                class="px-2 py-1 rounded border border-rule/70 bg-base-200/40 text-center text-xs font-semibold text-ink truncate"
+                style="grid-column: {cIdx + 1} / span {tok.colSpan}; grid-row: {rIdx + 1} / span {tok.rowSpan};"
+                class="px-2 py-1 rounded border text-center text-xs font-semibold truncate flex items-center justify-center {tok.version ? 'border-rule/70 bg-base-200/40 text-ink' : 'border-dashed border-rule/50 text-ink-soft/60'}"
               >
-                {version}
+                {tok.version ?? '—'}
               </div>
-            {/each}
-          </div>
+            {/if}
+          {/each}
         {/each}
       </div>
     </button>
