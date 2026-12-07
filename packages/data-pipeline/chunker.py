@@ -9,11 +9,11 @@ from typing import Optional
 from pipeline_core import DatabaseChunker as CoreChunker
 from .config import BUILD_DIR, STATIC_DB_DIR
 
-DEFAULT_CHUNK_SIZE = 5 * 1024 * 1024  # 5 MB
+DEFAULT_CHUNK_SIZE = 48 * 1024 * 1024  # 48 MiB
 
 
 class DatabaseChunker(CoreChunker):
-    """Slices the compiled polyglot working SQLite database into 5MB chunks."""
+    """Slices the compiled polyglot working SQLite database into 48 MiB chunks."""
 
     def __init__(
         self,

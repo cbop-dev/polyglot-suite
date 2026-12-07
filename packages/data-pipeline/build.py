@@ -31,6 +31,7 @@ from .config import BUILD_DIR, CACHE_DIR, STATIC_DB_DIR
 from .fetcher import fetch_all_sources
 from .db_builder import DatabaseBuilder
 from .validate import DatabaseValidator
+from .chunker import DEFAULT_CHUNK_SIZE
 from pipeline_core import DatabaseChunker
 
 
@@ -101,7 +102,7 @@ def main():
             db_path=BUILD_DIR / "polyglot-working.sqlite3",
             output_dir=STATIC_DB_DIR,
             chunk_prefix="polyglot.db",
-            chunk_size=5 * 1024 * 1024,
+            chunk_size=DEFAULT_CHUNK_SIZE,
         )
         chunker.chunk()
 

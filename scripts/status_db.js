@@ -106,21 +106,51 @@ function getLocalDatabaseInfo(app) {
   }
 }
 
-function fetchReleaseAssets(tag) {
+function fetchReleaseByTag(tag) {
   try {
     const raw = execSync(
-      `gh api "repos/${REPO}/releases/tags/${tag}" --jq ".assets"`,
+      `gh api "repos/${REPO}/releases/tags/${tag}"`,
       {
         cwd: REPO_ROOT,
         env: ghEnv,
         encoding: 'utf-8',
-        stdio: ['ignore', 'pipe', 'ignore'],
+        stdio: ['ignore', 'pipe', 'pipe'],
       }
     );
-    return JSON.parse(raw) || [];
-  } catch {
-    return null;
+    return { status: 'ok', release: JSON.parse(raw) };
+  } catch (err) {
+    const stderr = (err.stderr || err.message || '').toString();
+    if (/404|Not Found/i.test(stderr)) {
+      return { status: 'not_found', release: null };
+    }
+    return { status: 'unreachable', release: null };
   }
+}
+
+function formatAssetMismatchResult(app, local, assets, latestRemoteTag) {
+  const chunkRegex = new RegExp('^' + app.pattern.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
+  const remoteChunks = assets ? assets.filter((a) => chunkRegex.test(a.name)) : null;
+  const remoteBytes = remoteChunks ? remoteChunks.reduce((sum, a) => sum + (a.size || 0), 0) : null;
+  const hasDigestMismatch = remoteChunks
+    ? remoteChunks.some((a) => a.digest && local.chunkDigests[a.name] !== a.digest)
+    : false;
+
+  if (remoteChunks && (remoteChunks.length !== local.chunkCount || remoteBytes !== local.totalBytes || hasDigestMismatch)) {
+    return {
+      status: 'LOCAL_MODIFIED_UNRELEASED',
+      statusEmoji: '🔄',
+      message: hasDigestMismatch
+        ? `Local chunk SHA-256 digests differ from GitHub release "${local.version}".`
+        : `Local chunks (${local.chunkCount} files, ${local.totalBytes} B) differ from GitHub release "${local.version}" (${remoteChunks.length} files, ${remoteBytes} B).`,
+      action: `npm run release:db ${app.key || ''} patch`.replace(/\s+/, ' '),
+    };
+  }
+  return {
+    status: 'UP_TO_DATE',
+    statusEmoji: '✅',
+    message: `Local config matches the GitHub release (${latestRemoteTag}) and has ${local.chunkCount} local chunk files (${local.sizeMb} MB).`,
+    action: 'No action needed. Up to date.',
+  };
 }
 
 export function checkAppStatus(appKey, releases) {
@@ -132,6 +162,69 @@ export function checkAppStatus(appKey, releases) {
   const local = getLocalDatabaseInfo(app);
   if (local.error) {
     return { appKey, name: app.name, error: local.error };
+  }
+
+  // Fast path: direct single-tag lookup when --check-latest wasn't requested
+  if (releases === undefined) {
+    const lookup = fetchReleaseByTag(local.version);
+    let status = 'UNKNOWN';
+    let statusEmoji = '❓';
+    let message = '';
+    let action = null;
+    let isLocalPublished = false;
+    let latestRemoteTag = 'unknown (pass --check-latest)';
+
+    if (lookup.status === 'unreachable') {
+      status = 'CANNOT_REACH_GH';
+      statusEmoji = '⚠️';
+      message = 'Could not connect to GitHub CLI/API to query release tag.';
+      action = 'Check internet connection or run: gh auth status';
+    } else if (lookup.status === 'not_found') {
+      status = 'LOCAL_AHEAD_UNRELEASED';
+      statusEmoji = '⚠️';
+      message = `Local version "${local.version}" is NOT published to GitHub Releases.`;
+      action = `npm run release:db ${appKey}`;
+      latestRemoteTag = 'not published';
+    } else if (local.expectedBytes !== null && local.chunkCount > 0 && local.totalBytes !== local.expectedBytes) {
+      isLocalPublished = true;
+      latestRemoteTag = local.version;
+      status = 'LOCAL_CHUNKS_CORRUPT';
+      statusEmoji = '❌';
+      message = `Local chunk byte sum (${local.totalBytes} B) does not match config.json databaseLengthBytes (${local.expectedBytes} B).`;
+      action = `Re-chunk database or run: npm run pull:db ${appKey}`;
+    } else if (local.chunkCount === 0) {
+      isLocalPublished = true;
+      latestRemoteTag = local.version;
+      status = 'RELEASED_CHUNKS_MISSING';
+      statusEmoji = '📥';
+      message = `Release "${local.version}" is live on GitHub, but local chunk files are missing from ${path.relative(REPO_ROOT, app.dir)}.`;
+      action = `npm run pull:db ${appKey}`;
+    } else {
+      isLocalPublished = true;
+      latestRemoteTag = local.version;
+      const cmp = formatAssetMismatchResult({ ...app, key: appKey }, local, lookup.release.assets || [], local.version);
+      status = cmp.status;
+      statusEmoji = cmp.statusEmoji;
+      message = cmp.message;
+      action = cmp.action;
+      if (status === 'LOCAL_MODIFIED_UNRELEASED') {
+        action = `npm run release:db ${appKey} patch`;
+      }
+    }
+
+    return {
+      appKey,
+      name: app.name,
+      localVersion: local.version,
+      chunkCount: local.chunkCount,
+      sizeMb: local.sizeMb,
+      latestRemoteTag,
+      isLocalPublished,
+      status,
+      statusEmoji,
+      message,
+      action,
+    };
   }
 
   const prefixes = getAppPrefixes(app);
@@ -181,28 +274,13 @@ export function checkAppStatus(appKey, releases) {
       message = `Release "${local.version}" is live on GitHub, but local chunk files are missing from ${path.relative(REPO_ROOT, app.dir)}.`;
       action = `npm run pull:db ${appKey}`;
     } else {
-      const app = APPS[appKey];
-      const chunkRegex = new RegExp('^' + app.pattern.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
-      const assets = fetchReleaseAssets(local.version);
-      const remoteChunks = assets ? assets.filter((a) => chunkRegex.test(a.name)) : null;
-      const remoteBytes = remoteChunks ? remoteChunks.reduce((sum, a) => sum + (a.size || 0), 0) : null;
-      const hasDigestMismatch = remoteChunks
-        ? remoteChunks.some((a) => a.digest && local.chunkDigests[a.name] !== a.digest)
-        : false;
-
-      if (remoteChunks && (remoteChunks.length !== local.chunkCount || remoteBytes !== local.totalBytes || hasDigestMismatch)) {
-        status = 'LOCAL_MODIFIED_UNRELEASED';
-        statusEmoji = '🔄';
-        message = hasDigestMismatch
-          ? `Local chunk SHA-256 digests differ from GitHub release "${local.version}".`
-          : `Local chunks (${local.chunkCount} files, ${local.totalBytes} B) differ from GitHub release "${local.version}" (${remoteChunks.length} files, ${remoteBytes} B).`;
-        action = `npm run release:db ${appKey} patch`;
-      } else {
-        status = 'UP_TO_DATE';
-        statusEmoji = '✅';
-        message = `Local config matches the latest GitHub release (${latestRemoteTag}) and has ${local.chunkCount} local chunk files (${local.sizeMb} MB).`;
-        action = 'No action needed. Up to date.';
-      }
+      const lookup = fetchReleaseByTag(local.version);
+      const assets = lookup.status === 'ok' ? (lookup.release.assets || []) : null;
+      const cmp = formatAssetMismatchResult({ ...app, key: appKey }, local, assets, latestRemoteTag);
+      status = cmp.status;
+      statusEmoji = cmp.statusEmoji;
+      message = cmp.message;
+      action = status === 'LOCAL_MODIFIED_UNRELEASED' ? `npm run release:db ${appKey} patch` : cmp.action;
     }
   } else {
     // Local version is published, but a newer version exists on GitHub
@@ -248,6 +326,7 @@ Apps:
   corpora-justin       Ancient Corpora - Justin Martyr database (tag: corpora-justin-db-vX.Y.Z) [alias: justin]
 
 Options:
+  --check-latest       Also list repository releases to detect newer remote tags (LOCAL_BEHIND)
   --help, -h           Show this help message
 
 Examples:
@@ -287,12 +366,18 @@ function main() {
     }
   }
 
-  console.log('\n🔍 Querying GitHub Releases for cbop-dev/polyglot-suite...');
-  const releases = fetchGitHubReleases();
-  if (releases) {
-    console.log(`   Connected to GitHub CLI: found ${releases.length} total repository releases.\n`);
+  const checkLatest = args.includes('--check-latest');
+  let releases;
+  if (checkLatest) {
+    console.log('\n🔍 Querying all GitHub Releases for cbop-dev/polyglot-suite...');
+    releases = fetchGitHubReleases();
+    if (releases) {
+      console.log(`   Connected to GitHub CLI: found ${releases.length} total repository releases.\n`);
+    } else {
+      console.warn(`   ⚠️ Could not query GitHub Releases via "gh release list". Proceeding with local inspection.\n`);
+    }
   } else {
-    console.warn(`   ⚠️ Could not query GitHub Releases via "gh release list". Proceeding with local inspection.\n`);
+    console.log('\n🔍 Checking local DB tags directly against GitHub Releases for cbop-dev/polyglot-suite...');
   }
 
   const results = [];

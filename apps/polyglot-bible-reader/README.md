@@ -96,7 +96,7 @@ npm run build:www:bible
 
 ### 2. Database Chunks Management
 
-The compiled SQLite database (~857 MB) is split into 5MB chunks (`polyglot.db.00`, `polyglot.db.01`, ...) hosted on GitHub Releases. Chunks are not checked into Git.
+The compiled SQLite database (~989 MiB) is split into 48 MiB chunks (`polyglot.db.00`, `polyglot.db.01`, ...) hosted on GitHub Releases. Chunks are not checked into Git.
 
 To download chunks from GitHub Releases to local `static/db/`:
 ```bash
@@ -121,7 +121,7 @@ npm run fetch:db
 # and automatically export BLE manifests
 npm run build:db
 
-# Slice the database into 5MB chunks in apps/polyglot-bible-reader/static/db/
+# Slice the database into 48 MiB chunks in apps/polyglot-bible-reader/static/db/
 npm run chunk:db
 
 # Run full end-to-end pipeline (fetch -> build -> validate -> chunk -> manifests)

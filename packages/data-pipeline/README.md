@@ -19,7 +19,7 @@ It automates:
 3. Ingesting 12 biblical corpora and 2 unabridged dictionaries (LSJ and BDB).
 4. Normalizing headwords to universal integer lexeme identifiers (`lexemes.id`).
 5. Generating $O(1)$ pre-computed lemma frequencies and concordance indexes.
-6. Slicing the compiled SQLite database into 5MB static chunks for HTTP-VFS delivery.
+6. Slicing the compiled SQLite database into 48 MiB static chunks for HTTP-VFS delivery.
 7. Triggering build-time JSON manifest generation for Biblical Lexeme Explorer.
 
 ---
@@ -50,7 +50,7 @@ packages/data-pipeline/
 ├── data/                        # Static metadata, versification overrides & errata
 ├── swete_morphology/            # Stanza Ancient Greek NLP morphology pipeline
 ├── build.py                     # Main CLI pipeline orchestrator
-├── chunker.py                   # SQLite database byte-range 5MB chunker
+├── chunker.py                   # SQLite database byte-range 48 MiB chunker
 ├── config.py                    # Corpus definitions, schema constants & file paths
 ├── db_builder.py                # SQLite schema creation & table population
 ├── export_lemma_search_json.py  # Lemma search JSON exporter
@@ -106,7 +106,7 @@ npm run fetch:db
 # 2. Compile master SQLite database and generate BLE manifests
 npm run build:db
 
-# 3. Slice database into 5MB HTTP-VFS chunks in apps/polyglot-bible-reader/static/db/
+# 3. Slice database into 48 MiB HTTP-VFS chunks in apps/polyglot-bible-reader/static/db/
 npm run chunk:db
 
 # Run the complete end-to-end pipeline in one step

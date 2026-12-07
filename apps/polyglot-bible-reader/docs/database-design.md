@@ -11,7 +11,7 @@ This document serves as the architectural reference and schema specification for
 
 ## 1. Executive Summary & Architecture Overview
 
-PBR and BLE query a single consolidated SQLite database compiled offline by [`packages/data-pipeline`](../../../packages/data-pipeline). There is no backend database server: the browser executes SQL queries in WebAssembly via [`@polyglot/db-vfs`](../../../packages/db-vfs) (`sql.js-httpvfs`) using HTTP Range Requests against 5 MB static chunks.
+PBR and BLE query a single consolidated SQLite database compiled offline by [`packages/data-pipeline`](../../../packages/data-pipeline). There is no backend database server: the browser executes SQL queries in WebAssembly via [`@polyglot/db-vfs`](../../../packages/db-vfs) (`sql.js-httpvfs`) using HTTP Range Requests against 48 MiB static chunks.
 
 ### High-Level Architecture
 
@@ -30,19 +30,19 @@ PBR and BLE query a single consolidated SQLite database compiled offline by [`pa
 │   └──────────────────────────────────┬──────────────────────────────────┘   │
 └──────────────────────────────────────┼──────────────────────────────────────┘
                                        │ HTTP Range Requests (4 KB pages)
-                                       ▼ (5 MB server chunks)
+                                       ▼ (48 MiB server chunks)
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                      Static Web Server (CDN / VPS)                          │
 │                                                                             │
 │   apps/polyglot-bible-reader/static/db/                                     │
 │   ├── config.json                                                           │
 │   ├── polyglot.db.00                                                        │
-│   └── polyglot.db.01 ... polyglot.db.171                                    │
+│   └── polyglot.db.01 ... polyglot.db.20                                     │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Key Principles
-1. **Single-VFS Consolidated Database**: All 12 biblical editions and 2 unabridged lexicons (`bdb`, `lsj`) reside in one SQLite database (`polyglot-working.sqlite3`, ~856.9 MiB) split into 5 MB chunks (`serverChunkSize: 5242880`, `requestChunkSize: 4096`).
+1. **Single-VFS Consolidated Database**: All biblical editions and 2 unabridged lexicons (`bdb`, `lsj`) reside in one SQLite database (`polyglot-working.sqlite3`, ~989 MiB) split into 48 MiB chunks (`serverChunkSize: 50331648`, `requestChunkSize: 4096`).
 2. **TVTMS Dual-Coordinate Alignment**: Every verse in `text_units` carries both **Universal Standard Hub Coordinates** (`std_book`, `std_chapter`, `std_verse`, `std_subverse`) for side-by-side parallel alignment and **Native Historical Coordinates** (`native_book`, `native_chapter`, `native_verse`, `native_subverse`, `native_citation`) preserving the edition's native numbering.
 3. **Universal Lexeme Identity (`lexemes.id`)**: Headwords across Hebrew, Aramaic, Greek, Syriac, and Latin are normalized to integer `lexemes.id` keys linking `text_units`, `lexicon_entries`, `corpus_lemma_stats`, `lemma_stats`, `lemma_forms`, and `concordance_refs`.
 4. **Covering Concordance & Pre-Computed Statistics**: `concordance_refs` is a `WITHOUT ROWID` table storing precomputed `ref_label` and `display_lemma` keyed by `(corpus_id, lemma_key, work_unit_id)`.
@@ -410,7 +410,7 @@ npm run fetch:db
 # 2. Build polyglot-working.sqlite3, canonical book TS definitions, and BLE manifests
 npm run build:db
 
-# 3. Slice into 5 MB HTTP-VFS chunks in apps/polyglot-bible-reader/static/db/
+# 3. Slice into 48 MiB HTTP-VFS chunks in apps/polyglot-bible-reader/static/db/
 npm run chunk:db
 
 # Or run the full pipeline (fetch -> build -> validate -> chunk -> BLE manifests)

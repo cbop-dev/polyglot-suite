@@ -15,7 +15,7 @@ export const APPS = {
     pattern: 'polyglot.db.*',
     defaultPrefix: 'bible-data-v',
     title: 'Polyglot Bible & Lexeme Explorer SQLite Database',
-    notes: 'Consolidated master SQLite database (5MB chunks) and unified lexemes for Polyglot Bible Reader and Biblical Lexeme Explorer.',
+    notes: 'Consolidated master SQLite database (48MB chunks) and unified lexemes for Polyglot Bible Reader and Biblical Lexeme Explorer.',
   },
 };
 APPS.data = APPS.bible;
@@ -100,25 +100,111 @@ export function pullApp(appKey) {
   console.log(`✅ Successfully downloaded ${app.name} chunks to ${app.dir}\n`);
 }
 
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function getLocalChunkFiles(app) {
+  const regex = new RegExp('^' + app.pattern.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
+  return fs
+    .readdirSync(app.dir)
+    .filter((file) => regex.test(file))
+    .sort()
+    .map((file) => path.join(app.dir, file));
+}
+
+function uploadAssetWithRetry(tag, filePath, maxRetries = 4) {
+  const fileName = path.basename(filePath);
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      execSync(
+        `gh release upload "${tag}" "${filePath}" --repo cbop-dev/polyglot-suite --clobber`,
+        {
+          stdio: ['ignore', 'pipe', 'pipe'],
+          cwd: REPO_ROOT,
+          env: ghEnv,
+          encoding: 'utf-8',
+        }
+      );
+      return;
+    } catch (err) {
+      const stderr = (err.stderr || err.message || '').toString();
+      const isRateLimit = /403|429|rate limit/i.test(stderr);
+      if (isRateLimit && attempt < maxRetries) {
+        const waitSec = 30 * Math.pow(2, attempt - 1);
+        console.warn(`   ⚠️ Rate limited uploading ${fileName} (attempt ${attempt}/${maxRetries}). Waiting ${waitSec}s before retry...`);
+        sleepSync(waitSec * 1000);
+        continue;
+      }
+      if (stderr) {
+        console.error(stderr.trim());
+      }
+      throw err;
+    }
+  }
+}
+
 export function publishApp(appKey) {
   const app = getAppConfig(appKey);
   console.log(`📤 Publishing database chunks for ${app.name} [release: ${app.tag}]...`);
-  const chunkPattern = path.join(app.dir, app.pattern);
+  const chunkFiles = getLocalChunkFiles(app);
+  if (chunkFiles.length === 0) {
+    throw new Error(`No chunk files matching "${app.pattern}" found in ${app.dir}`);
+  }
+
+  let isDraft = false;
+  let existingAssetNames = new Set();
+
   try {
-    execSync(`gh release view "${app.tag}" --repo cbop-dev/polyglot-suite`, { stdio: 'ignore', cwd: REPO_ROOT, env: ghEnv });
-    console.log(`Release ${app.tag} exists. Uploading/updating assets...`);
+    const raw = execSync(
+      `gh release view "${app.tag}" --repo cbop-dev/polyglot-suite --json isDraft,assets`,
+      { stdio: ['ignore', 'pipe', 'ignore'], cwd: REPO_ROOT, env: ghEnv, encoding: 'utf-8' }
+    );
+    const info = JSON.parse(raw);
+    isDraft = Boolean(info.isDraft);
+    existingAssetNames = new Set((info.assets || []).map((a) => a.name));
+    console.log(`Release ${app.tag} exists (${isDraft ? 'draft' : 'published'}, ${existingAssetNames.size} existing assets). Resuming/updating assets...`);
+  } catch {
+    console.log(`Creating draft release ${app.tag}...`);
     execSync(
-      `gh release upload "${app.tag}" ${chunkPattern} "${app.configPath}" --repo cbop-dev/polyglot-suite --clobber`,
+      `gh release create "${app.tag}" --draft --repo cbop-dev/polyglot-suite --title "${app.title} ${app.tag}" --notes "${app.notes}"`,
       {
         stdio: 'inherit',
         cwd: REPO_ROOT,
         env: ghEnv,
       }
     );
-  } catch {
-    console.log(`Creating new release ${app.tag}...`);
+    isDraft = true;
+  }
+
+  const allFiles = [...chunkFiles, app.configPath];
+  let uploadedCount = 0;
+  let skippedCount = 0;
+
+  for (let i = 0; i < allFiles.length; i++) {
+    const filePath = allFiles[i];
+    const fileName = path.basename(filePath);
+    const isConfig = filePath === app.configPath;
+
+    if (!isConfig && existingAssetNames.has(fileName)) {
+      skippedCount++;
+      console.log(`   [${i + 1}/${allFiles.length}] Skipping ${fileName} (already on release)`);
+      continue;
+    }
+
+    console.log(`   [${i + 1}/${allFiles.length}] Uploading ${fileName}...`);
+    uploadAssetWithRetry(app.tag, filePath);
+    uploadedCount++;
+
+    if (i < allFiles.length - 1) {
+      sleepSync(1500);
+    }
+  }
+
+  if (isDraft) {
+    console.log(`Publishing draft release ${app.tag}...`);
     execSync(
-      `gh release create "${app.tag}" ${chunkPattern} "${app.configPath}" --repo cbop-dev/polyglot-suite --title "${app.title} ${app.tag}" --notes "${app.notes}"`,
+      `gh release edit "${app.tag}" --draft=false --repo cbop-dev/polyglot-suite`,
       {
         stdio: 'inherit',
         cwd: REPO_ROOT,
@@ -126,7 +212,8 @@ export function publishApp(appKey) {
       }
     );
   }
-  console.log(`✅ Successfully published release ${app.tag} for ${app.name}!\n`);
+
+  console.log(`✅ Successfully published release ${app.tag} for ${app.name} (${uploadedCount} uploaded, ${skippedCount} skipped)!\n`);
 }
 
 export function printUsage() {
