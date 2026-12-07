@@ -1016,7 +1016,7 @@ export async function getLemmaTotalCount(
 			const sNorm = strongs.trim().toUpperCase();
 			const sCode = sNorm.startsWith('H') || sNorm.startsWith('G')
 				? sNorm
-				: (corpusId === 'wlc' ? `H${sNorm}` : `G${sNorm}`);
+				: ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? `H${sNorm}` : `G${sNorm}`);
 			const distinctKeys = sCode === sNorm ? [sCode] : [sCode, sNorm];
 			const keyClause = distinctKeys.length === 1 ? 'lemma_key = ?' : '(lemma_key = ? OR lemma_key = ?)';
 
@@ -1059,7 +1059,7 @@ export async function getLemmaTotalCount(
 				const sNorm = strongs.trim().toUpperCase();
 				const sCode = sNorm.startsWith('H') || sNorm.startsWith('G')
 					? sNorm
-					: (corpusId === 'wlc' ? `H${sNorm}` : `G${sNorm}`);
+					: ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? `H${sNorm}` : `G${sNorm}`);
 				keys.push(sCode);
 				if (sNorm !== sCode) keys.push(sNorm);
 			}
@@ -1133,7 +1133,7 @@ export async function getWordFrequencyByBook(
 		const sNorm = strongs.trim().toUpperCase();
 		const sCode = sNorm.startsWith('H') || sNorm.startsWith('G')
 			? sNorm
-			: (corpusId === 'wlc' ? `H${sNorm}` : `G${sNorm}`);
+			: ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? `H${sNorm}` : `G${sNorm}`);
 		const distinctKeys = sCode === sNorm ? [sCode] : [sCode, sNorm];
 		const keyClause = distinctKeys.length === 1 ? 'lemma_key = ?' : '(lemma_key = ? OR lemma_key = ?)';
 
@@ -1181,7 +1181,7 @@ export async function getWordFrequencyByBook(
 				const sNorm = strongs.trim().toUpperCase();
 				const sCode = sNorm.startsWith('H') || sNorm.startsWith('G')
 					? sNorm
-					: (corpusId === 'wlc' ? `H${sNorm}` : `G${sNorm}`);
+					: ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? `H${sNorm}` : `G${sNorm}`);
 				keys.push(sCode);
 				if (sNorm !== sCode) keys.push(sNorm);
 			}
@@ -1284,7 +1284,7 @@ export async function getConcordance(
 		const sNorm = strongs.trim().toUpperCase();
 		const sCode = sNorm.startsWith('H') || sNorm.startsWith('G')
 			? sNorm
-			: (corpusId === 'wlc' ? `H${sNorm}` : `G${sNorm}`);
+			: ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? `H${sNorm}` : `G${sNorm}`);
 		const distinctKeys = sCode === sNorm ? [sCode] : [sCode, sNorm];
 		const keyClause = distinctKeys.length === 1 ? 'lemma_key = ?' : '(lemma_key = ? OR lemma_key = ?)';
 
@@ -1356,7 +1356,7 @@ export async function fetchAttestedForms(
 		sNorm = strongs.trim().toUpperCase();
 		sCode = sNorm.startsWith('H') || sNorm.startsWith('G')
 			? sNorm
-			: (corpusId === 'wlc' ? `H${sNorm}` : `G${sNorm}`);
+			: ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? `H${sNorm}` : `G${sNorm}`);
 		distinctKeys.push(sCode);
 		if (sNorm !== sCode) distinctKeys.push(sNorm);
 	}
@@ -1368,7 +1368,7 @@ export async function fetchAttestedForms(
 		distinctKeys.push(targetKey);
 		const lNFC = targetKey.normalize('NFC');
 		if (lNFC !== targetKey) distinctKeys.push(lNFC);
-		if (lang === 'hebrew' || corpusId === 'wlc') {
+		if (lang === 'hebrew' || corpusId === 'wlc' || corpusId === 'wlc-morphhb') {
 			const unpointed = targetKey.replace(/[\u0591-\u05C7]/g, '');
 			if (unpointed && unpointed !== targetKey) distinctKeys.push(unpointed);
 		}

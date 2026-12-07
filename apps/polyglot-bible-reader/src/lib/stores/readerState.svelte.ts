@@ -1590,7 +1590,7 @@ export class ReaderState {
 		const corpusId = resolveCorpusId(wordObj.corpus_id || colVersion);
 		const isSyriac = corpusId === 'peshitta';
 		const workId = wordObj.work_id || getCorpusWorkId(corpusId);
-		const dictionary = isSyriac ? 'sedra' : (corpusId === 'wlc' ? 'bdb' : 'lsj');
+		const dictionary = isSyriac ? 'sedra' : ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? 'bdb' : 'lsj');
 
 		this.activeWord = {
 			...wordObj,

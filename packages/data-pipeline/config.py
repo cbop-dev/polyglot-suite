@@ -60,11 +60,21 @@ UPSTREAM_SOURCES = {
         "filename": "OpenGNT_BASE_TEXT.zip",
         "description": "OpenGNT Base Text (OpenGNT_version3_3.csv with morphology & Strong's)",
     },
-    # 4. Hebrew OT (MorphHB / MAPM XML)
+    # 4. Hebrew OT (MorphHB / MAPM XML & OpenScriptures WLC + HebrewLexicon)
     "wlc_morph": {
         "url": "https://raw.githubusercontent.com/openscriptures/morphhb/master/MAPM/MAPM.xml",
         "filename": "MAPM.xml",
-        "description": "OpenScriptures MorphHB WLC tagged Hebrew OT with Strong's and morphology",
+        "description": "OpenScriptures MorphHB MAPM XML",
+    },
+    "morphhb": {
+        "url": "https://github.com/openscriptures/morphhb/archive/refs/heads/master.zip",
+        "filename": "morphhb.zip",
+        "description": "OpenScriptures Hebrew Bible (WLC OSIS XML with Strong's & morphology, CC BY 4.0)",
+    },
+    "hebrew_lexicon": {
+        "url": "https://github.com/openscriptures/HebrewLexicon/archive/refs/heads/master.zip",
+        "filename": "HebrewLexicon.zip",
+        "description": "OpenScriptures Hebrew Lexicon (HebrewStrong.xml / BDB / LexicalIndex, CC BY 4.0)",
     },
     # 5. Hebrew BDB Lexicon (Unabridged, 8,090 entries H1-H9009)
     "bdb": {

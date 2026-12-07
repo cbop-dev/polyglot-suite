@@ -12,7 +12,7 @@ from typing import Dict, Any, List, Optional
 from ..adapters.base import WordToken
 
 ERRATA_REMOTE_URL = "https://raw.githubusercontent.com/cbop-dev/polyglot-suite/main/apps/polyglot-bible-reader/pipeline/data/hebrew_errata.json"
-LOCAL_ERRATA_PATH = Path(__file__).resolve().parent.parent / "data" / "hebrew_errata.json"
+LOCAL_ERRATA_PATH = Path(__file__).resolve().parent.parent / "data" / "wlc-etcbc_errata.json"
 
 
 def load_hebrew_errata(use_remote: bool = True, timeout_sec: float = 2.0) -> Dict[str, Any]:

@@ -11,8 +11,8 @@ import re
 from pathlib import Path
 from typing import Iterator, Optional, Dict, Any
 from .base import BaseAdapter
-from ..config import CACHE_DIR, PIPELINE_DIR
-from ..corrections import load_hebrew_errata, apply_lexeme_errata
+from .oshb_lexicon import OSHBLexicon
+from ..config import CACHE_DIR
 
 HEBREW_DIAC_REGEX = re.compile(r"[\u0591-\u05C7]")
 PUNCT_REGEX = re.compile(r"[\(\)\[\]⟦⟧⟨⟩\.,;׃׀־\s]+")
@@ -110,41 +110,21 @@ class BDBAdapter(BaseAdapter):
 
     def __init__(self, json_path: Optional[Path] = None, lexemes_path: Optional[Path] = None):
         self.json_path = json_path or (CACHE_DIR / "DictBDB.json")
-        self.lexemes_path = lexemes_path or (PIPELINE_DIR / "data" / "bhs" / "lexemes.json")
+        self.lexemes_path = lexemes_path
         self.strongs_to_gloss: Dict[str, str] = {}
         self.strongs_to_lemma: Dict[str, str] = {}
-        self._load_bhs_glosses()
+        self._load_oshb_glosses()
 
-    def _load_bhs_glosses(self):
-        if not self.lexemes_path.exists():
-            archive = PIPELINE_DIR / "data" / "bhs.tar.gz"
-            if archive.exists():
-                import tarfile
-                with tarfile.open(archive, "r:gz") as tar:
-                    tar.extractall(path=PIPELINE_DIR / "data")
-
-        if self.lexemes_path.exists():
-            try:
-                with open(self.lexemes_path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                errata = load_hebrew_errata()
-                patched = apply_lexeme_errata(data, errata)
-                if patched:
-                    print(f"BDBAdapter: Applied {patched} lexeme errata patches to gloss source.")
-                for item in data.values():
-                    s = item.get("strongs")
-                    g = item.get("gloss")
-                    l = item.get("lemma")
-                    if s:
-                        s_norm = s.strip().upper()
-                        if not s_norm.startswith("H") and s_norm.isdigit():
-                            s_norm = f"H{s_norm}"
-                        if g and s_norm not in self.strongs_to_gloss:
-                            self.strongs_to_gloss[s_norm] = g.strip()
-                        if l and s_norm not in self.strongs_to_lemma:
-                            self.strongs_to_lemma[s_norm] = l.strip()
-            except Exception as e:
-                print(f"BDBAdapter: Warning reading lexemes.json: {e}")
+    def _load_oshb_glosses(self):
+        try:
+            lex = OSHBLexicon().load()
+            for strongs_id, rec in lex.by_strongs.items():
+                if rec.get("gloss") and strongs_id not in self.strongs_to_gloss:
+                    self.strongs_to_gloss[strongs_id] = rec["gloss"].strip()
+                if rec.get("lemma") and strongs_id not in self.strongs_to_lemma:
+                    self.strongs_to_lemma[strongs_id] = rec["lemma"].strip()
+        except Exception as e:
+            print(f"BDBAdapter: Warning reading OSHBLexicon: {e}")
 
     def iter_entries(self) -> Iterator[Dict[str, Any]]:
         if not self.json_path.exists():

@@ -39,6 +39,7 @@ CORPUS_WORK_IDS = {
     "douay": 9,
     "luther1912": 10,
     "vamvas": 11,
+    "wlc-morphhb": 12,
 }
 
 SYRIAC_PUNCT_DIACRITICS = re.compile(r'[\u0730-\u074F\u0300-\u036F\.\,\;\:\?\!\(\)\[\]]')
@@ -421,7 +422,7 @@ def index_lemmas_and_concordance(conn: sqlite3.Connection, corpus_filter: Option
 
             # Determine canonical form and parse morphology
             is_greek = corpus_id in ("ognt", "sblgnt", "swete_lxx", "lxx") or (raw_strongs and str(raw_strongs).startswith("G"))
-            is_hebrew = corpus_id in ("wlc", "bhs") or (raw_strongs and str(raw_strongs).startswith("H"))
+            is_hebrew = corpus_id in ("wlc", "bhs", "wlc-morphhb") or (raw_strongs and str(raw_strongs).startswith("H"))
 
             if is_greek:
                 canonical_form = get_canonical_greek_form(surface_clean)

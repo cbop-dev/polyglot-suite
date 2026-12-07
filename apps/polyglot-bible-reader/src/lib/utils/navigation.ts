@@ -48,7 +48,7 @@ export function getLexemeExplorerUrl(options: LexemeExplorerLinkOptions): string
 	}
 		
 	/* this is dumb:
-	if (rawCorpus === 'bhs' || rawCorpus === 'wlc') {
+	if (rawCorpus === 'bhs' || rawCorpus === 'wlc' || rawCorpus === 'wlc-morphhb') {
 		db = 'bhs';
 	} else if (rawCorpus === 'opengnt' || rawCorpus === 'sblgnt') {
 		db = 'sblgnt';

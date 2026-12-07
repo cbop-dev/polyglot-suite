@@ -83,7 +83,13 @@ The developer(s) is(are) grateful to the digital humanities projects whose open-
 2. **ETCBC SEDRA III Syriac New Testament**:
    - **Source**: SEDRA III / BFBS Syriac New Testament via [ETCBC/syrnt on GitHub](https://github.com/ETCBC/syrnt), curated by George A. Kiraz (Beth Mardutho).
 
-### Hebrew Bible (BHS)
+### Hebrew Bible — WLC (Open Scriptures)
+1. **Open Scriptures Hebrew Bible (`openscriptures/morphhb`) & `HebrewLexicon`**:
+   - **Base Text License**: **Public Domain** (Westminster Leningrad Codex / WLC).
+   - **Morphology & Lexicon License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (commercial use permitted with attribution).
+   - **Source**: [openscriptures/morphhb](https://github.com/openscriptures/morphhb) (`wlc/*.xml`) and [openscriptures/HebrewLexicon](https://github.com/openscriptures/HebrewLexicon).
+
+### Hebrew Bible — BHS (ETCBC)
 1. **ETCBC / Text-Fabric**: Hebrew morphological dataset developed by the Eep Talstra Centre for Bible and Computer (Vrije Universiteit Amsterdam).
    - **Source**: The Eep Talstra Centre for Bible and Computer's [Biblia Hebraica Stuttgartensia (Amstelodamensis) project on GitHub](https://github.com/ETCBC/bhsa).
    - **License**: [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).

@@ -59,3 +59,5 @@ Thumbs.db
 *.ods#
 
 apps/ancient-corpora-reader/pipeline/data/biblindex-data/
+
+docs/reports/POLYGLOT_PRINT_LICENSING_REPORT.md

@@ -153,6 +153,24 @@ def fetch_source(source_key: str, force: bool = False) -> Path:
                         with zf.open(member) as src, open(target_file, "wb") as dst:
                             dst.write(src.read())
 
+    elif source_key in ("morphhb", "hebrew_lexicon"):
+        target_name = "morphhb" if source_key == "morphhb" else "HebrewLexicon"
+        target_dir = CACHE_DIR / "sources" / target_name
+        if not target_dir.exists() or force:
+            print(f"  [unpacking] {dest.name} -> {target_dir}")
+            target_dir.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(dest, "r") as zf:
+                for member in zf.infolist():
+                    parts = member.filename.split("/", 1)
+                    if len(parts) > 1 and parts[1]:
+                        target_file = target_dir / parts[1]
+                        if member.is_dir():
+                            target_file.mkdir(parents=True, exist_ok=True)
+                        else:
+                            target_file.parent.mkdir(parents=True, exist_ok=True)
+                            with zf.open(member) as src, open(target_file, "wb") as dst:
+                                dst.write(src.read())
+
     return res
 
 

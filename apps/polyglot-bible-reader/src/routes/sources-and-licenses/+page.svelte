@@ -199,6 +199,19 @@
 				</p>
 			</div>
 
+			<!-- WLC (Open Scriptures) -->
+			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h3 class="text-lg font-bold">Westminster Leningrad Codex — WLC (Open Scriptures)</h3>
+					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">
+						Public Domain / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY 4.0</a>
+					</span>
+				</div>
+				<p class="text-sm opacity-90">
+					Base text: Westminster Leningrad Codex (WLC, <strong>Public Domain</strong>). Morphological parsing, augmented Strong's numbers, and lexical glosses provided by the Open Scriptures Hebrew Bible project (<a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener noreferrer" class="text-link underline">openscriptures/morphhb</a> &amp; <a href="https://github.com/openscriptures/HebrewLexicon" target="_blank" rel="noopener noreferrer" class="text-link underline">openscriptures/HebrewLexicon</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY 4.0</a>.
+				</p>
+			</div>
+
 			<!-- BHS Hebrew Bible / ETCBC -->
 			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
 				<div class="flex flex-wrap items-baseline justify-between gap-2">

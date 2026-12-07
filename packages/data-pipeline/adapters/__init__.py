@@ -2,6 +2,7 @@
 from .base import BaseAdapter, VerseUnit, WordToken
 from .vulgate import VulgateAdapter
 from .wlc import WLCAdapter
+from .wlc_morphhb import WLCMorphHBAdapter
 from .swete_lxx import SweteLXXAdapter
 from .ognt import OGNTAdapter
 from .kjv import KJVAdapter
@@ -21,6 +22,7 @@ __all__ = [
     "WordToken",
     "VulgateAdapter",
     "WLCAdapter",
+    "WLCMorphHBAdapter",
     "SweteLXXAdapter",
     "OGNTAdapter",
     "SBLGNTAdapter",

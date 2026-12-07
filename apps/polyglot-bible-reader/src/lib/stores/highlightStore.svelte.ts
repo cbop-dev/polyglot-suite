@@ -100,7 +100,7 @@ export class HighlightStore {
 		const norm = normalizeLanguage(langHint);
 		if (norm === 'syriac' || norm === 'hebrew' || norm === 'greek') return norm;
 		if (langHint === 'peshitta' || langHint === 'syc') return 'syriac';
-		if (langHint === 'bhs' || langHint === 'wlc') return 'hebrew';
+		if (langHint === 'bhs' || langHint === 'wlc' || langHint === 'wlc-morphhb') return 'hebrew';
 		if (langHint === 'ognt' || langHint === 'swete_lxx' || langHint === 'lxx') return 'greek';
 		// Check for Syriac Unicode block (\u0700 - \u074F)
 		if (/[\u0700-\u074F]/.test(lemma)) return 'syriac';

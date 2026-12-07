@@ -19,7 +19,8 @@ export const CORPUS_TOTAL_WORDS: Record<string, number> = {
   "peshitta": 525248,
   "sblgnt": 137554,
   "swete_lxx": 605183,
-  "wlc": 420141
+  "wlc": 420141,
+  "wlc-morphhb": 305507
 };
 
 export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
@@ -1829,6 +1830,164 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
     "2CH": {
       "words": 19448,
       "verses": 822
+    }
+  },
+  "wlc-morphhb": {
+    "GEN": {
+      "words": 20612,
+      "verses": 1533
+    },
+    "EXO": {
+      "words": 16713,
+      "verses": 1213
+    },
+    "LEV": {
+      "words": 11950,
+      "verses": 859
+    },
+    "NUM": {
+      "words": 16413,
+      "verses": 1289
+    },
+    "DEU": {
+      "words": 14294,
+      "verses": 959
+    },
+    "JOS": {
+      "words": 10051,
+      "verses": 658
+    },
+    "JDG": {
+      "words": 9885,
+      "verses": 618
+    },
+    "RUT": {
+      "words": 1294,
+      "verses": 85
+    },
+    "1SA": {
+      "words": 13264,
+      "verses": 811
+    },
+    "2SA": {
+      "words": 11039,
+      "verses": 695
+    },
+    "1KI": {
+      "words": 13140,
+      "verses": 817
+    },
+    "2KI": {
+      "words": 12281,
+      "verses": 719
+    },
+    "1CH": {
+      "words": 10747,
+      "verses": 943
+    },
+    "2CH": {
+      "words": 13316,
+      "verses": 822
+    },
+    "EZR": {
+      "words": 3754,
+      "verses": 280
+    },
+    "NEH": {
+      "words": 5312,
+      "verses": 405
+    },
+    "EST": {
+      "words": 3045,
+      "verses": 167
+    },
+    "JOB": {
+      "words": 8343,
+      "verses": 1070
+    },
+    "PSA": {
+      "words": 19587,
+      "verses": 2527
+    },
+    "PRO": {
+      "words": 6915,
+      "verses": 915
+    },
+    "ECC": {
+      "words": 2987,
+      "verses": 222
+    },
+    "SNG": {
+      "words": 1251,
+      "verses": 117
+    },
+    "ISA": {
+      "words": 16932,
+      "verses": 1291
+    },
+    "JER": {
+      "words": 21836,
+      "verses": 1364
+    },
+    "LAM": {
+      "words": 1542,
+      "verses": 154
+    },
+    "EZK": {
+      "words": 18730,
+      "verses": 1273
+    },
+    "DAN": {
+      "words": 5919,
+      "verses": 357
+    },
+    "HOS": {
+      "words": 2381,
+      "verses": 197
+    },
+    "JOL": {
+      "words": 957,
+      "verses": 73
+    },
+    "AMO": {
+      "words": 2042,
+      "verses": 146
+    },
+    "OBA": {
+      "words": 291,
+      "verses": 21
+    },
+    "JON": {
+      "words": 688,
+      "verses": 48
+    },
+    "MIC": {
+      "words": 1396,
+      "verses": 105
+    },
+    "NAM": {
+      "words": 558,
+      "verses": 47
+    },
+    "HAB": {
+      "words": 671,
+      "verses": 56
+    },
+    "ZEP": {
+      "words": 767,
+      "verses": 53
+    },
+    "HAG": {
+      "words": 600,
+      "verses": 38
+    },
+    "ZEC": {
+      "words": 3128,
+      "verses": 211
+    },
+    "MAL": {
+      "words": 876,
+      "verses": 55
     }
   }
 };

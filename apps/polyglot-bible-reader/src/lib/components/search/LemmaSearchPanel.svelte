@@ -20,7 +20,8 @@
 
 	// The supported original language texts
 	const SEARCH_OPTIONS: { id: SupportedSearchCorpus; label: string; lang: 'hebrew' | 'greek' | 'syriac'; defaultVersion: string }[] = [
-		{ id: 'wlc', label: 'BHS (Hebrew)', lang: 'hebrew', defaultVersion: 'BHS' },
+		{ id: 'wlc', label: 'BHS (ETCBC)', lang: 'hebrew', defaultVersion: 'BHS' },
+		{ id: 'wlc-morphhb', label: 'WLC (Open Scriptures)', lang: 'hebrew', defaultVersion: 'WLC-OSHB' },
 		{ id: 'ognt', label: 'OpenGNT (Greek)', lang: 'greek', defaultVersion: 'OpenGNT' },
 		{ id: 'sblgnt', label: 'SBLGNT (Greek)', lang: 'greek', defaultVersion: 'SBLGNT' },
 		{ id: 'swete_lxx', label: 'LXX (Septuagint)', lang: 'greek', defaultVersion: 'LXX' },

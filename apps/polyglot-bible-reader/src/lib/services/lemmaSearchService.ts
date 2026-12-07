@@ -17,10 +17,11 @@ export interface LemmaFilterResult {
 
 import { resolveCorpus, CORPORA_METADATA } from '@polyglot/bible';
 
-export type SupportedSearchCorpus = 'wlc' | 'ognt' | 'sblgnt' | 'swete_lxx' | 'peshitta';
+export type SupportedSearchCorpus = 'wlc' | 'wlc-morphhb' | 'ognt' | 'sblgnt' | 'swete_lxx' | 'peshitta';
 
 const SUPPORTED_CORPUS_LANG: Record<SupportedSearchCorpus, 'hebrew' | 'greek' | 'syriac'> = {
 	wlc: 'hebrew',
+	'wlc-morphhb': 'hebrew',
 	ognt: 'greek',
 	sblgnt: 'greek',
 	swete_lxx: 'greek',
@@ -38,6 +39,7 @@ export function resolveSearchCorpus(versionOrCorpus: string): SupportedSearchCor
 	}
 	const v = versionOrCorpus.toLowerCase().replace(/[-_]/g, '');
 	if (v === 'bhs' || v === 'wlc' || v === 'hebrew') return 'wlc';
+	if (v === 'wlcmorphhb' || v === 'wlcoshb' || v === 'oshb') return 'wlc-morphhb';
 	if (v === 'sblgnt') return 'sblgnt';
 	if (v === 'opengnt' || v === 'ognt') return 'ognt';
 	if (v === 'lxx' || v === 'swetelxx' || v === 'septuagint') return 'swete_lxx';
@@ -70,7 +72,7 @@ export async function getCorpusLemmas(corpusId: SupportedSearchCorpus): Promise<
 	if (pending) return pending;
 
 	const promise = (async () => {
-		const isHebrew = corpusId === 'wlc';
+		const isHebrew = corpusId === 'wlc' || corpusId === 'wlc-morphhb';
 		const isSyriac = corpusId === 'peshitta';
 		const toPlain = isSyriac ? toPlainSyriac : (isHebrew ? toPlainHebrew : toPlainGreek);
 
