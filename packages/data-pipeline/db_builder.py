@@ -174,10 +174,19 @@ CREATE TABLE IF NOT EXISTS lemma_forms (
 
 INDEX_SQL = """
 CREATE INDEX IF NOT EXISTS idx_text_units_hub 
-ON text_units(std_book, std_chapter, std_verse, corpus_id);
+ON text_units(std_book, std_chapter, corpus_id, std_verse, std_subverse);
 
 CREATE INDEX IF NOT EXISTS idx_text_units_native 
-ON text_units(corpus_id, native_book, native_chapter, native_verse);
+ON text_units(
+    corpus_id, native_book, native_chapter, native_verse, native_subverse,
+    std_book, std_chapter, std_verse, std_subverse
+);
+
+CREATE INDEX IF NOT EXISTS idx_text_units_std_coords 
+ON text_units(
+    corpus_id, std_book, native_chapter, native_verse, native_subverse,
+    std_chapter, std_verse, std_subverse
+);
 
 CREATE INDEX IF NOT EXISTS idx_lexemes_lookup 
 ON lexemes(language, lemma_clean);

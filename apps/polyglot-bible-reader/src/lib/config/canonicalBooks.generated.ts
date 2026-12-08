@@ -5451,6 +5451,2400 @@ export const RECENSION_PAIRS: Record<string, string> = {
   "BLG": "BEL"
 };
 
+export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> = {
+  "brenton-lxx": {
+    "1CH": [
+      "1CH"
+    ],
+    "1ES": [
+      "1ES"
+    ],
+    "1KI": [
+      "1KI"
+    ],
+    "1MA": [
+      "1MA"
+    ],
+    "1SA": [
+      "1SA"
+    ],
+    "2CH": [
+      "2CH"
+    ],
+    "2KI": [
+      "2KI"
+    ],
+    "2MA": [
+      "2MA"
+    ],
+    "2SA": [
+      "2SA"
+    ],
+    "3MA": [
+      "3MA"
+    ],
+    "4MA": [
+      "4MA"
+    ],
+    "AMO": [
+      "AMO"
+    ],
+    "BAR": [
+      "BAR",
+      "LJE"
+    ],
+    "BEL": [
+      "BelTh"
+    ],
+    "DAN": [
+      "DanTh"
+    ],
+    "DEU": [
+      "DEU"
+    ],
+    "ECC": [
+      "ECC"
+    ],
+    "ESG": [
+      "ESG"
+    ],
+    "EXO": [
+      "EXO"
+    ],
+    "EZK": [
+      "EZK"
+    ],
+    "EZR": [
+      "EZR"
+    ],
+    "GEN": [
+      "GEN"
+    ],
+    "HAB": [
+      "HAB"
+    ],
+    "HAG": [
+      "HAG"
+    ],
+    "HOS": [
+      "HOS"
+    ],
+    "ISA": [
+      "ISA"
+    ],
+    "JDG": [
+      "JDG"
+    ],
+    "JDT": [
+      "JDT"
+    ],
+    "JER": [
+      "JER"
+    ],
+    "JOB": [
+      "JOB"
+    ],
+    "JOL": [
+      "JOL"
+    ],
+    "JON": [
+      "JON"
+    ],
+    "JOS": [
+      "JOS"
+    ],
+    "LAM": [
+      "LAM"
+    ],
+    "LEV": [
+      "LEV"
+    ],
+    "MAL": [
+      "MAL"
+    ],
+    "MAN": [
+      "MAN"
+    ],
+    "MIC": [
+      "MIC"
+    ],
+    "NAM": [
+      "NAM"
+    ],
+    "NEH": [
+      "NEH"
+    ],
+    "NUM": [
+      "NUM"
+    ],
+    "OBA": [
+      "OBA"
+    ],
+    "PRO": [
+      "PRO"
+    ],
+    "PSA": [
+      "PSA"
+    ],
+    "RUT": [
+      "RUT"
+    ],
+    "SIR": [
+      "SIR"
+    ],
+    "SNG": [
+      "SNG"
+    ],
+    "SUS": [
+      "SusTh"
+    ],
+    "TOB": [
+      "TobBA"
+    ],
+    "WIS": [
+      "WIS"
+    ],
+    "ZEC": [
+      "ZEC"
+    ],
+    "ZEP": [
+      "ZEP"
+    ]
+  },
+  "douay": {
+    "1CH": [
+      "1CH"
+    ],
+    "1CO": [
+      "1CO"
+    ],
+    "1JN": [
+      "1JN"
+    ],
+    "1KI": [
+      "1KI"
+    ],
+    "1MA": [
+      "1MA"
+    ],
+    "1PE": [
+      "1PE"
+    ],
+    "1SA": [
+      "1SA"
+    ],
+    "1TH": [
+      "1TH"
+    ],
+    "1TI": [
+      "1TI"
+    ],
+    "2CH": [
+      "2CH"
+    ],
+    "2CO": [
+      "2CO"
+    ],
+    "2JN": [
+      "2JN"
+    ],
+    "2KI": [
+      "2KI"
+    ],
+    "2MA": [
+      "2MA"
+    ],
+    "2PE": [
+      "2PE"
+    ],
+    "2SA": [
+      "2SA"
+    ],
+    "2TH": [
+      "2TH"
+    ],
+    "2TI": [
+      "2TI"
+    ],
+    "3JN": [
+      "3JN"
+    ],
+    "ACT": [
+      "ACT"
+    ],
+    "AMO": [
+      "AMO"
+    ],
+    "BAR": [
+      "BAR"
+    ],
+    "BEL": [
+      "DAN"
+    ],
+    "COL": [
+      "COL"
+    ],
+    "DAN": [
+      "DAN"
+    ],
+    "DEU": [
+      "DEU"
+    ],
+    "ECC": [
+      "ECC"
+    ],
+    "EPH": [
+      "EPH"
+    ],
+    "EST": [
+      "EST"
+    ],
+    "EXO": [
+      "EXO"
+    ],
+    "EZK": [
+      "EZK"
+    ],
+    "EZR": [
+      "EZR"
+    ],
+    "GAL": [
+      "GAL"
+    ],
+    "GEN": [
+      "GEN"
+    ],
+    "HAB": [
+      "HAB"
+    ],
+    "HAG": [
+      "HAG"
+    ],
+    "HEB": [
+      "HEB"
+    ],
+    "HOS": [
+      "HOS"
+    ],
+    "ISA": [
+      "ISA"
+    ],
+    "JAS": [
+      "JAS"
+    ],
+    "JDG": [
+      "JDG"
+    ],
+    "JDT": [
+      "JDT"
+    ],
+    "JER": [
+      "JER"
+    ],
+    "JHN": [
+      "JHN"
+    ],
+    "JOB": [
+      "JOB"
+    ],
+    "JOL": [
+      "JOL"
+    ],
+    "JON": [
+      "JON"
+    ],
+    "JOS": [
+      "JOS"
+    ],
+    "JUD": [
+      "JUD"
+    ],
+    "LAM": [
+      "LAM"
+    ],
+    "LEV": [
+      "LEV"
+    ],
+    "LUK": [
+      "LUK"
+    ],
+    "MAL": [
+      "MAL"
+    ],
+    "MAT": [
+      "MAT"
+    ],
+    "MIC": [
+      "MIC"
+    ],
+    "MRK": [
+      "MRK"
+    ],
+    "NAM": [
+      "NAM"
+    ],
+    "NEH": [
+      "NEH"
+    ],
+    "NUM": [
+      "NUM"
+    ],
+    "OBA": [
+      "OBA"
+    ],
+    "PHM": [
+      "PHM"
+    ],
+    "PHP": [
+      "PHP"
+    ],
+    "PRO": [
+      "PRO"
+    ],
+    "PSA": [
+      "PSA"
+    ],
+    "REV": [
+      "REV"
+    ],
+    "ROM": [
+      "ROM"
+    ],
+    "RUT": [
+      "RUT"
+    ],
+    "SIR": [
+      "SIR"
+    ],
+    "SNG": [
+      "SNG"
+    ],
+    "SUS": [
+      "DAN"
+    ],
+    "TIT": [
+      "TIT"
+    ],
+    "TOB": [
+      "TOB"
+    ],
+    "WIS": [
+      "WIS"
+    ],
+    "ZEC": [
+      "ZEC"
+    ],
+    "ZEP": [
+      "ZEP"
+    ]
+  },
+  "kjv": {
+    "1CH": [
+      "1Chr"
+    ],
+    "1CO": [
+      "1_Cor"
+    ],
+    "1ES": [
+      "1Esdr"
+    ],
+    "1JN": [
+      "1_John"
+    ],
+    "1KI": [
+      "1Kgs"
+    ],
+    "1MA": [
+      "1Mac"
+    ],
+    "1PE": [
+      "1_Pet"
+    ],
+    "1SA": [
+      "1Sam"
+    ],
+    "1TH": [
+      "1_Thess"
+    ],
+    "1TI": [
+      "1_Tim"
+    ],
+    "2CH": [
+      "2Chr"
+    ],
+    "2CO": [
+      "2_Cor"
+    ],
+    "2ES": [
+      "2Esdr"
+    ],
+    "2JN": [
+      "2_John"
+    ],
+    "2KI": [
+      "2Kgs"
+    ],
+    "2MA": [
+      "2Mac"
+    ],
+    "2PE": [
+      "2_Pet"
+    ],
+    "2SA": [
+      "2Sam"
+    ],
+    "2TH": [
+      "2_Thess"
+    ],
+    "2TI": [
+      "2_Tim"
+    ],
+    "3JN": [
+      "3_John"
+    ],
+    "ACT": [
+      "Acts"
+    ],
+    "AMO": [
+      "Amos"
+    ],
+    "BAR": [
+      "Bar"
+    ],
+    "BEL": [
+      "Bel"
+    ],
+    "COL": [
+      "Col"
+    ],
+    "DAN": [
+      "Dan"
+    ],
+    "DEU": [
+      "Deut"
+    ],
+    "ECC": [
+      "Eccl"
+    ],
+    "EPH": [
+      "Eph"
+    ],
+    "ESG": [
+      "AddEsth"
+    ],
+    "EST": [
+      "Esth"
+    ],
+    "EXO": [
+      "Exod"
+    ],
+    "EZK": [
+      "Ezek"
+    ],
+    "EZR": [
+      "Ezra"
+    ],
+    "GAL": [
+      "Gal"
+    ],
+    "GEN": [
+      "Gen"
+    ],
+    "HAB": [
+      "Hab"
+    ],
+    "HAG": [
+      "Hag"
+    ],
+    "HEB": [
+      "Heb"
+    ],
+    "HOS": [
+      "Hos"
+    ],
+    "ISA": [
+      "Isa"
+    ],
+    "JAS": [
+      "Jas"
+    ],
+    "JDG": [
+      "Judg"
+    ],
+    "JDT": [
+      "Jdt"
+    ],
+    "JER": [
+      "Jer"
+    ],
+    "JHN": [
+      "John"
+    ],
+    "JOB": [
+      "Job"
+    ],
+    "JOL": [
+      "Joel"
+    ],
+    "JON": [
+      "Jonah"
+    ],
+    "JOS": [
+      "Josh"
+    ],
+    "JUD": [
+      "Jude"
+    ],
+    "LAM": [
+      "Lam"
+    ],
+    "LEV": [
+      "Lev"
+    ],
+    "LUK": [
+      "Luke"
+    ],
+    "MAL": [
+      "Mal"
+    ],
+    "MAN": [
+      "PrMan"
+    ],
+    "MAT": [
+      "Matt"
+    ],
+    "MIC": [
+      "Mic"
+    ],
+    "MRK": [
+      "Mark"
+    ],
+    "NAM": [
+      "Nah"
+    ],
+    "NEH": [
+      "Neh"
+    ],
+    "NUM": [
+      "Num"
+    ],
+    "OBA": [
+      "Obad"
+    ],
+    "PHM": [
+      "Phlm"
+    ],
+    "PHP": [
+      "Phil"
+    ],
+    "PRO": [
+      "Prov"
+    ],
+    "PSA": [
+      "Ps"
+    ],
+    "REV": [
+      "Rev"
+    ],
+    "ROM": [
+      "Rom"
+    ],
+    "RUT": [
+      "Ruth"
+    ],
+    "S3Y": [
+      "PrAzar"
+    ],
+    "SIR": [
+      "Sir"
+    ],
+    "SNG": [
+      "Song"
+    ],
+    "SUS": [
+      "Sus"
+    ],
+    "TIT": [
+      "Titus"
+    ],
+    "TOB": [
+      "Tob"
+    ],
+    "WIS": [
+      "Wis"
+    ],
+    "ZEC": [
+      "Zech"
+    ],
+    "ZEP": [
+      "Zeph"
+    ]
+  },
+  "luther1912": {
+    "1CH": [
+      "1CH"
+    ],
+    "1CO": [
+      "1CO"
+    ],
+    "1JN": [
+      "1JN"
+    ],
+    "1KI": [
+      "1KI"
+    ],
+    "1MA": [
+      "1MA"
+    ],
+    "1PE": [
+      "1PE"
+    ],
+    "1SA": [
+      "1SA"
+    ],
+    "1TH": [
+      "1TH"
+    ],
+    "1TI": [
+      "1TI"
+    ],
+    "2CH": [
+      "2CH"
+    ],
+    "2CO": [
+      "2CO"
+    ],
+    "2JN": [
+      "2JN"
+    ],
+    "2KI": [
+      "2KI"
+    ],
+    "2MA": [
+      "2MA"
+    ],
+    "2PE": [
+      "2PE"
+    ],
+    "2SA": [
+      "2SA"
+    ],
+    "2TH": [
+      "2TH"
+    ],
+    "2TI": [
+      "2TI"
+    ],
+    "3JN": [
+      "3JN"
+    ],
+    "ACT": [
+      "ACT"
+    ],
+    "AMO": [
+      "AMO"
+    ],
+    "BAR": [
+      "BAR"
+    ],
+    "BEL": [
+      "BEL"
+    ],
+    "COL": [
+      "COL"
+    ],
+    "DAN": [
+      "DAN"
+    ],
+    "DEU": [
+      "DEU"
+    ],
+    "ECC": [
+      "ECC"
+    ],
+    "EPH": [
+      "EPH"
+    ],
+    "ESG": [
+      "ESG"
+    ],
+    "EST": [
+      "EST"
+    ],
+    "EXO": [
+      "EXO"
+    ],
+    "EZK": [
+      "EZK"
+    ],
+    "EZR": [
+      "EZR"
+    ],
+    "GAL": [
+      "GAL"
+    ],
+    "GEN": [
+      "GEN"
+    ],
+    "HAB": [
+      "HAB"
+    ],
+    "HAG": [
+      "HAG"
+    ],
+    "HEB": [
+      "HEB"
+    ],
+    "HOS": [
+      "HOS"
+    ],
+    "ISA": [
+      "ISA"
+    ],
+    "JAS": [
+      "JAS"
+    ],
+    "JDG": [
+      "JDG"
+    ],
+    "JDT": [
+      "JDT"
+    ],
+    "JER": [
+      "JER"
+    ],
+    "JHN": [
+      "JHN"
+    ],
+    "JOB": [
+      "JOB"
+    ],
+    "JOL": [
+      "JOL"
+    ],
+    "JON": [
+      "JON"
+    ],
+    "JOS": [
+      "JOS"
+    ],
+    "JUD": [
+      "JUD"
+    ],
+    "LAM": [
+      "LAM"
+    ],
+    "LEV": [
+      "LEV"
+    ],
+    "LJE": [
+      "LJE"
+    ],
+    "LUK": [
+      "LUK"
+    ],
+    "MAL": [
+      "MAL"
+    ],
+    "MAN": [
+      "MAN"
+    ],
+    "MAT": [
+      "MAT"
+    ],
+    "MIC": [
+      "MIC"
+    ],
+    "MRK": [
+      "MRK"
+    ],
+    "NAM": [
+      "NAM"
+    ],
+    "NEH": [
+      "NEH"
+    ],
+    "NUM": [
+      "NUM"
+    ],
+    "OBA": [
+      "OBA"
+    ],
+    "PHM": [
+      "PHM"
+    ],
+    "PHP": [
+      "PHP"
+    ],
+    "PRO": [
+      "PRO"
+    ],
+    "PSA": [
+      "PSA"
+    ],
+    "REV": [
+      "REV"
+    ],
+    "ROM": [
+      "ROM"
+    ],
+    "RUT": [
+      "RUT"
+    ],
+    "S3Y": [
+      "S3Y"
+    ],
+    "SIR": [
+      "SIR"
+    ],
+    "SNG": [
+      "SNG"
+    ],
+    "SUS": [
+      "SUS"
+    ],
+    "TIT": [
+      "TIT"
+    ],
+    "TOB": [
+      "TOB"
+    ],
+    "WIS": [
+      "WIS"
+    ],
+    "ZEC": [
+      "ZEC"
+    ],
+    "ZEP": [
+      "ZEP"
+    ]
+  },
+  "ognt": {
+    "1CO": [
+      "1CO"
+    ],
+    "1JN": [
+      "1JN"
+    ],
+    "1PE": [
+      "1PE"
+    ],
+    "1TH": [
+      "1TH"
+    ],
+    "1TI": [
+      "1TI"
+    ],
+    "2CO": [
+      "2CO"
+    ],
+    "2JN": [
+      "2JN"
+    ],
+    "2PE": [
+      "2PE"
+    ],
+    "2TH": [
+      "2TH"
+    ],
+    "2TI": [
+      "2TI"
+    ],
+    "3JN": [
+      "3JN"
+    ],
+    "ACT": [
+      "ACT"
+    ],
+    "COL": [
+      "COL"
+    ],
+    "EPH": [
+      "EPH"
+    ],
+    "GAL": [
+      "GAL"
+    ],
+    "HEB": [
+      "HEB"
+    ],
+    "JAS": [
+      "JAS"
+    ],
+    "JHN": [
+      "JHN"
+    ],
+    "JUD": [
+      "JUD"
+    ],
+    "LUK": [
+      "LUK"
+    ],
+    "MAT": [
+      "MAT"
+    ],
+    "MRK": [
+      "MRK"
+    ],
+    "PHM": [
+      "PHM"
+    ],
+    "PHP": [
+      "PHP"
+    ],
+    "REV": [
+      "REV"
+    ],
+    "ROM": [
+      "ROM"
+    ],
+    "TIT": [
+      "TIT"
+    ]
+  },
+  "peshitta": {
+    "1CH": [
+      "Chr1"
+    ],
+    "1CO": [
+      "1Cor"
+    ],
+    "1ES": [
+      "Esr3"
+    ],
+    "1JN": [
+      "1John"
+    ],
+    "1KI": [
+      "Rg1"
+    ],
+    "1MA": [
+      "Mc1_A",
+      "Mc1_B"
+    ],
+    "1PE": [
+      "1Peter"
+    ],
+    "1SA": [
+      "Sm1"
+    ],
+    "1TH": [
+      "1Thess"
+    ],
+    "1TI": [
+      "1Tim"
+    ],
+    "2CH": [
+      "Chr2"
+    ],
+    "2CO": [
+      "2Cor"
+    ],
+    "2ES": [
+      "Esr4"
+    ],
+    "2JN": [
+      "2John"
+    ],
+    "2KI": [
+      "Rg2"
+    ],
+    "2MA": [
+      "Mc2"
+    ],
+    "2PE": [
+      "2Peter"
+    ],
+    "2SA": [
+      "Sm2"
+    ],
+    "2TH": [
+      "2Thess"
+    ],
+    "2TI": [
+      "2Tim"
+    ],
+    "3JN": [
+      "3John"
+    ],
+    "3MA": [
+      "Mc3"
+    ],
+    "4MA": [
+      "Mc4"
+    ],
+    "ACT": [
+      "Acts"
+    ],
+    "AMO": [
+      "Am"
+    ],
+    "BAR": [
+      "Bar"
+    ],
+    "BEL": [
+      "BelDr"
+    ],
+    "COL": [
+      "Col"
+    ],
+    "DAN": [
+      "Dn"
+    ],
+    "DEU": [
+      "Dt"
+    ],
+    "ECC": [
+      "Ec"
+    ],
+    "EPH": [
+      "Eph"
+    ],
+    "EST": [
+      "Est"
+    ],
+    "EXO": [
+      "Ex"
+    ],
+    "EZK": [
+      "Ez"
+    ],
+    "EZR": [
+      "Ezr"
+    ],
+    "GAL": [
+      "Gal"
+    ],
+    "GEN": [
+      "Gn"
+    ],
+    "HAB": [
+      "Hb"
+    ],
+    "HAG": [
+      "Hg"
+    ],
+    "HEB": [
+      "Heb"
+    ],
+    "HOS": [
+      "Hs"
+    ],
+    "ISA": [
+      "Is"
+    ],
+    "JAS": [
+      "James"
+    ],
+    "JDG": [
+      "Jd"
+    ],
+    "JDT": [
+      "Jdt"
+    ],
+    "JER": [
+      "Jr"
+    ],
+    "JHN": [
+      "John"
+    ],
+    "JOB": [
+      "Jb"
+    ],
+    "JOL": [
+      "Jl"
+    ],
+    "JON": [
+      "Jon"
+    ],
+    "JOS": [
+      "Jos"
+    ],
+    "JUD": [
+      "Jude"
+    ],
+    "LAM": [
+      "Thr"
+    ],
+    "LEV": [
+      "Lv"
+    ],
+    "LJE": [
+      "EpJr"
+    ],
+    "LUK": [
+      "Luke"
+    ],
+    "MAL": [
+      "Ml"
+    ],
+    "MAN": [
+      "OrM_A",
+      "OrM_B"
+    ],
+    "MAT": [
+      "Matt"
+    ],
+    "MIC": [
+      "Mi"
+    ],
+    "MRK": [
+      "Mark"
+    ],
+    "NAM": [
+      "Na"
+    ],
+    "NEH": [
+      "Neh"
+    ],
+    "NUM": [
+      "Nm"
+    ],
+    "OBA": [
+      "Ob"
+    ],
+    "ODA": [
+      "Oda"
+    ],
+    "PHM": [
+      "Phlm"
+    ],
+    "PHP": [
+      "Phil"
+    ],
+    "PRO": [
+      "Pr"
+    ],
+    "PS2": [
+      "ApcPs",
+      "ApcPs_A"
+    ],
+    "PSA": [
+      "Ps"
+    ],
+    "PSS": [
+      "PsS"
+    ],
+    "REV": [
+      "Rev"
+    ],
+    "ROM": [
+      "Rom"
+    ],
+    "RUT": [
+      "Ru"
+    ],
+    "SIR": [
+      "Sir"
+    ],
+    "SNG": [
+      "Ct"
+    ],
+    "SUS": [
+      "Sus"
+    ],
+    "TIT": [
+      "Titus"
+    ],
+    "TOB": [
+      "Tb_A",
+      "Tb_B"
+    ],
+    "WIS": [
+      "Sap"
+    ],
+    "ZEC": [
+      "Sa"
+    ],
+    "ZEP": [
+      "Zf"
+    ]
+  },
+  "sblgnt": {
+    "1CO": [
+      "1CO"
+    ],
+    "1JN": [
+      "1JN"
+    ],
+    "1PE": [
+      "1PE"
+    ],
+    "1TH": [
+      "1TH"
+    ],
+    "1TI": [
+      "1TI"
+    ],
+    "2CO": [
+      "2CO"
+    ],
+    "2JN": [
+      "2JN"
+    ],
+    "2PE": [
+      "2PE"
+    ],
+    "2TH": [
+      "2TH"
+    ],
+    "2TI": [
+      "2TI"
+    ],
+    "3JN": [
+      "3JN"
+    ],
+    "ACT": [
+      "ACT"
+    ],
+    "COL": [
+      "COL"
+    ],
+    "EPH": [
+      "EPH"
+    ],
+    "GAL": [
+      "GAL"
+    ],
+    "HEB": [
+      "HEB"
+    ],
+    "JAS": [
+      "JAS"
+    ],
+    "JHN": [
+      "JHN"
+    ],
+    "JUD": [
+      "JUD"
+    ],
+    "LUK": [
+      "LUK"
+    ],
+    "MAT": [
+      "MAT"
+    ],
+    "MRK": [
+      "MRK"
+    ],
+    "PHM": [
+      "PHM"
+    ],
+    "PHP": [
+      "PHP"
+    ],
+    "REV": [
+      "REV"
+    ],
+    "ROM": [
+      "ROM"
+    ],
+    "TIT": [
+      "TIT"
+    ]
+  },
+  "swete_lxx": {
+    "1CH": [
+      "1Chr"
+    ],
+    "1ES": [
+      "1Esdr"
+    ],
+    "1KI": [
+      "1Kgs"
+    ],
+    "1MA": [
+      "1Mac"
+    ],
+    "1SA": [
+      "1Sam"
+    ],
+    "2CH": [
+      "2Chr"
+    ],
+    "2KI": [
+      "2Kgs"
+    ],
+    "2MA": [
+      "2Mac"
+    ],
+    "2SA": [
+      "2Sam"
+    ],
+    "3MA": [
+      "3Mac"
+    ],
+    "4MA": [
+      "4Mac"
+    ],
+    "AMO": [
+      "Amos"
+    ],
+    "BAR": [
+      "Bar",
+      "EpJer"
+    ],
+    "BEL": [
+      "BelTh"
+    ],
+    "BLG": [
+      "Bel"
+    ],
+    "DAG": [
+      "Dan"
+    ],
+    "DAN": [
+      "DanTh"
+    ],
+    "DEU": [
+      "Deut"
+    ],
+    "ECC": [
+      "Qoh"
+    ],
+    "EST": [
+      "Esth"
+    ],
+    "EXO": [
+      "Exod"
+    ],
+    "EZK": [
+      "Ezek"
+    ],
+    "EZR": [
+      "2Esdr"
+    ],
+    "GEN": [
+      "Gen"
+    ],
+    "HAB": [
+      "Hab"
+    ],
+    "HAG": [
+      "Hag"
+    ],
+    "HOS": [
+      "Hos"
+    ],
+    "ISA": [
+      "Isa"
+    ],
+    "JDG": [
+      "Judg"
+    ],
+    "JDT": [
+      "Jdt"
+    ],
+    "JER": [
+      "Jer"
+    ],
+    "JOB": [
+      "Job"
+    ],
+    "JOL": [
+      "Joel"
+    ],
+    "JON": [
+      "Jonah"
+    ],
+    "JOS": [
+      "Josh"
+    ],
+    "LAM": [
+      "Lam"
+    ],
+    "LEV": [
+      "Lev"
+    ],
+    "LJE": [
+      "EpJer"
+    ],
+    "MAL": [
+      "Mal"
+    ],
+    "MIC": [
+      "Mic"
+    ],
+    "NAM": [
+      "Nah"
+    ],
+    "NEH": [
+      "2Esdr"
+    ],
+    "NUM": [
+      "Num"
+    ],
+    "OBA": [
+      "Obad"
+    ],
+    "ODA": [
+      "Od"
+    ],
+    "PRO": [
+      "Prov"
+    ],
+    "PSA": [
+      "Ps"
+    ],
+    "PSS": [
+      "PsSol"
+    ],
+    "RUT": [
+      "Ruth"
+    ],
+    "SIR": [
+      "Sir"
+    ],
+    "SNG": [
+      "Cant"
+    ],
+    "SUG": [
+      "Sus"
+    ],
+    "SUS": [
+      "SusTh"
+    ],
+    "TOB": [
+      "TobBA",
+      "TobS"
+    ],
+    "WIS": [
+      "Wis"
+    ],
+    "ZEC": [
+      "Zech"
+    ],
+    "ZEP": [
+      "Zeph"
+    ]
+  },
+  "vamvas": {
+    "1CH": [
+      "1CH"
+    ],
+    "1CO": [
+      "1CO"
+    ],
+    "1JN": [
+      "1JN"
+    ],
+    "1KI": [
+      "1KI"
+    ],
+    "1PE": [
+      "1PE"
+    ],
+    "1SA": [
+      "1SA"
+    ],
+    "1TH": [
+      "1TH"
+    ],
+    "1TI": [
+      "1TI"
+    ],
+    "2CH": [
+      "2CH"
+    ],
+    "2CO": [
+      "2CO"
+    ],
+    "2JN": [
+      "2JN"
+    ],
+    "2KI": [
+      "2KI"
+    ],
+    "2PE": [
+      "2PE"
+    ],
+    "2SA": [
+      "2SA"
+    ],
+    "2TH": [
+      "2TH"
+    ],
+    "2TI": [
+      "2TI"
+    ],
+    "3JN": [
+      "3JN"
+    ],
+    "ACT": [
+      "ACT"
+    ],
+    "AMO": [
+      "AMO"
+    ],
+    "COL": [
+      "COL"
+    ],
+    "DAN": [
+      "DAN"
+    ],
+    "DEU": [
+      "DEU"
+    ],
+    "ECC": [
+      "ECC"
+    ],
+    "EPH": [
+      "EPH"
+    ],
+    "EST": [
+      "EST"
+    ],
+    "EXO": [
+      "EXO"
+    ],
+    "EZK": [
+      "EZK"
+    ],
+    "EZR": [
+      "EZR"
+    ],
+    "GAL": [
+      "GAL"
+    ],
+    "GEN": [
+      "GEN"
+    ],
+    "HAB": [
+      "HAB"
+    ],
+    "HAG": [
+      "HAG"
+    ],
+    "HEB": [
+      "HEB"
+    ],
+    "HOS": [
+      "HOS"
+    ],
+    "ISA": [
+      "ISA"
+    ],
+    "JAS": [
+      "JAS"
+    ],
+    "JDG": [
+      "JDG"
+    ],
+    "JER": [
+      "JER"
+    ],
+    "JHN": [
+      "JHN"
+    ],
+    "JOB": [
+      "JOB"
+    ],
+    "JOL": [
+      "JOL"
+    ],
+    "JON": [
+      "JON"
+    ],
+    "JOS": [
+      "JOS"
+    ],
+    "JUD": [
+      "JUD"
+    ],
+    "LAM": [
+      "LAM"
+    ],
+    "LEV": [
+      "LEV"
+    ],
+    "LUK": [
+      "LUK"
+    ],
+    "MAL": [
+      "MAL"
+    ],
+    "MAT": [
+      "MAT"
+    ],
+    "MIC": [
+      "MIC"
+    ],
+    "MRK": [
+      "MRK"
+    ],
+    "NAM": [
+      "NAM"
+    ],
+    "NEH": [
+      "NEH"
+    ],
+    "NUM": [
+      "NUM"
+    ],
+    "OBA": [
+      "OBA"
+    ],
+    "PHM": [
+      "PHM"
+    ],
+    "PHP": [
+      "PHP"
+    ],
+    "PRO": [
+      "PRO"
+    ],
+    "PSA": [
+      "PSA"
+    ],
+    "REV": [
+      "REV"
+    ],
+    "ROM": [
+      "ROM"
+    ],
+    "RUT": [
+      "RUT"
+    ],
+    "SNG": [
+      "SNG"
+    ],
+    "TIT": [
+      "TIT"
+    ],
+    "ZEC": [
+      "ZEC"
+    ],
+    "ZEP": [
+      "ZEP"
+    ]
+  },
+  "vulgate": {
+    "1CH": [
+      "I Chronicles"
+    ],
+    "1CO": [
+      "I Corinthians"
+    ],
+    "1ES": [
+      "I Esdras"
+    ],
+    "1JN": [
+      "I John"
+    ],
+    "1KI": [
+      "I Kings"
+    ],
+    "1MA": [
+      "I Maccabees"
+    ],
+    "1PE": [
+      "I Peter"
+    ],
+    "1SA": [
+      "I Samuel"
+    ],
+    "1TH": [
+      "I Thessalonians"
+    ],
+    "1TI": [
+      "I Timothy"
+    ],
+    "2CH": [
+      "II Chronicles"
+    ],
+    "2CO": [
+      "II Corinthians"
+    ],
+    "2ES": [
+      "II Esdras"
+    ],
+    "2JN": [
+      "II John"
+    ],
+    "2KI": [
+      "II Kings"
+    ],
+    "2MA": [
+      "II Maccabees"
+    ],
+    "2PE": [
+      "II Peter"
+    ],
+    "2SA": [
+      "II Samuel"
+    ],
+    "2TH": [
+      "II Thessalonians"
+    ],
+    "2TI": [
+      "II Timothy"
+    ],
+    "3JN": [
+      "III John"
+    ],
+    "ACT": [
+      "Acts"
+    ],
+    "AMO": [
+      "Amos"
+    ],
+    "BAR": [
+      "Baruch"
+    ],
+    "BEL": [
+      "Daniel"
+    ],
+    "COL": [
+      "Colossians"
+    ],
+    "DAN": [
+      "Daniel"
+    ],
+    "DEU": [
+      "Deuteronomy"
+    ],
+    "ECC": [
+      "Ecclesiastes"
+    ],
+    "EPH": [
+      "Ephesians"
+    ],
+    "EST": [
+      "Esther"
+    ],
+    "EXO": [
+      "Exodus"
+    ],
+    "EZK": [
+      "Ezekiel"
+    ],
+    "EZR": [
+      "Ezra"
+    ],
+    "GAL": [
+      "Galatians"
+    ],
+    "GEN": [
+      "Genesis"
+    ],
+    "HAB": [
+      "Habakkuk"
+    ],
+    "HAG": [
+      "Haggai"
+    ],
+    "HEB": [
+      "Hebrews"
+    ],
+    "HOS": [
+      "Hosea"
+    ],
+    "ISA": [
+      "Isaiah"
+    ],
+    "JAS": [
+      "James"
+    ],
+    "JDG": [
+      "Judges"
+    ],
+    "JDT": [
+      "Judith"
+    ],
+    "JER": [
+      "Jeremiah"
+    ],
+    "JHN": [
+      "John"
+    ],
+    "JOB": [
+      "Job"
+    ],
+    "JOL": [
+      "Joel"
+    ],
+    "JON": [
+      "Jonah"
+    ],
+    "JOS": [
+      "Joshua"
+    ],
+    "JUD": [
+      "Jude"
+    ],
+    "LAM": [
+      "Lamentations"
+    ],
+    "LAO": [
+      "Laodiceans"
+    ],
+    "LEV": [
+      "Leviticus"
+    ],
+    "LUK": [
+      "Luke"
+    ],
+    "MAL": [
+      "Malachi"
+    ],
+    "MAN": [
+      "Prayer of Manasses"
+    ],
+    "MAT": [
+      "Matthew"
+    ],
+    "MIC": [
+      "Micah"
+    ],
+    "MRK": [
+      "Mark"
+    ],
+    "NAM": [
+      "Nahum"
+    ],
+    "NEH": [
+      "Nehemiah"
+    ],
+    "NUM": [
+      "Numbers"
+    ],
+    "OBA": [
+      "Obadiah"
+    ],
+    "PHM": [
+      "Philemon"
+    ],
+    "PHP": [
+      "Philippians"
+    ],
+    "PRO": [
+      "Proverbs"
+    ],
+    "PS2": [
+      "Additional Psalm"
+    ],
+    "PSA": [
+      "Psalms"
+    ],
+    "REV": [
+      "Revelation of John"
+    ],
+    "ROM": [
+      "Romans"
+    ],
+    "RUT": [
+      "Ruth"
+    ],
+    "SIR": [
+      "Sirach"
+    ],
+    "SNG": [
+      "Song of Solomon"
+    ],
+    "SUS": [
+      "Daniel"
+    ],
+    "TIT": [
+      "Titus"
+    ],
+    "TOB": [
+      "Tobit"
+    ],
+    "WIS": [
+      "Wisdom"
+    ],
+    "ZEC": [
+      "Zechariah"
+    ],
+    "ZEP": [
+      "Zephaniah"
+    ]
+  },
+  "webbe": {
+    "1CH": [
+      "1CH"
+    ],
+    "1CO": [
+      "1CO"
+    ],
+    "1ES": [
+      "1ES"
+    ],
+    "1JN": [
+      "1JN"
+    ],
+    "1KI": [
+      "1KI"
+    ],
+    "1MA": [
+      "1MA"
+    ],
+    "1PE": [
+      "1PE"
+    ],
+    "1SA": [
+      "1SA"
+    ],
+    "1TH": [
+      "1TH"
+    ],
+    "1TI": [
+      "1TI"
+    ],
+    "2CH": [
+      "2CH"
+    ],
+    "2CO": [
+      "2CO"
+    ],
+    "2ES": [
+      "2ES"
+    ],
+    "2JN": [
+      "2JN"
+    ],
+    "2KI": [
+      "2KI"
+    ],
+    "2MA": [
+      "2MA"
+    ],
+    "2PE": [
+      "2PE"
+    ],
+    "2SA": [
+      "2SA"
+    ],
+    "2TH": [
+      "2TH"
+    ],
+    "2TI": [
+      "2TI"
+    ],
+    "3JN": [
+      "3JN"
+    ],
+    "3MA": [
+      "3MA"
+    ],
+    "4MA": [
+      "4MA"
+    ],
+    "ACT": [
+      "ACT"
+    ],
+    "AMO": [
+      "AMO"
+    ],
+    "BAR": [
+      "BAR"
+    ],
+    "COL": [
+      "COL"
+    ],
+    "DAG": [
+      "DAG"
+    ],
+    "DAN": [
+      "DAN"
+    ],
+    "DEU": [
+      "DEU"
+    ],
+    "ECC": [
+      "ECC"
+    ],
+    "EPH": [
+      "EPH"
+    ],
+    "ESG": [
+      "ESG"
+    ],
+    "EST": [
+      "EST"
+    ],
+    "EXO": [
+      "EXO"
+    ],
+    "EZK": [
+      "EZK"
+    ],
+    "EZR": [
+      "EZR"
+    ],
+    "GAL": [
+      "GAL"
+    ],
+    "GEN": [
+      "GEN"
+    ],
+    "HAB": [
+      "HAB"
+    ],
+    "HAG": [
+      "HAG"
+    ],
+    "HEB": [
+      "HEB"
+    ],
+    "HOS": [
+      "HOS"
+    ],
+    "ISA": [
+      "ISA"
+    ],
+    "JAS": [
+      "JAS"
+    ],
+    "JDG": [
+      "JDG"
+    ],
+    "JDT": [
+      "JDT"
+    ],
+    "JER": [
+      "JER"
+    ],
+    "JHN": [
+      "JHN"
+    ],
+    "JOB": [
+      "JOB"
+    ],
+    "JOL": [
+      "JOL"
+    ],
+    "JON": [
+      "JON"
+    ],
+    "JOS": [
+      "JOS"
+    ],
+    "JUD": [
+      "JUD"
+    ],
+    "LAM": [
+      "LAM"
+    ],
+    "LEV": [
+      "LEV"
+    ],
+    "LUK": [
+      "LUK"
+    ],
+    "MAL": [
+      "MAL"
+    ],
+    "MAN": [
+      "MAN"
+    ],
+    "MAT": [
+      "MAT"
+    ],
+    "MIC": [
+      "MIC"
+    ],
+    "MRK": [
+      "MRK"
+    ],
+    "NAM": [
+      "NAM"
+    ],
+    "NEH": [
+      "NEH"
+    ],
+    "NUM": [
+      "NUM"
+    ],
+    "OBA": [
+      "OBA"
+    ],
+    "PHM": [
+      "PHM"
+    ],
+    "PHP": [
+      "PHP"
+    ],
+    "PRO": [
+      "PRO"
+    ],
+    "PS2": [
+      "PS2"
+    ],
+    "PSA": [
+      "PSA"
+    ],
+    "REV": [
+      "REV"
+    ],
+    "ROM": [
+      "ROM"
+    ],
+    "RUT": [
+      "RUT"
+    ],
+    "SIR": [
+      "SIR"
+    ],
+    "SNG": [
+      "SNG"
+    ],
+    "TIT": [
+      "TIT"
+    ],
+    "TOB": [
+      "TOB"
+    ],
+    "WIS": [
+      "WIS"
+    ],
+    "ZEC": [
+      "ZEC"
+    ],
+    "ZEP": [
+      "ZEP"
+    ]
+  },
+  "wlc": {
+    "1CH": [
+      "1Chr"
+    ],
+    "1KI": [
+      "1Kgs"
+    ],
+    "1SA": [
+      "1Sam"
+    ],
+    "2CH": [
+      "2Chr"
+    ],
+    "2KI": [
+      "2Kgs"
+    ],
+    "2SA": [
+      "2Sam"
+    ],
+    "AMO": [
+      "Amos"
+    ],
+    "DAN": [
+      "Dan"
+    ],
+    "DEU": [
+      "Deut"
+    ],
+    "ECC": [
+      "Qoh"
+    ],
+    "EST": [
+      "Esth"
+    ],
+    "EXO": [
+      "Exod"
+    ],
+    "EZK": [
+      "Ezek"
+    ],
+    "EZR": [
+      "Ezra"
+    ],
+    "GEN": [
+      "Gen"
+    ],
+    "HAB": [
+      "Hab"
+    ],
+    "HAG": [
+      "Hag"
+    ],
+    "HOS": [
+      "Hos"
+    ],
+    "ISA": [
+      "Isa"
+    ],
+    "JDG": [
+      "Judg"
+    ],
+    "JER": [
+      "Jer"
+    ],
+    "JOB": [
+      "Job"
+    ],
+    "JOL": [
+      "Joel"
+    ],
+    "JON": [
+      "Jonah"
+    ],
+    "JOS": [
+      "Josh"
+    ],
+    "LAM": [
+      "Lam"
+    ],
+    "LEV": [
+      "Lev"
+    ],
+    "MAL": [
+      "Mal"
+    ],
+    "MIC": [
+      "Mic"
+    ],
+    "NAM": [
+      "Nah"
+    ],
+    "NEH": [
+      "Neh"
+    ],
+    "NUM": [
+      "Num"
+    ],
+    "OBA": [
+      "Obad"
+    ],
+    "PRO": [
+      "Prov"
+    ],
+    "PSA": [
+      "Ps"
+    ],
+    "RUT": [
+      "Ruth"
+    ],
+    "SNG": [
+      "Cant"
+    ],
+    "ZEC": [
+      "Zech"
+    ],
+    "ZEP": [
+      "Zeph"
+    ]
+  },
+  "wlc-morphhb": {
+    "1CH": [
+      "1Chr"
+    ],
+    "1KI": [
+      "1Kgs"
+    ],
+    "1SA": [
+      "1Sam"
+    ],
+    "2CH": [
+      "2Chr"
+    ],
+    "2KI": [
+      "2Kgs"
+    ],
+    "2SA": [
+      "2Sam"
+    ],
+    "AMO": [
+      "Amos"
+    ],
+    "DAN": [
+      "Dan"
+    ],
+    "DEU": [
+      "Deut"
+    ],
+    "ECC": [
+      "Eccl"
+    ],
+    "EST": [
+      "Esth"
+    ],
+    "EXO": [
+      "Exod"
+    ],
+    "EZK": [
+      "Ezek"
+    ],
+    "EZR": [
+      "Ezra"
+    ],
+    "GEN": [
+      "Gen"
+    ],
+    "HAB": [
+      "Hab"
+    ],
+    "HAG": [
+      "Hag"
+    ],
+    "HOS": [
+      "Hos"
+    ],
+    "ISA": [
+      "Isa"
+    ],
+    "JDG": [
+      "Judg"
+    ],
+    "JER": [
+      "Jer"
+    ],
+    "JOB": [
+      "Job"
+    ],
+    "JOL": [
+      "Joel"
+    ],
+    "JON": [
+      "Jonah"
+    ],
+    "JOS": [
+      "Josh"
+    ],
+    "LAM": [
+      "Lam"
+    ],
+    "LEV": [
+      "Lev"
+    ],
+    "MAL": [
+      "Mal"
+    ],
+    "MIC": [
+      "Mic"
+    ],
+    "NAM": [
+      "Nah"
+    ],
+    "NEH": [
+      "Neh"
+    ],
+    "NUM": [
+      "Num"
+    ],
+    "OBA": [
+      "Obad"
+    ],
+    "PRO": [
+      "Prov"
+    ],
+    "PSA": [
+      "Ps"
+    ],
+    "RUT": [
+      "Ruth"
+    ],
+    "SNG": [
+      "Song"
+    ],
+    "ZEC": [
+      "Zech"
+    ],
+    "ZEP": [
+      "Zeph"
+    ]
+  }
+};
+
 /**
  * Normalizes any string to a clean alphanumeric key for fast lookup.
  */

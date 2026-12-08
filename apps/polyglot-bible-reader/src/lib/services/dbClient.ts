@@ -1,7 +1,7 @@
 import { getDbWorker } from './dbWorker';
 import { mylog } from '$lib/utils/logger';
 import { normalizeBookName, getBookForVersion, formatDisplayReference, formatBookAbbreviation } from '$lib/config/bookMapping.js';
-import { RECENSION_PAIRS } from '$lib/config/canonicalBooks.generated.js';
+import { RECENSION_PAIRS, DB_NATIVE_BOOKS } from '$lib/config/canonicalBooks.generated.js';
 import { getStaticCorpusTotalWords, getStaticBookWordStats } from '$lib/config/corpusBookStats';
 import {
 	type CorpusId,
@@ -721,7 +721,7 @@ const nativeCoordsCache = new Map<string, NativeCoordRow[]>();
 
 /**
  * Resolves a version's native (book, chapter) to its aligned standard hub coordinates (std_book, std_chapter, std_verse).
- * Uses idx_text_units_native(corpus_id, native_book, native_chapter, native_verse) for fast index lookups.
+ * Queries by canonical std_book first (covering idx_text_units_std_coords), with a DB-derived native_book fallback.
  */
 export async function getNativeChapterCoords(
 	bookIdentifier: string,
@@ -738,11 +738,25 @@ export async function getNativeChapterCoords(
 	const cached = nativeCoordsCache.get(cacheKey);
 	if (cached) return cached;
 
-	const nativeBookCandidates = Array.from(
-		new Set([nativeBook, stdBook, canonicalTitle].filter((b): b is string => Boolean(b)))
-	);
-
 	try {
+		if (stdBook) {
+			const rows = await query<NativeCoordRow>(
+				`SELECT std_book, std_chapter, std_verse, std_subverse, native_chapter, native_verse, native_subverse
+				FROM text_units
+				WHERE corpus_id = ? AND std_book = ? AND native_chapter = ?
+				ORDER BY native_verse, native_subverse, id`,
+				[corpusId, stdBook, nativeChapter]
+			);
+			if (rows && rows.length > 0) {
+				nativeCoordsCache.set(cacheKey, rows);
+				return rows;
+			}
+		}
+
+		const dbNativeList = (stdBook && DB_NATIVE_BOOKS[corpusId]?.[stdBook]) || [];
+		const nativeBookCandidates = Array.from(
+			new Set([...dbNativeList, nativeBook, stdBook, canonicalTitle].filter((b): b is string => Boolean(b)))
+		);
 		if (nativeBookCandidates.length > 0) {
 			const bookPlaceholders = nativeBookCandidates.map(() => '?').join(',');
 			const rows = await query<NativeCoordRow>(
@@ -751,20 +765,6 @@ export async function getNativeChapterCoords(
 				WHERE corpus_id = ? AND native_book IN (${bookPlaceholders}) AND native_chapter = ?
 				ORDER BY native_verse, native_subverse, id`,
 				[corpusId, ...nativeBookCandidates, nativeChapter]
-			);
-			if (rows && rows.length > 0) {
-				nativeCoordsCache.set(cacheKey, rows);
-				return rows;
-			}
-		}
-
-		if (stdBook) {
-			const rows = await query<NativeCoordRow>(
-				`SELECT std_book, std_chapter, std_verse, std_subverse, native_chapter, native_verse, native_subverse
-				FROM text_units
-				WHERE corpus_id = ? AND std_book = ? AND native_chapter = ?
-				ORDER BY native_verse, native_subverse, id`,
-				[corpusId, stdBook, nativeChapter]
 			);
 			if (rows && rows.length > 0) {
 				nativeCoordsCache.set(cacheKey, rows);

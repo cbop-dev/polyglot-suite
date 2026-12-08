@@ -352,6 +352,22 @@ def generate_typescript():
                     version_chapter_overrides[ver] = {}
                 version_chapter_overrides[ver][std_code] = ch_list
 
+    # 4. Extract authentic DB native_book strings per (corpus_id, std_book)
+    cur.execute("""
+        SELECT DISTINCT corpus_id, std_book, native_book
+        FROM text_units
+        WHERE native_book IS NOT NULL AND native_book != ''
+        ORDER BY corpus_id, std_book, native_book
+    """)
+    db_native_books = {}
+    for cid, std_book, nat_book in cur.fetchall():
+        if cid not in db_native_books:
+            db_native_books[cid] = {}
+        if std_book not in db_native_books[cid]:
+            db_native_books[cid][std_book] = []
+        if nat_book not in db_native_books[cid][std_book]:
+            db_native_books[cid][std_book].append(nat_book)
+
     # Ensure LXX Sirach includes Chapter 0 (prologue) through 51
     if "LXX" not in version_chapter_overrides:
         version_chapter_overrides["LXX"] = {}
@@ -433,6 +449,8 @@ def generate_typescript():
         "export const VERSION_CHAPTER_OVERRIDES: Record<string, Partial<Record<string, number[]>>> = " + json.dumps(version_chapter_overrides, indent=2) + ";",
         "",
         "export const RECENSION_PAIRS: Record<string, string> = " + json.dumps(RECENSION_PAIRS, indent=2) + ";",
+        "",
+        "export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> = " + json.dumps(db_native_books, indent=2) + ";",
         "",
         "/**",
         " * Normalizes any string to a clean alphanumeric key for fast lookup.",

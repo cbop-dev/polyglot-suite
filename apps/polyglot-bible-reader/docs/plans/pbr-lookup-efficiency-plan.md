@@ -67,7 +67,7 @@ Shippable immediately in `apps/polyglot-bible-reader`:
 
 Requires rebuilding and re-chunking `polyglot-working.sqlite3` via [`db_builder.py`](file:///home/cbrannan/dev/2-tmp/polyglot-suite/packages/data-pipeline/db_builder.py#L175-L181):
 
-- [ ] **2.1 Covering coordinate indexes on `text_units`**
+- [x] **2.1 Covering coordinate indexes on `text_units`**
   ```sql
   CREATE INDEX IF NOT EXISTS idx_text_units_native
   ON text_units(
@@ -82,14 +82,14 @@ Requires rebuilding and re-chunking `polyglot-working.sqlite3` via [`db_builder.
   );
   ```
   - Makes `getNativeChapterCoords` and `translateReference` **`COVERING INDEX` (index-only)** scans: **0 table page seeks** and **0 `tokens_json` bytes read**.
-- [ ] **2.2 Reorder `idx_text_units_hub` for corpus-selective chapter reads**
+- [x] **2.2 Reorder `idx_text_units_hub` for corpus-selective chapter reads**
   ```sql
   CREATE INDEX IF NOT EXISTS idx_text_units_hub
   ON text_units(std_book, std_chapter, corpus_id, std_verse, std_subverse);
   ```
   - Allows `getChapterVerses` (`WHERE std_book = ? AND std_chapter = ? AND corpus_id IN (...)`) to seek directly to only the active corpora instead of scanning all 9+ corpora in the chapter.
   - Reads each corpus's chapter contiguously rather than interleaving 3 distant file offsets verse-by-verse, preventing `sql.js-httpvfs` `readHeads` thrashing.
-- [ ] **2.3 Single-source-of-truth `native_book` & `std_book` coordinate resolution**
+- [x] **2.3 Single-source-of-truth `native_book` & `std_book` coordinate resolution**
   - **Query by `std_book` in `getNativeChapterCoords`:** Once `idx_text_units_std_coords` is in place, `getNativeChapterCoords` queries by `(corpus_id, std_book, native_chapter)` directly—`std_book` is already the canonical single source of truth across all corpora in `text_units`, so no UI-to-DB book-name guessing is needed.
   - **Derive DB `native_book` mappings from `text_units` in [`generate_canonical_books.py`](file:///home/cbrannan/dev/2-tmp/polyglot-suite/packages/data-pipeline/generate_canonical_books.py):** Query `SELECT DISTINCT corpus_id, std_book, native_book FROM text_units` to generate the actual DB `native_book` mapping (kept cleanly separate from UI display abbreviations in `VERSION_BOOKS`/`STANDARD_ABBREVS`), ensuring any code that still references `native_book` uses DB-derived values.
 
