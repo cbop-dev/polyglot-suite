@@ -55,7 +55,7 @@ onMount(async ()=>{
 
         if(version){
             
-            await readerState.selectVersion(version, false);
+            await readerState.selectVersion(version, false, true, Boolean(refs));
             
         }
         if(grid.length){

@@ -1378,7 +1378,7 @@ export class ReaderState {
 	 * @param reload 
 	 * @returns {Promise<boolean>} true if a valid version was given and selectedVersion was changed.
 	 */
-	async selectVersion(version: string, reload = true, realign = true): Promise<boolean> {
+	async selectVersion(version: string, reload = true, realign = true, skipTranslate = false): Promise<boolean> {
 //		mylog(`selectVersion(${version})`, true);
 		let changedVersion = false;
 		const matchingVersion = getCorrectVersionName(version);
@@ -1413,17 +1413,19 @@ export class ReaderState {
 		let resolvedChapter = prevChapter;
 
 		// 1. Attempt reference translation directly via SQLite text_units
-		try {
-			const translated = await translateReference(prevBook, currentCh, 1, oldVersion, matchingVersion);
-			if (translated?.book) {
-				const match = books.find((b) => b.toLowerCase() === translated.book.toLowerCase());
-				if (match) {
-					resolvedBook = match;
-					resolvedChapter = String(translated.chapter);
+		if (!skipTranslate) {
+			try {
+				const translated = await translateReference(prevBook, currentCh, 1, oldVersion, matchingVersion);
+				if (translated?.book) {
+					const match = books.find((b) => b.toLowerCase() === translated.book.toLowerCase());
+					if (match) {
+						resolvedBook = match;
+						resolvedChapter = String(translated.chapter);
+					}
 				}
+			} catch (e) {
+				console.warn('[ReaderState] Reference translation error:', e);
 			}
-		} catch (e) {
-			console.warn('[ReaderState] Reference translation error:', e);
 		}
 
 		// 2. Fallback: check naming map for current book in target version (e.g. Qoh -> Eccl)

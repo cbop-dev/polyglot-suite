@@ -412,29 +412,58 @@ export async function loadCustomRefsFromDb(
 		})
 	);
 
-	// Deduplicate (stdBook, stdChapter) queries across all items
-	const uniqueChapters = new Map<string, { book: string; chapter: number }>();
+	// Deduplicate (stdBook, stdChapter) queries across all items and collect requested verses
+	const uniqueChapters = new Map<string, { book: string; chapter: number; verses: Set<number> | null }>();
+	const addChapterRequest = (book: string, chapter: number, verseNums: number[] | null) => {
+		const key = `${book}:${chapter}`;
+		const existing = uniqueChapters.get(key);
+		if (!existing) {
+			uniqueChapters.set(key, {
+				book,
+				chapter,
+				verses: verseNums ? new Set(verseNums) : null
+			});
+			return;
+		}
+		if (existing.verses === null || verseNums === null) {
+			existing.verses = null;
+			return;
+		}
+		for (const v of verseNums) existing.verses.add(v);
+	};
+
 	for (const item of resolvedItems) {
 		if (item.resolvedCoords && item.resolvedCoords.length > 0) {
+			const byChap = new Map<string, { book: string; chapter: number; verses: number[] }>();
 			for (const coord of item.resolvedCoords) {
 				const key = `${coord.stdBook}:${coord.stdChapter}`;
-				if (!uniqueChapters.has(key)) {
-					uniqueChapters.set(key, { book: coord.stdBook, chapter: coord.stdChapter });
+				let entry = byChap.get(key);
+				if (!entry) {
+					entry = { book: coord.stdBook, chapter: coord.stdChapter, verses: [] };
+					byChap.set(key, entry);
 				}
+				entry.verses.push(coord.stdVerse);
 			}
+			for (const entry of byChap.values()) {
+				addChapterRequest(entry.book, entry.chapter, entry.verses);
+			}
+		} else if (item.verses !== null) {
+			addChapterRequest(item.canonicalBook, item.chapter, item.verses);
+		} else if (item.verseMin != null && item.verseMax != null && item.verseMax >= item.verseMin) {
+			const range: number[] = [];
+			for (let v = item.verseMin; v <= item.verseMax; v++) range.push(v);
+			addChapterRequest(item.canonicalBook, item.chapter, range);
 		} else {
-			const key = `${item.canonicalBook}:${item.chapter}`;
-			if (!uniqueChapters.has(key)) {
-				uniqueChapters.set(key, { book: item.canonicalBook, chapter: item.chapter });
-			}
+			addChapterRequest(item.canonicalBook, item.chapter, null);
 		}
 	}
 
-	// Fetch all needed chapters in parallel
+	// Fetch all needed chapters/verses in parallel
 	const chapterRowsMap = new Map<string, VerseResult[]>();
 	await Promise.all(
-		Array.from(uniqueChapters.entries()).map(async ([key, { book, chapter }]) => {
-			const rows = await getChapterVerses(book, chapter, activeVersions, true, primaryVersion);
+		Array.from(uniqueChapters.entries()).map(async ([key, { book, chapter, verses }]) => {
+			const verseFilter = verses ? Array.from(verses).sort((a, b) => a - b) : undefined;
+			const rows = await getChapterVerses(book, chapter, activeVersions, true, primaryVersion, verseFilter);
 			chapterRowsMap.set(key, rows);
 		})
 	);
