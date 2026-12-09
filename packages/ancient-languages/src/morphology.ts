@@ -456,15 +456,52 @@ export const HEBREW_PREFIX_MAP: Record<string, HebrewPrefix> = {
 		strongs: 'H853',
 		headword: 'אֵת',
 		key: 'את'
+	},
+	Prep: {
+		code: 'Prep',
+		prefix: 'Prep',
+		name: 'Preposition',
+		gloss: '',
+		strongs: '',
+		headword: 'Prep',
+		key: ''
+	},
+	Conj: {
+		code: 'Conj',
+		prefix: 'Conj',
+		name: 'Conjunction',
+		gloss: '',
+		strongs: '',
+		headword: 'Conj',
+		key: ''
+	},
+	Rd: {
+		code: 'Rd',
+		prefix: 'ב/כ/ל + הַ',
+		name: 'Preposition + Definite Article',
+		gloss: 'in/as/to the',
+		strongs: 'H9009',
+		headword: 'הַ',
+		key: 'ה'
 	}
+};
+
+const RD_CONSONANT_TO_PREP: Record<string, string> = {
+	ב: 'Prep-b',
+	כ: 'Prep-k',
+	ל: 'Prep-l'
 };
 
 /**
  * Splits Hebrew compound morphology into prefix segments and stem segment.
  * E.g. "Prep-b | N-fs" -> { prefixes: [ { code: 'Prep-b', prefix: 'בְּ', ... } ], stem: 'N-fs' }
  * "Conj-w, Art | N-fs" -> { prefixes: [ Conj-w, Art ], stem: 'N-fs' }
+ * Optionally accepts `surfaceWord` to disambiguate un-expanded `Rd` into `Prep-{b,k,l}` + `Art`.
  */
-export function parseHebrewMorphSegments(morphCode: string): {
+export function parseHebrewMorphSegments(
+	morphCode: string,
+	surfaceWord?: string
+): {
 	prefixes: HebrewPrefix[];
 	stem: string;
 } {
@@ -481,9 +518,27 @@ export function parseHebrewMorphSegments(morphCode: string): {
 	const prefixStr = parts[0];
 	const stemStr = parts.slice(1).join(' | ');
 
+	const consonants = surfaceWord ? surfaceWord.replace(/[\u0591-\u05C7]/g, '') : '';
+	let consIdx = 0;
+
 	const prefixCodes = prefixStr.split(',').map((c) => c.trim()).filter(Boolean);
-	const prefixes: HebrewPrefix[] = prefixCodes.map((c) => {
-		return (
+	const prefixes: HebrewPrefix[] = [];
+	for (const c of prefixCodes) {
+		if (c === 'Rd' && consIdx < consonants.length) {
+			const prepCode = RD_CONSONANT_TO_PREP[consonants[consIdx]];
+			if (prepCode && HEBREW_PREFIX_MAP[prepCode]) {
+				prefixes.push(HEBREW_PREFIX_MAP[prepCode], HEBREW_PREFIX_MAP['Art']);
+				consIdx += 1;
+				continue;
+			}
+		}
+		if (c === 'Conj-w' && consonants[consIdx] === 'ו') consIdx += 1;
+		else if (c === 'Interrog' && consonants[consIdx] === 'ה') consIdx += 1;
+		else if (c === 'Art' && consonants[consIdx] === 'ה') consIdx += 1;
+		else if (c === 'Rel' && consonants[consIdx] === 'ש') consIdx += 1;
+		else if (c.startsWith('Prep-') && consIdx < consonants.length) consIdx += 1;
+
+		prefixes.push(
 			HEBREW_PREFIX_MAP[c] || {
 				code: c,
 				prefix: c,
@@ -494,7 +549,7 @@ export function parseHebrewMorphSegments(morphCode: string): {
 				key: c
 			}
 		);
-	});
+	}
 
 	return { prefixes, stem: stemStr };
 }
@@ -623,6 +678,12 @@ export function decodeHebrewMorph(code: string): string[] {
 			badges.push(...stemBadges);
 		}
 		return badges;
+	}
+
+	// Standalone prefix code (e.g. when inspecting a prefix segment in LemmaInfo)
+	if (HEBREW_PREFIX_MAP[trimmed]) {
+		const p = HEBREW_PREFIX_MAP[trimmed];
+		return [`${p.name} ${p.prefix}`.trim()];
 	}
 
 	const desc = hebrewDict[trimmed];

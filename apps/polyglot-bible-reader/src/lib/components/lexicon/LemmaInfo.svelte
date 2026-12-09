@@ -177,7 +177,7 @@
 
 	const parsedHebrewMorph = $derived.by(() => {
 		if (!isHebrew || !lemma?.morph) return null;
-		return parseHebrewMorphSegments(lemma.morph);
+		return parseHebrewMorphSegments(lemma.morph, lemma?.word || lemma?.surface);
 	});
 
 	const lookupKey = $derived(

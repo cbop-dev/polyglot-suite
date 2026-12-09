@@ -76,12 +76,16 @@ _PREFIX_STRONGS: Dict[str, str] = {
 
 
 def _map_prefix_segment(morph_seg: str, lemma_seg: str) -> str:
-    """Map an OSHB prefix morpheme code (e.g. R, C, Td, Ti, Tr) to Polyglot prefix tag."""
+    """Map an OSHB prefix morpheme code (e.g. R, Rd, C, Td, Ti, Tr) to Polyglot prefix tag."""
     lem = lemma_seg.strip()
     if morph_seg == "R":
         if lem in ("b", "k", "l", "m"):
             return f"Prep-{lem}"
         return "Prep"
+    if morph_seg == "Rd":
+        if lem in ("b", "k", "l", "m"):
+            return f"Prep-{lem}, Art"
+        return "Prep, Art"
     if morph_seg == "C":
         return "Conj-w" if lem == "c" else "Conj"
     if morph_seg == "Td":
@@ -92,6 +96,8 @@ def _map_prefix_segment(morph_seg: str, lemma_seg: str) -> str:
         return "Rel"
     if morph_seg == "To":
         return "DirObjM"
+    if morph_seg == "Tj":
+        return "Intj"
     return morph_seg
 
 
@@ -164,6 +170,7 @@ def oshb_morph_to_polyglot(morph_attr: str, lemma_attr: str) -> Tuple[str, str]:
 
     Examples:
         ('HR/Ncfsa', 'b/7225')      -> ('Prep-b | N-fsa', '7225')
+        ('HRd/Ncmpa', 'k/8144')     -> ('Prep-k, Art | N-mpa', '8144')
         ('HVqp3ms', '1254 a')       -> ('V-qp3ms', '1254 a')
         ('HC/Td/Ncbsa', 'c/d/776')  -> ('Conj-w, Art | N-bsa', '776')
     """

@@ -230,6 +230,47 @@ describe('@polyglot/ancient-languages', () => {
 				'Feminine Singular'
 			]);
 		});
+
+		it('parses contracted preposition + article (Prep-k, Art) and Rd/Prep/Conj fallbacks', () => {
+			const expanded = parseHebrewMorphSegments('Prep-k, Art | N-mpa');
+			expect(expanded.prefixes).toHaveLength(2);
+			expect(expanded.prefixes[0].code).toBe('Prep-k');
+			expect(expanded.prefixes[0].strongs).toBe('H9004');
+			expect(expanded.prefixes[1].code).toBe('Art');
+			expect(expanded.prefixes[1].strongs).toBe('H9009');
+			expect(expanded.stem).toBe('N-mpa');
+
+			expect(decodeHebrewMorph('Prep-k, Art | N-mpa')).toEqual([
+				'Preposition כְּ',
+				'Definite Article הַ',
+				'Noun',
+				'Masculine Plural Absolute'
+			]);
+
+			const rdFallback = parseHebrewMorphSegments('Rd | N-mpa');
+			expect(rdFallback.prefixes).toHaveLength(1);
+			expect(rdFallback.prefixes[0].name).toBe('Preposition + Definite Article');
+			expect(rdFallback.prefixes[0].strongs).toBe('H9009');
+
+			const rdWithSurface = parseHebrewMorphSegments('Rd | N-mpa', 'כַּשָּׁנִים֙');
+			expect(rdWithSurface.prefixes).toHaveLength(2);
+			expect(rdWithSurface.prefixes[0].code).toBe('Prep-k');
+			expect(rdWithSurface.prefixes[0].strongs).toBe('H9004');
+			expect(rdWithSurface.prefixes[1].code).toBe('Art');
+			expect(rdWithSurface.prefixes[1].strongs).toBe('H9009');
+
+			const conjRdWithSurface = parseHebrewMorphSegments('Conj-w, Rd | N-bsa', 'וְכַתּוֹלָע');
+			expect(conjRdWithSurface.prefixes.map((p) => p.code)).toEqual(['Conj-w', 'Prep-k', 'Art']);
+
+			expect(decodeHebrewMorph('Prep-k')).toEqual(['Preposition כְּ']);
+			expect(decodeHebrewMorph('Rd')).toEqual(['Preposition + Definite Article ב/כ/ל + הַ']);
+
+			const prepFallback = parseHebrewMorphSegments('Prep | N-msa');
+			expect(prepFallback.prefixes[0].name).toBe('Preposition');
+
+			const conjFallback = parseHebrewMorphSegments('Conj | V-qp3ms');
+			expect(conjFallback.prefixes[0].name).toBe('Conjunction');
+		});
 	});
 
 	describe('Highlights & Palettes', () => {
