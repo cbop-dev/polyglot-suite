@@ -23,7 +23,7 @@ except (ImportError, ValueError):
     from config import APP_ROOT, BUILD_DIR
 
 DEFAULT_OUT_DIR = APP_ROOT / "static" / "data" / "lemmas"
-CORPORA = ["wlc", "ognt", "swete_lxx", "peshitta"]
+CORPORA = ["wlc", "wlc-morphhb", "ognt", "sblgnt", "swete_lxx", "peshitta"]
 
 
 def export_lemma_indexes(conn: sqlite3.Connection, output_dir: Optional[Path] = None) -> None:
