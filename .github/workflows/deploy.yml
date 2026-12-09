@@ -34,7 +34,7 @@ jobs:
 
       - name: Build Polyglot Suite (Apps & Portal)
         env:
-          VITE_DB_CDN_URL: https://polyglot-db.texts.faith
+          VITE_DB_CDN_URL: ${{ vars.VITE_DB_CDN_URL }}
         run: npm run build:gh
 
       - name: Upload Pages Artifact

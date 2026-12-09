@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APPS, CORPORA_KEYS, ghEnv } from './sync_db.js';
+import { APPS, CORPORA_KEYS, ghEnv, loadEnvDeploy } from './sync_db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -414,8 +414,6 @@ function main() {
   console.log('\n' + '='.repeat(78) + '\n');
 }
 
-const DEFAULT_R2_CDN_URL = process.env.VITE_DB_CDN_URL || 'https://polyglot-db.texts.faith';
-
 function getCdnPathPrefix(appKey, app, config) {
   const version = config.databaseVersion;
   const prefix = config.urlPrefix;
@@ -571,8 +569,13 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;
 if (isMain) {
   const args = process.argv.slice(2);
   if (args.includes('--r2')) {
+    loadEnvDeploy();
     const cdnIdx = args.indexOf('--cdn');
-    const cdnUrl = cdnIdx !== -1 && args[cdnIdx + 1] ? args[cdnIdx + 1] : DEFAULT_R2_CDN_URL;
+    const cdnUrl = cdnIdx !== -1 && args[cdnIdx + 1] ? args[cdnIdx + 1] : process.env.VITE_DB_CDN_URL;
+    if (!cdnUrl) {
+      console.error('❌ Missing VITE_DB_CDN_URL. Set it in .env.deploy (see .env.deploy.example) or pass --cdn <url>.');
+      process.exit(1);
+    }
     const positional = args.filter((a, idx) => !a.startsWith('-') && idx !== cdnIdx + 1);
     const targetArg = positional[0] || 'all';
     const targetKeys = targetArg === 'all'

@@ -144,12 +144,87 @@ function uploadAssetWithRetry(tag, filePath, maxRetries = 4) {
   }
 }
 
-export function publishApp(appKey) {
+export function loadEnvDeploy() {
+  const envPath = path.join(REPO_ROOT, '.env.deploy');
+  if (!fs.existsSync(envPath)) return;
+  const content = fs.readFileSync(envPath, 'utf-8');
+  for (const line of content.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const k = trimmed.slice(0, eq).trim();
+    let v = trimmed.slice(eq + 1).trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+      v = v.slice(1, -1);
+    }
+    if (process.env[k] === undefined) {
+      process.env[k] = v;
+    }
+  }
+}
+
+loadEnvDeploy();
+
+function getR2Config() {
+  const remote = process.env.R2_REMOTE;
+  const bucket = process.env.R2_BUCKET;
+  if (!remote || !bucket) {
+    throw new Error(
+      'Missing R2_REMOTE or R2_BUCKET. Set them in .env.deploy (see .env.deploy.example) or pass --gh-only.'
+    );
+  }
+  return { remote, bucket };
+}
+
+function getR2TargetDir(appKey, app) {
+  if (app.dir === APPS.bible.dir || appKey === 'bible') {
+    return `bible/${app.tag}`;
+  }
+  return `corpora/${path.basename(app.dir)}/${app.tag}`;
+}
+
+export function publishAppToR2(appKey, app = getAppConfig(appKey)) {
+  const { remote, bucket } = getR2Config();
+  const targetDir = getR2TargetDir(appKey, app);
+  const remoteTarget = `${remote}:${bucket}/${targetDir}`;
+  console.log(`☁️  Uploading ${app.name} chunks to Cloudflare R2 (${remoteTarget})...`);
+  execSync(
+    `rclone copy "${app.dir}" "${remoteTarget}" --include "${app.pattern}" --header-upload "Cache-Control: public, max-age=31536000, immutable" --progress`,
+    { stdio: 'inherit', cwd: REPO_ROOT }
+  );
+
+  // Warn if >2 versions are accumulating in R2 for this DB
+  try {
+    const parentDir = path.posix.dirname(targetDir);
+    const raw = execSync(`rclone lsd "${remote}:${bucket}/${parentDir}"`, {
+      stdio: ['ignore', 'pipe', 'ignore'],
+      cwd: REPO_ROOT,
+      encoding: 'utf-8',
+    });
+    const versions = raw.trim().split('\n').filter(Boolean);
+    if (versions.length > 2) {
+      console.warn(`   ℹ️ Note: ${versions.length} versions exist in R2 under ${parentDir}/ (consider pruning older versions to stay well under 10 GB).`);
+    }
+  } catch {}
+  console.log(`✅ Successfully uploaded ${app.tag} to R2 (${remoteTarget})!\n`);
+}
+
+export function publishApp(appKey, options = {}) {
+  const { r2Only = false, ghOnly = false } = options;
   const app = getAppConfig(appKey);
   console.log(`📤 Publishing database chunks for ${app.name} [release: ${app.tag}]...`);
   const chunkFiles = getLocalChunkFiles(app);
   if (chunkFiles.length === 0) {
     throw new Error(`No chunk files matching "${app.pattern}" found in ${app.dir}`);
+  }
+
+  if (!ghOnly) {
+    publishAppToR2(appKey, app);
+  }
+
+  if (r2Only) {
+    return;
   }
 
   let isDraft = false;
@@ -241,6 +316,8 @@ Apps:
   corpora-justin       Ancient Corpora - Justin Martyr database (tag: corpora-justin-db-vX.Y.Z) [alias: justin]
 
 Options:
+  --r2-only            Publish only to Cloudflare R2 (skip GitHub Releases)
+  --gh-only            Publish only to GitHub Releases (skip Cloudflare R2)
   --help, -h, help     Show this help message
 
 Workflow Note:
@@ -258,10 +335,16 @@ Examples:
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;
 
 if (isMain) {
-  const action = process.argv[2];
-  const targetApp = process.argv[3] || 'all';
+  const rawArgs = process.argv.slice(2);
+  const optionFlags = new Set(['--r2-only', '--gh-only', '--help', '-h']);
+  const flags = new Set(rawArgs.filter((a) => optionFlags.has(a)));
+  const positional = rawArgs.filter((a) => !optionFlags.has(a));
+  const action = positional[0];
+  const targetApp = positional[1] || 'all';
+  const r2Only = flags.has('--r2-only');
+  const ghOnly = flags.has('--gh-only');
 
-  if (!action || action === '--help' || action === '-h' || action === 'help') {
+  if (!action || flags.has('--help') || flags.has('-h') || action === 'help') {
     printUsage();
     process.exit(0);
   }
@@ -291,7 +374,7 @@ if (isMain) {
       if (action === '--pull' || action === 'pull') {
         pullApp(key);
       } else {
-        publishApp(key);
+        publishApp(key, { r2Only, ghOnly });
       }
     } catch (err) {
       console.error(`❌ Error syncing ${key}:`, err.message);

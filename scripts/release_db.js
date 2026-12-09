@@ -104,6 +104,8 @@ Options:
   --dry-run           Preview tag bump and verify chunks without uploading or modifying files
   --push              Automatically run "git push" after committing config.json
   --no-commit         Skip automatic "git commit" of the updated config.json
+  --r2-only           Upload only to Cloudflare R2 (skip GitHub Releases)
+  --gh-only           Upload only to GitHub Releases (skip Cloudflare R2)
   --help, -h          Show this help message
 
 Release Workflow Order:
@@ -124,7 +126,7 @@ Examples:
 `);
 }
 
-function releaseSingleApp(appKey, bumpType, { isDryRun, noCommit, currentBranch }) {
+function releaseSingleApp(appKey, bumpType, { isDryRun, noCommit, r2Only, ghOnly, currentBranch }) {
   const app = APPS[appKey];
   if (!app) {
     console.error(`❌ Unknown app: "${appKey}". Available: ${Object.keys(APPS).join(', ')}, corpora-all`);
@@ -176,10 +178,10 @@ function releaseSingleApp(appKey, bumpType, { isDryRun, noCommit, currentBranch 
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf-8');
   console.log(`✓ Updated ${configPath}`);
 
-  // 2. Upload to GitHub Releases
-  console.log(`\n🚀 Uploading chunks to GitHub Releases (${newTag})...`);
+  // 2. Upload to Cloudflare R2 and/or GitHub Releases
+  console.log(`\n🚀 Publishing chunks (${newTag})...`);
   try {
-    publishApp(appKey);
+    publishApp(appKey, { r2Only, ghOnly });
   } catch (err) {
     console.error(`❌ Failed to publish release:`, err.message);
     console.error(`   Rolling back config.json to ${currentTag}...`);
@@ -212,6 +214,8 @@ function main() {
   const shouldPush = flags.has('--push');
   const noCommit = flags.has('--no-commit');
   const isDryRun = flags.has('--dry-run');
+  const r2Only = flags.has('--r2-only');
+  const ghOnly = flags.has('--gh-only');
 
   if (flags.has('--help') || flags.has('-h') || positional.includes('help')) {
     printUsage();
@@ -239,7 +243,7 @@ function main() {
       : [appKey];
 
   for (const target of targets) {
-    releaseSingleApp(target, bumpType, { isDryRun, noCommit, currentBranch });
+    releaseSingleApp(target, bumpType, { isDryRun, noCommit, r2Only, ghOnly, currentBranch });
   }
 
   if (isDryRun) {
