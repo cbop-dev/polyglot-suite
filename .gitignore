@@ -63,3 +63,13 @@ apps/ancient-corpora-reader/pipeline/data/biblindex-data/
 docs/reports/POLYGLOT_PRINT_LICENSING_REPORT.md
 
 docs/plans/db_48mb_chunking_and_release_plan.md
+docs/reports/POLYGLOT_PRINT_LICENSING_REPORT.md
+apps/polyglot-bible-reader/static/archive-anchoves/
+
+apps/polyglot-bible-reader/static/old/
+
+apps/polyglot-bible-reader/static/v2/
+
+apps/polyglot-bible-reader/static/v3/
+
+apps/polyglot-bible-reader/static/v4/
