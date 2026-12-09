@@ -827,22 +827,53 @@ export async function getWordsForWorkUnits(workUnitIds: number[]): Promise<WordR
  * Lookup lexeme entry by lemma, plain form, or strongs.
  * Queries unabridged lexicon_entries table directly.
  */
+/**
+ * Resolve dictionary ('bdb' | 'lsj'), language, and normalized Strong's code
+ * from a corpus identifier and optional Strong's number.
+ * Explicit 'H'/'G' prefixes on Strong's numbers take precedence to prevent cross-language lookups.
+ */
+function resolveStrongsContext(
+	corpus: string,
+	strongs?: string | number
+): { isHebrew: boolean; dict: 'bdb' | 'lsj'; lang: 'hebrew' | 'greek'; sCode: string } {
+	const corpusMeta = corpus ? resolveCorpus(corpus) : null;
+	const cLower = (corpus || '').trim().toLowerCase();
+	const corpusIsHebrew =
+		corpusMeta?.language === 'hbo' ||
+		corpusMeta?.primaryDictionary === 'bdb' ||
+		cLower === 'bhs' ||
+		cLower === 'wlc' ||
+		cLower === 'wlc-morphhb' ||
+		cLower === 'wlc_morphhb' ||
+		cLower === 'wlc-oshb' ||
+		cLower === 'oshb' ||
+		cLower === 'hebrew';
+
+	const sClean = strongs !== undefined && strongs !== null ? String(strongs).trim().toUpperCase() : '';
+	let isHebrew = corpusIsHebrew;
+	if (sClean.startsWith('H')) isHebrew = true;
+	else if (sClean.startsWith('G')) isHebrew = false;
+
+	const dict: 'bdb' | 'lsj' = isHebrew ? 'bdb' : 'lsj';
+	const lang: 'hebrew' | 'greek' = isHebrew ? 'hebrew' : 'greek';
+	let sCode = '';
+	if (sClean) {
+		const numPart = sClean.replace(/^[HG]+/, '');
+		sCode = numPart ? `${isHebrew ? 'H' : 'G'}${numPart}` : sClean;
+	}
+	return { isHebrew, dict, lang, sCode };
+}
+
 export async function getLemma(
 	corpus: string,
 	identifier: string | number,
 	strongs?: string
 ): Promise<LexemeRow | null> {
 	if (!identifier && !strongs) return null;
-	const isHebrew = (corpus === 'bhs' || corpus === 'wlc' || corpus === 'hebrew');
-	const dict = isHebrew ? 'bdb' : 'lsj';
-	const lang = isHebrew ? 'hebrew' : 'greek';
+	const { isHebrew, dict, lang, sCode } = resolveStrongsContext(corpus, strongs);
 
 	try {
-		if (strongs) {
-			const sClean = String(strongs).trim().toUpperCase();
-			const sCode = dict === 'bdb'
-				? (sClean.startsWith('H') ? sClean : `H${sClean}`)
-				: (sClean.startsWith('G') ? sClean : `G${sClean}`);
+		if (sCode) {
 
 			const row = await queryOne<{
 				id: number;

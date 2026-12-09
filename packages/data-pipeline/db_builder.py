@@ -729,6 +729,7 @@ class DatabaseBuilder:
             adapters = [
                 VulgateAdapter(tvtms=self.tvtms),
                 WLCAdapter(tvtms=self.tvtms),
+                WLCMorphHBAdapter(tvtms=self.tvtms),
                 SweteLXXAdapter(tvtms=self.tvtms),
                 OGNTAdapter(tvtms=self.tvtms),
                 SBLGNTAdapter(tvtms=self.tvtms),

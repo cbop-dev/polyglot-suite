@@ -1025,5 +1025,48 @@ describe('dbClient service', () => {
 			expect(res.forms[0].form).not.toContain('·');
 			expect(res.workUnitForms.get(102)).toContain('λέγων');
 		});
+
+		it('getLemma resolves wlc-morphhb and H-prefixed Strongs to bdb (never lsj)', async () => {
+			mockQuery.mockResolvedValueOnce([
+				{
+					id: 1153,
+					lexeme_id: 1153,
+					dictionary: 'bdb',
+					strongs_id: 'H1254',
+					lemma: 'בָּרָא',
+					gloss: 'shape',
+					consonant_key: 'ברא'
+				}
+			]);
+
+			const res = await getLemma('wlc-morphhb', 'בָּרָא', 'H1254');
+			expect(res).not.toBeNull();
+			expect(res?.corpus).toBe('bdb');
+			expect(res?.strongs).toBe('H1254');
+			expect(mockQuery).toHaveBeenCalledWith(
+				expect.stringContaining('FROM lexicon_entries'),
+				['bdb', 'H1254']
+			);
+
+			mockQuery.mockResolvedValueOnce([
+				{
+					id: 719,
+					lexeme_id: 719,
+					dictionary: 'bdb',
+					strongs_id: 'H776',
+					lemma: 'אֶ֫רֶץ',
+					gloss: 'earth',
+					consonant_key: 'ארץ'
+				}
+			]);
+
+			const resNumeric = await getLemma('wlc-morphhb', 'אֶ֫רֶץ', '776');
+			expect(resNumeric?.corpus).toBe('bdb');
+			expect(resNumeric?.strongs).toBe('H776');
+			expect(mockQuery).toHaveBeenLastCalledWith(
+				expect.stringContaining('FROM lexicon_entries'),
+				['bdb', 'H776']
+			);
+		});
 	});
 });

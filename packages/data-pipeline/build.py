@@ -107,7 +107,7 @@ def main():
         chunker.chunk()
 
     # Stage 5: Generate TypeScript Book Definitions
-    if args.all or args.build:
+    if args.all or args.build or args.corpus:
         print("\n>>> STAGE 5: Generating TypeScript Canonical Book Definitions <<<")
         from .generate_canonical_books import generate_typescript
         generate_typescript()

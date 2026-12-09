@@ -319,6 +319,39 @@ describe('realign cell', ()=>{
         expect(rs.activeWord?.total_count).toBe(1);
     });
 
+    it('inspectWord preserves wordObj.gloss over stale lexicon_entries gloss', async () => {
+        const rs = new ReaderState();
+        vi.spyOn(dbClient, 'getLemma').mockResolvedValue({
+            id: 8,
+            lexeme_id: 8,
+            corpus: 'bdb',
+            lex_id: 8,
+            lemma: 'אֶ֫רֶץ',
+            gloss: 'destruction',
+            pos: null,
+            strongs: 'H776',
+            beta: '',
+            plain: 'ארץ',
+            total: 0
+        });
+        vi.spyOn(dbClient, 'getLexiconEntry').mockResolvedValue(null);
+        vi.spyOn(dbClient, 'getLemmaTotalCount').mockResolvedValue(2504);
+
+        await rs.inspectWord(
+            {
+                word: 'הָאָֽרֶץ',
+                normalized: 'ארץ',
+                lemma: 'אֶרֶץ',
+                gloss: 'earth',
+                strongs: 'H776',
+                morph: '4c.subs.u.sg.a'
+            },
+            'BHS'
+        );
+
+        expect(rs.activeWord?.gloss).toBe('earth');
+    });
+
     it('immediately activates selected version, closes dropdown, and sets loading state before async lookup resolves', async () => {
         let resolveChapters: (val: any) => void;
         let resolveVerses: (val: any) => void;

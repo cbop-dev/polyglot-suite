@@ -59,6 +59,7 @@ class OSHBLexicon:
 
         # 1. Load LexicalIndex.xml: li_id -> {lemma, plain, strongs, gloss}
         li_entries: Dict[str, Dict[str, str]] = {}
+        by_strongs_aug: Dict[str, str] = {}
         li_path = self.lexicon_dir / "LexicalIndex.xml"
         if li_path.exists():
             tree = ET.parse(li_path)
@@ -72,6 +73,7 @@ class OSHBLexicon:
                 lemma = "".join(w_el.itertext()).strip() if w_el is not None else ""
                 gloss = "".join(def_el.itertext()).strip() if def_el is not None else ""
                 raw_strong = xref_el.attrib.get("strong", "") if xref_el is not None else ""
+                aug_attr = xref_el.attrib.get("aug", "").strip().lower() if xref_el is not None else ""
                 strongs = normalize_strongs_id(raw_strong)
                 rec = {
                     "lemma": lemma,
@@ -80,8 +82,12 @@ class OSHBLexicon:
                     "gloss": gloss,
                 }
                 li_entries[eid] = rec
-                if strongs and strongs not in self.by_strongs:
-                    self.by_strongs[strongs] = rec
+                if strongs:
+                    is_primary = (aug_attr == "" or aug_attr == "a")
+                    prev_aug = by_strongs_aug.get(strongs)
+                    if strongs not in self.by_strongs or (is_primary and prev_aug not in ("", "a")):
+                        self.by_strongs[strongs] = rec
+                        by_strongs_aug[strongs] = aug_attr
 
         # 2. Load AugIndex.xml: aug_id -> LexicalIndex entry (normalize whitespace, e.g. '1254 a' -> '1254a')
         aug_path = self.lexicon_dir / "AugIndex.xml"

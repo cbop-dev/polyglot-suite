@@ -1648,7 +1648,7 @@ export class ReaderState {
 				dictionary,
 				lemma: primaryHeadword,
 				headword: primaryHeadword,
-				gloss: lexData?.gloss || wordObj.gloss || '',
+				gloss: wordObj.gloss || lexData?.gloss || '',
 				strongs: primaryStrongs,
 				morph: wordObj.morph,
 				word: wordObj.word || wordObj.surface,

@@ -68,6 +68,19 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 		const { getVersionBooks, isBookInVersion } = await import('./versions.js');
 
 		expect(VERSION_AVAILABLE_BOOKS['BHS']).toHaveLength(39);
+		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toHaveLength(39);
+		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toContain('Gen');
+		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toContain('Isa');
+		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toContain('Mal');
+		expect(getVersionBooks('WLC-OSHB')).toHaveLength(39);
+		expect(isBookInVersion('Isa', 'WLC-OSHB')).toBe(true);
+		expect(isBookInVersion('Matt', 'WLC-OSHB')).toBe(false);
+
+		const morphhbBookCount = parseInt(
+			execSync(`sqlite3 "${dbPath}" "SELECT COUNT(DISTINCT std_book) FROM text_units WHERE corpus_id = 'wlc-morphhb';"`, { encoding: 'utf-8' }).trim(),
+			10
+		);
+		expect(morphhbBookCount).toBe(39);
 		expect(VERSION_AVAILABLE_BOOKS['LXX']).toHaveLength(57);
 		expect(VERSION_AVAILABLE_BOOKS['OpenGNT']).toHaveLength(27);
 		expect(VERSION_AVAILABLE_BOOKS['SBLGNT']).toHaveLength(27);
