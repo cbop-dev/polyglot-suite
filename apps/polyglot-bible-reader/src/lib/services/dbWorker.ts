@@ -24,11 +24,14 @@ export async function getDbWorker(): Promise<WorkerHttpvfs> {
 	const isDev = typeof import.meta !== 'undefined' && import.meta.env?.DEV;
 	const cacheParam = isDev ? `dev_${Date.now()}` : (APP_VERSION || 'v.?');
 	const configUrl = new URL(`db/config.json?v=${cacheParam}`, baseUrl).toString();
+	const cdnUrl = (import.meta.env?.VITE_DB_CDN_URL as string | undefined)?.trim();
+	const cdnBasePath = cdnUrl ? `${cdnUrl.replace(/\/+$/, '')}/bible` : undefined;
 
 	workerPromise = createHttpVfsWorker({
 		workerUrl,
 		wasmUrl,
 		configUrl,
+		cdnBasePath,
 		logPrefix: '[DB]'
 	});
 

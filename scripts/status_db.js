@@ -414,7 +414,218 @@ function main() {
   console.log('\n' + '='.repeat(78) + '\n');
 }
 
+const DEFAULT_R2_CDN_URL = process.env.VITE_DB_CDN_URL || 'https://polyglot-db.texts.faith';
+
+function getCdnPathPrefix(appKey, app, config) {
+  const version = config.databaseVersion;
+  const prefix = config.urlPrefix;
+  if (app.dir === APPS.bible.dir || appKey === 'bible') {
+    return `bible/${version}/${prefix}`;
+  }
+  const corpusId = path.basename(app.dir);
+  return `corpora/${corpusId}/${version}/${prefix}`;
+}
+
+async function runWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let nextIdx = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (nextIdx < items.length) {
+      const idx = nextIdx++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+async function checkAppR2Status(appKey, cdnBaseUrl) {
+  const app = APPS[appKey];
+  if (!app) {
+    throw new Error(`Unknown app "${appKey}". Available: ${Object.keys(APPS).join(', ')}`);
+  }
+
+  const configPath = path.join(app.dir, 'config.json');
+  if (!fs.existsSync(configPath)) {
+    return { appKey, name: app.name, error: `Missing config.json at ${configPath}` };
+  }
+
+  const config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+  const { databaseVersion, urlPrefix, serverChunkSize, databaseLengthBytes, suffixLength = 2 } = config;
+  if (!databaseVersion || !urlPrefix || !serverChunkSize || typeof databaseLengthBytes !== 'number') {
+    return { appKey, name: app.name, error: `Incomplete config.json fields at ${configPath}` };
+  }
+
+  const normalizedCdn = cdnBaseUrl.replace(/\/+$/, '');
+  const pathPrefix = getCdnPathPrefix(appKey, app, config);
+  const expectedCount = Math.ceil(databaseLengthBytes / serverChunkSize);
+
+  const chunks = Array.from({ length: expectedCount }, (_, i) => {
+    const suffix = String(i).padStart(suffixLength, '0');
+    const name = `${urlPrefix}${suffix}`;
+    const expectedBytes = i < expectedCount - 1
+      ? serverChunkSize
+      : databaseLengthBytes - i * serverChunkSize;
+    return {
+      name,
+      url: `${normalizedCdn}/${pathPrefix}${suffix}`,
+      expectedBytes,
+    };
+  });
+
+  const localChunks = getMatchingChunks(app);
+  let localBytes = 0;
+  for (const file of localChunks) {
+    try {
+      localBytes += fs.statSync(path.join(app.dir, file)).size;
+    } catch {}
+  }
+
+  const headResults = await runWithConcurrency(chunks, 8, async (chunk) => {
+    try {
+      const res = await fetch(chunk.url, { method: 'HEAD' });
+      const len = Number(res.headers.get('content-length') || 0);
+      return {
+        name: chunk.name,
+        url: chunk.url,
+        ok: res.ok,
+        status: res.status,
+        bytes: len,
+        expectedBytes: chunk.expectedBytes,
+        sizeMatch: res.ok && len === chunk.expectedBytes,
+      };
+    } catch (err) {
+      return {
+        name: chunk.name,
+        url: chunk.url,
+        ok: false,
+        status: 0,
+        bytes: 0,
+        expectedBytes: chunk.expectedBytes,
+        sizeMatch: false,
+        error: err.message,
+      };
+    }
+  });
+
+  let rangeSupported = false;
+  if (chunks.length > 0) {
+    try {
+      const rangeRes = await fetch(chunks[0].url, { headers: { Range: 'bytes=0-0' } });
+      rangeSupported = rangeRes.status === 206;
+    } catch {}
+  }
+
+  const missing = headResults.filter((r) => !r.ok);
+  const mismatched = headResults.filter((r) => r.ok && !r.sizeMatch);
+  const remoteBytes = headResults.reduce((sum, r) => sum + (r.ok ? r.bytes : 0), 0);
+  const remoteMb = (remoteBytes / (1024 * 1024)).toFixed(1);
+  const expectedMb = (databaseLengthBytes / (1024 * 1024)).toFixed(1);
+
+  let status = 'UP_TO_DATE';
+  let statusEmoji = '✅';
+  let message = `All ${expectedCount} chunks (${remoteMb} MB) verified on R2 and Range requests (206) work.`;
+  let action = 'No action needed.';
+
+  if (missing.length > 0) {
+    status = 'R2_CHUNKS_MISSING';
+    statusEmoji = '❌';
+    message = `${missing.length}/${expectedCount} chunks missing or unreachable on R2 (first: ${missing[0].name} HTTP ${missing[0].status}).`;
+    action = `Upload ${databaseVersion} chunks to ${normalizedCdn}/${path.posix.dirname(pathPrefix)}`;
+  } else if (mismatched.length > 0 || remoteBytes !== databaseLengthBytes) {
+    status = 'R2_SIZE_MISMATCH';
+    statusEmoji = '❌';
+    message = `R2 byte sum (${remoteBytes} B) differs from config.json (${databaseLengthBytes} B).`;
+    action = `Re-upload ${databaseVersion} chunks to R2.`;
+  } else if (!rangeSupported) {
+    status = 'R2_RANGE_FAILED';
+    statusEmoji = '⚠️';
+    message = `Chunks exist (${remoteMb} MB), but Range: bytes=0-0 did not return HTTP 206.`;
+    action = 'Check Cloudflare R2 / CDN compression and Range header settings.';
+  } else if (localChunks.length > 0 && localBytes !== remoteBytes) {
+    status = 'LOCAL_R2_MISMATCH';
+    statusEmoji = '🔄';
+    message = `R2 matches config.json (${expectedMb} MB), but local disk chunks (${(localBytes / (1024 * 1024)).toFixed(1)} MB) differ.`;
+    action = 'Re-run rclone copy if local DB was rebuilt without bumping databaseVersion.';
+  }
+
+  return {
+    appKey,
+    name: app.name,
+    version: databaseVersion,
+    cdnFolder: `${normalizedCdn}/${path.posix.dirname(pathPrefix)}`,
+    expectedCount,
+    remoteCount: headResults.filter((r) => r.ok).length,
+    remoteMb,
+    localCount: localChunks.length,
+    localMb: (localBytes / (1024 * 1024)).toFixed(1),
+    rangeSupported,
+    status,
+    statusEmoji,
+    message,
+    action,
+  };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;
 if (isMain) {
-  main();
+  const args = process.argv.slice(2);
+  if (args.includes('--r2')) {
+    const cdnIdx = args.indexOf('--cdn');
+    const cdnUrl = cdnIdx !== -1 && args[cdnIdx + 1] ? args[cdnIdx + 1] : DEFAULT_R2_CDN_URL;
+    const positional = args.filter((a, idx) => !a.startsWith('-') && idx !== cdnIdx + 1);
+    const targetArg = positional[0] || 'all';
+    const targetKeys = targetArg === 'all'
+      ? ['bible', ...CORPORA_KEYS]
+      : (targetArg === 'corpora' || targetArg === 'acr')
+        ? [...CORPORA_KEYS]
+        : [targetArg];
+
+    for (const key of targetKeys) {
+      if (!APPS[key]) {
+        console.error(`❌ Unknown app: "${key}". Available: ${Object.keys(APPS).join(', ')}`);
+        process.exit(1);
+      }
+    }
+
+    console.log(`\n🔍 Checking local config.json manifests against R2 CDN (${cdnUrl})...`);
+    const seenDirs = new Set();
+    const keysToCheck = [];
+    for (const key of targetKeys) {
+      const app = APPS[key];
+      if (seenDirs.has(app.dir)) continue;
+      seenDirs.add(app.dir);
+      keysToCheck.push(key);
+    }
+
+    Promise.all(keysToCheck.map((key) => checkAppR2Status(key, cdnUrl))).then((results) => {
+      console.log('='.repeat(78));
+      console.log('CLOUDFLARE R2 DATABASE STATUS REPORT');
+      console.log('='.repeat(78));
+      let hasError = false;
+      for (const res of results) {
+        console.log(`\n📦 ${res.name} [key: ${res.appKey}]`);
+        if (res.error) {
+          hasError = true;
+          console.log(`   ❌ Error: ${res.error}`);
+          continue;
+        }
+        if (res.status !== 'UP_TO_DATE') hasError = true;
+        console.log(`   Version       : ${res.version}`);
+        console.log(`   R2 Location   : ${res.cdnFolder}`);
+        console.log(`   R2 Chunks     : ${res.remoteCount}/${res.expectedCount} files (${res.remoteMb} MB)`);
+        console.log(`   Local Chunks  : ${res.localCount} files (${res.localMb} MB on disk)`);
+        console.log(`   HTTP 206 Range: ${res.rangeSupported ? 'Yes' : 'No'}`);
+        console.log(`   Status        : ${res.statusEmoji} ${res.status}`);
+        console.log(`   Details       : ${res.message}`);
+        if (res.status !== 'UP_TO_DATE') {
+          console.log(`   👉 Action     : ${res.action}`);
+        }
+      }
+      console.log('\n' + '='.repeat(78) + '\n');
+      if (hasError) process.exitCode = 1;
+    });
+  } else {
+    main();
+  }
 }

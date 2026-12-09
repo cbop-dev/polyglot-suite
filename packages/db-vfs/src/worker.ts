@@ -17,18 +17,36 @@ export async function createHttpVfsWorker(options: HttpVfsWorkerConfig): Promise
 		throw new Error('Failed to load createDbWorker from sql.js-httpvfs');
 	}
 
-	const { workerUrl, wasmUrl, configUrl, logPrefix = '[DB]' } = options;
+	const { workerUrl, wasmUrl, configUrl, cdnBasePath, logPrefix = '[DB]' } = options;
 
 	console.info(`${logPrefix} Initializing sql.js-httpvfs worker:`, {
 		workerUrl,
 		wasmUrl,
-		configUrl
+		configUrl,
+		...(cdnBasePath ? { cdnBasePath } : {})
 	});
 
-	const config: SplitFileConfig = {
-		from: 'jsonconfig',
-		configUrl
-	};
+	let config: SplitFileConfig;
+	if (cdnBasePath) {
+		const res = await fetch(configUrl);
+		if (!res.ok) {
+			throw new Error(`Failed to fetch DB config from ${configUrl}: HTTP ${res.status}`);
+		}
+		const rawConfig = await res.json();
+		if (rawConfig.serverMode === 'chunked' && rawConfig.urlPrefix && rawConfig.databaseVersion) {
+			const normalizedBase = cdnBasePath.replace(/\/+$/, '');
+			rawConfig.urlPrefix = `${normalizedBase}/${rawConfig.databaseVersion}/${rawConfig.urlPrefix}`;
+		}
+		config = {
+			from: 'inline',
+			config: rawConfig
+		};
+	} else {
+		config = {
+			from: 'jsonconfig',
+			configUrl
+		};
+	}
 
 	const worker = await createDbWorker([config], workerUrl, wasmUrl);
 

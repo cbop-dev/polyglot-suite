@@ -7,5 +7,6 @@ export interface HttpVfsWorkerConfig {
 	workerUrl: string;
 	wasmUrl: string;
 	configUrl: string;
+	cdnBasePath?: string;
 	logPrefix?: string;
 }

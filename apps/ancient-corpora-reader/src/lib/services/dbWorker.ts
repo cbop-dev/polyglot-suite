@@ -21,11 +21,14 @@ export function getDbWorker(corpusId: AncientCorpusId): Promise<WorkerHttpvfs> {
 	const workerUrl = new URL('sqlite/sqlite.worker.js', rootUrl).toString();
 	const wasmUrl = new URL('sqlite/sql-wasm.wasm', rootUrl).toString();
 	const configUrl = new URL(`db/${corpusId}/config.json`, rootUrl).toString();
+	const cdnUrl = (import.meta.env?.VITE_DB_CDN_URL as string | undefined)?.trim();
+	const cdnBasePath = cdnUrl ? `${cdnUrl.replace(/\/+$/, '')}/corpora/${corpusId}` : undefined;
 
 	const promise = createHttpVfsWorker({
 		workerUrl,
 		wasmUrl,
 		configUrl,
+		cdnBasePath,
 		logPrefix: `[ANCIENT-DB:${corpusId.toUpperCase()}]`
 	});
 

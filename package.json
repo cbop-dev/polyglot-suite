@@ -51,6 +51,7 @@
     "test:corpora": "npm --workspace=ancient-corpora-reader test",
     "test:packages": "npx vitest run --config packages/ancient-languages/vite.config.ts packages/ancient-languages && npx vitest run --config packages/bible/vite.config.ts packages/bible && npx vitest packages/db-vfs --run && npx vitest packages/ui --run",
     "status:db:gh": "node scripts/status_db.js",
+    "status:db:r2": "node scripts/status_db.js --r2",
     "status:db": "node scripts/status_db.js",
     "pull:db": "node scripts/sync_db.js --pull",
     "pull:db:bible": "node scripts/sync_db.js --pull bible",
