@@ -46,7 +46,7 @@
 			Ancient Corpora Reader
 		</h1>
 		<p class="mt-3 text-sm sm:text-base text-[var(--color-ink-soft)] max-w-2xl mx-auto leading-relaxed">
-			A unified lexical reader and parallel text study environment for Hellenistic, early Jewish, and early Christian Greek literature.
+			A parallel reader (Latin / Greek, English) for early Jewish and Christian literature.
 		</p>
 	</header>
 
@@ -67,9 +67,11 @@
 						</span>
 					</div>
 
-					<h2 class="text-xl font-bold text-[var(--color-ink)] mb-2">
+					<a
+					href="{resolve('/')+c.id}" class="hover:underline "
+				><h2 class="text-xl font-bold text-[var(--color-ink)] mb-2">
 						{c.name}
-					</h2>
+					</h2></a>
 					<p class="text-xs text-[var(--color-ink-soft)] leading-relaxed mb-4">
 						{c.subtitle}
 					</p>
@@ -86,8 +88,9 @@
 				</div>
 
 				<a
-					href="{base}/{c.id}"
-					class="inline-flex items-center justify-center w-full py-2 px-4 rounded-lg font-semibold text-sm transition-colors text-white bg-[var(--color-link)] hover:opacity-90 mt-2"
+					href="{resolve('/')+c.id}"
+					class="inline-flex items-center justify-center w-full py-2 px-4 rounded-lg font-semibold 
+					text-sm transition-colors text-white bg-[var(--color-link)] hover:opacity-90 mt-2"
 				>
 					Open {c.name} &rarr;
 				</a>
