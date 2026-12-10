@@ -40,7 +40,7 @@
 
 			<p>Polyglot Suite &bull; Maintained by <a href="https://github.com/cbop-dev/polyglot-suite">cbop-dev</a></p>
 			<hr>
-			<p><sup>1</sup> C.S. Lewis, <a  
+			<p id="cslewis-note"><sup>1</sup> C.S. Lewis, <a  
 			href="https://tollelege.net/2022/04/04/keep-the-clean-sea-breeze-of-the-centuries-blowing-through-our-minds-by-c-s-lewis/" target="_blank" rel="noopener noreferrer">"On the Reading of Old Books,"</a>
 			 in <cite>God in the Dock: Essays on God and Ethics,</cite> ed. Walter Hooper (New York: Harper, 1970), 201-202</p>
 		</footer>
