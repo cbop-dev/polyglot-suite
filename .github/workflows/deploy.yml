@@ -1,9 +1,6 @@
 name: Deploy Polyglot Suite to GitHub Pages
 
 on:
-  push:
-    branches:
-      - gh-publish
   workflow_dispatch:
 
 permissions:
