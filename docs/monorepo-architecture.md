@@ -28,7 +28,7 @@ The Polyglot Suite operates under four governing technical principles:
 3. **Consolidated Unified Readers**:
    - Non-biblical literature is unified into one multi-corpus reader, [`apps/ancient-corpora-reader`](../apps/ancient-corpora-reader). Currently, this reader has seven corpora: Apostolic Fathers, Philo of Alexandria, Flavius Josephus, Justin Martyr, Irenaeus of Lyons, Clement of Alexandria, and Origen of Alexandria, and is built to be extensible to other ancient texts/corpora.
 4- **Submodule and External App Integration**:
-   - Other tools can be integrated, either as modular external apps or submodules. Currently, the Greek NT Synoptic Viewer is set up as a submodule in [`apps/synoptic-viewer`](../apps/synoptic-viewer), but deployed in the portal as a link to an external app.
+   - Other tools can be integrated, either as modular external apps or submodules. Currently, the [Greek NT Synoptic Viewer](https://github.com/cbop-dev/synoptic-viewer) portal card is a just a link to [an external GH repo](https://github.com/cbop-dev/synoptic-viewer) deployed (via GH Pages) at [https://synopsis.texts.faith](https://synopsis.texts.faith).|
 
 ---
 
@@ -67,7 +67,6 @@ flowchart TD
         PBR["apps/polyglot-bible-reader<br/>(12 versions, TVTMS alignment)"]
         BLE["apps/biblical-lexeme-explorer<br/>(Vocabulary analytics & manifests)"]
         ACR["apps/ancient-corpora-reader<br/>(Consolidated AF, Philo, Josephus, Justin, Irenaeus, Clement, Origen)"]
-        Synoptic["apps/synoptic-viewer<br/>(Gospel Synopsis Submodule / External App)"]
     end
 
     subgraph DeployLayer ["4. Build & Distribution Layer (scripts/*)"]
@@ -100,7 +99,6 @@ polyglot-suite/
 │   ├── biblical-lexeme-explorer/       # [Active] Analytical vocabulary tool & lexical charts
 │   ├── polyglot-bible-reader/          # [Active] Multi-version parallel biblical reader
 │   ├── portal/                         # [Active] SvelteKit suite entry portal & landing directory
-│   └── synoptic-viewer/                # [Active] Gospel synopsis viewer (submodule / external app)
 ├── packages/                           # Shared cross-app libraries
 │   ├── ancient-languages/              # Linguistic parsing, diacritics, citation models, highlight store
 │   ├── biblical-data/                  # Biblical canon schemas & client reader interfaces
@@ -135,7 +133,7 @@ polyglot-suite/
 | **Biblical Lexeme Explorer** | [`apps/biblical-lexeme-explorer`](../apps/biblical-lexeme-explorer) | SvelteKit 2 + Svelte 5 | `dist/lexemes/`      | Vocabulary exploration, frequency distributions, concordance searches, and word clouds powered by build-time manifests generated from the master DB.                                                                       |
 | **Ancient Corpora Reader**   | [`apps/ancient-corpora-reader`](../apps/ancient-corpora-reader)     | SvelteKit 2 + Svelte 5 | `dist/corpora/`      | Consolidated parallel reader for Apostolic Fathers, Philo of Alexandria, Flavius Josephus, Justin Martyr, Irenaeus of Lyons, Clement of Alexandria, and Origen of Alexandria with 5MB chunked HTTP-VFS databases, covering concordances, and milestone citations. |
 | **Suite Portal**             | [`apps/portal`](../apps/portal)                                     | SvelteKit 2 + Svelte 5 | `dist/index.html`    | Central suite navigation hub. Serves backward-compatible redirect pages (`dist/{philo,fathers,josephus}/`) and handles environment-based URL overrides.                                                                    |
-| **Synoptic Viewer**          | [`apps/synoptic-viewer`](../apps/synoptic-viewer)                   | SvelteKit 2 + Svelte 5 | Submodule / External | Comparative synopsis of NT Gospel parallels according to Kurt Aland's outline. Deployed independently at `https://synopsis.texts.faith`.                                                                                   |
+| **Synoptic Viewer**          | ([remote repository](https://github.com/cbop-dev/synoptic-viewer)) | SvelteKit 2, Svelte 5 | (none)|NT Gospel synoptic comparison based on Kurt Aland's *Synopsis Quattuor Evangeliorum*. External [Github repo](https://github.com/cbop-dev/synoptic-viewer), deployed at [https://synopsis.texts.faith](https://synopsis.texts.faith).|
 
 ---
 

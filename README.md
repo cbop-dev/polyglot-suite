@@ -19,7 +19,7 @@ Monorepo workspace for ancient language text readers, linguistic research tools,
 | **Biblical Lexeme Explorer** | [`apps/biblical-lexeme-explorer`](apps/biblical-lexeme-explorer) | SvelteKit 2, Svelte 5, Tailwind CSS, D3, Chart.js     | Vocabulary acquisition tool with frequency distributions, concordance lookups, word clouds, and unabridged LSJ and BDB lexicons for LXX, BHS, and SBLGNT.                                                                                                                                         | **Active**                                                |
 | **Ancient Corpora Reader**   | [`apps/ancient-corpora-reader`](apps/ancient-corpora-reader)     | SvelteKit 2, Svelte 5, `sql.js-httpvfs`               | Consolidated reader for **Apostolic Fathers**, **Philo of Alexandria**, **Flavius Josephus**, **Justin Martyr**, **Irenaeus of Lyons**, **Clement of Alexandria**, and **Origen of Alexandria** with parallel English/Greek/Latin views, paginated concordances, Mangey citations, and Scripture indexes. | **Active** |
 | **Suite Portal**             | [`apps/portal`](apps/portal)                                     | SvelteKit 2, Svelte 5                                 | Landing page and navigation directory for all apps across local and production deployment environments.                                                                                                                                                                                           | **Active**                                                |
-| **Synoptic Viewer**          | [`apps/synoptic-viewer`](apps/synoptic-viewer)                   | SvelteKit 2, Svelte 5                                 | NT Gospel synoptic comparison based on Kurt Aland's *Synopsis Quattuor Evangeliorum*. Maintained as a submodule but currently deployed as [an external app from external GH pages deployment](https://synopsis.texts.faith), of [remote repository](https://github.com/cbop-dev/synoptic-viewer). | **Active** ([External App](https://synopsis.texts.faith)) |
+| **Synoptic Viewer**          | ([remote repository](https://github.com/cbop-dev/synoptic-viewer)) | SvelteKit 2, Svelte 5                                 | NT Gospel synoptic comparison based on Kurt Aland's *Synopsis Quattuor Evangeliorum*. External [Github repo](https://github.com/cbop-dev/synoptic-viewer), deployed at [https://synopsis.texts.faith](https://synopsis.texts.faith).| **Active** ([External App](https://synopsis.texts.faith)) |
 
 ---
 
@@ -32,7 +32,6 @@ polyglot-suite/
 │   ├── biblical-lexeme-explorer/   # Analytical vocabulary explorer & lexical charts
 │   ├── polyglot-bible-reader/      # Multi-version parallel biblical reader
 │   ├── portal/                     # Suite landing portal & navigation hub
-│   └── synoptic-viewer/            # Gospel synoptic comparison (submodule / external app)
 ├── packages/                       # Shared monorepo packages
 │   ├── ancient-languages/          # Language utilities, diacritic cleaners, highlight stores
 │   ├── biblical-data/              # Standardized biblical schemas & client readers
@@ -54,12 +53,6 @@ polyglot-suite/
 
 ```bash
 npm install
-```
-
-To initialize submodules (such as `apps/synoptic-viewer`):
-
-```bash
-git submodule update --init --recursive
 ```
 
 ### 2. Development
