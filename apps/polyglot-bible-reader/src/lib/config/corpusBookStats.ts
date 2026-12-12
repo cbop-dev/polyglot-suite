@@ -1702,10 +1702,6 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
       "words": 9885,
       "verses": 618
     },
-    "RUT": {
-      "words": 1294,
-      "verses": 85
-    },
     "1SA": {
       "words": 13264,
       "verses": 811
@@ -1722,46 +1718,6 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
       "words": 12281,
       "verses": 719
     },
-    "1CH": {
-      "words": 10747,
-      "verses": 943
-    },
-    "2CH": {
-      "words": 13316,
-      "verses": 822
-    },
-    "EZR": {
-      "words": 3754,
-      "verses": 280
-    },
-    "NEH": {
-      "words": 5312,
-      "verses": 405
-    },
-    "EST": {
-      "words": 3045,
-      "verses": 167
-    },
-    "JOB": {
-      "words": 8343,
-      "verses": 1070
-    },
-    "PSA": {
-      "words": 19587,
-      "verses": 2527
-    },
-    "PRO": {
-      "words": 6915,
-      "verses": 915
-    },
-    "ECC": {
-      "words": 2987,
-      "verses": 222
-    },
-    "SNG": {
-      "words": 1251,
-      "verses": 117
-    },
     "ISA": {
       "words": 16932,
       "verses": 1291
@@ -1770,17 +1726,9 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
       "words": 21836,
       "verses": 1364
     },
-    "LAM": {
-      "words": 1542,
-      "verses": 154
-    },
     "EZK": {
       "words": 18730,
       "verses": 1273
-    },
-    "DAN": {
-      "words": 5919,
-      "verses": 357
     },
     "HOS": {
       "words": 2381,
@@ -1829,6 +1777,58 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
     "MAL": {
       "words": 876,
       "verses": 55
+    },
+    "PSA": {
+      "words": 19587,
+      "verses": 2527
+    },
+    "PRO": {
+      "words": 6915,
+      "verses": 915
+    },
+    "JOB": {
+      "words": 8343,
+      "verses": 1070
+    },
+    "SNG": {
+      "words": 1251,
+      "verses": 117
+    },
+    "RUT": {
+      "words": 1294,
+      "verses": 85
+    },
+    "LAM": {
+      "words": 1542,
+      "verses": 154
+    },
+    "ECC": {
+      "words": 2987,
+      "verses": 222
+    },
+    "EST": {
+      "words": 3045,
+      "verses": 167
+    },
+    "DAN": {
+      "words": 5919,
+      "verses": 357
+    },
+    "EZR": {
+      "words": 3754,
+      "verses": 280
+    },
+    "NEH": {
+      "words": 5312,
+      "verses": 405
+    },
+    "1CH": {
+      "words": 10747,
+      "verses": 943
+    },
+    "2CH": {
+      "words": 13316,
+      "verses": 822
     }
   }
 };

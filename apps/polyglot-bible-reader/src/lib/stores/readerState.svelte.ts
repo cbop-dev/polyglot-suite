@@ -89,11 +89,11 @@ export class ReaderState {
 	// Maintain an LRU Map capped at e.g. 15-20 chapters (~1-2 MB of memory)
 	private _chapterCache = new Map<string, CachedChapter>();
 	private _maxCacheSize = 20;
-	selectedVersion = $state<string>('BHS');
+	selectedVersion = $state<string>('WLC');
 	selectedBook = $state<string>('Gen');
 	selectedChapter = $state<string>('1');
 	enableLemmaClick=$state(true);
-	versionGrid = $state<(string | null)[][]>([['BHS', 'LXX']]);
+	versionGrid = $state<(string | null)[][]>([['WLC', 'LXX']]);
 	gridAlignments = $state<(CellAlign | null)[][]>([['right', 'left']]);
 	gridFontScales = $state<number[][]>(this.loadGridFontScales());
 	gridSpans = $state<Record<string, GridSpan>>({});
@@ -1592,7 +1592,7 @@ export class ReaderState {
 		const corpusId = resolveCorpusId(wordObj.corpus_id || colVersion);
 		const isSyriac = corpusId === 'peshitta';
 		const workId = wordObj.work_id || getCorpusWorkId(corpusId);
-		const dictionary = isSyriac ? 'sedra' : ((corpusId === 'wlc' || corpusId === 'wlc-morphhb') ? 'bdb' : 'lsj');
+		const dictionary = isSyriac ? 'sedra' : (corpusId === 'wlc' ? 'bdb' : 'lsj');
 
 		this.activeWord = {
 			...wordObj,

@@ -67,20 +67,19 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 		const { VERSION_AVAILABLE_BOOKS } = await import('./canonicalBooks.generated.js');
 		const { getVersionBooks, isBookInVersion } = await import('./versions.js');
 
-		expect(VERSION_AVAILABLE_BOOKS['BHS']).toHaveLength(39);
-		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toHaveLength(39);
-		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toContain('Gen');
-		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toContain('Isa');
-		expect(VERSION_AVAILABLE_BOOKS['WLC-OSHB']).toContain('Mal');
-		expect(getVersionBooks('WLC-OSHB')).toHaveLength(39);
-		expect(isBookInVersion('Isa', 'WLC-OSHB')).toBe(true);
-		expect(isBookInVersion('Matt', 'WLC-OSHB')).toBe(false);
+		expect(VERSION_AVAILABLE_BOOKS['WLC']).toHaveLength(39);
+		expect(VERSION_AVAILABLE_BOOKS['WLC']).toContain('Gen');
+		expect(VERSION_AVAILABLE_BOOKS['WLC']).toContain('Isa');
+		expect(VERSION_AVAILABLE_BOOKS['WLC']).toContain('Mal');
+		expect(getVersionBooks('WLC')).toHaveLength(39);
+		expect(isBookInVersion('Isa', 'WLC')).toBe(true);
+		expect(isBookInVersion('Matt', 'WLC')).toBe(false);
 
-		const morphhbBookCount = parseInt(
-			execSync(`sqlite3 "${dbPath}" "SELECT COUNT(DISTINCT std_book) FROM text_units WHERE corpus_id = 'wlc-morphhb';"`, { encoding: 'utf-8' }).trim(),
+		const wlcBookCount = parseInt(
+			execSync(`sqlite3 "${dbPath}" "SELECT COUNT(DISTINCT std_book) FROM text_units WHERE corpus_id = 'wlc';"`, { encoding: 'utf-8' }).trim(),
 			10
 		);
-		expect(morphhbBookCount).toBe(39);
+		expect(wlcBookCount).toBe(39);
 		expect(VERSION_AVAILABLE_BOOKS['LXX']).toHaveLength(57);
 		expect(VERSION_AVAILABLE_BOOKS['OpenGNT']).toHaveLength(27);
 		expect(VERSION_AVAILABLE_BOOKS['SBLGNT']).toHaveLength(27);
@@ -178,18 +177,18 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 	it('should follow authentic version canonical sequence in VERSION_AVAILABLE_BOOKS and getBookCanonicalIndex', async () => {
 		const { VERSION_AVAILABLE_BOOKS, getBookCanonicalIndex } = await import('./canonicalBooks.generated.js');
 
-		// 1. BHS follows Hebrew Tanakh order: ends with Daniel, Ezra, Neh, 1Chr, 2Chr
-		const bhs = VERSION_AVAILABLE_BOOKS['BHS'];
-		expect(bhs[0]).toBe('Gen');
-		expect(bhs[bhs.length - 1]).toBe('2Chr');
-		expect(bhs[bhs.length - 2]).toBe('1Chr');
-		expect(bhs[bhs.length - 3]).toBe('Neh');
-		expect(bhs[bhs.length - 4]).toBe('Ezra');
-		expect(bhs[bhs.length - 5]).toBe('Dan');
+		// 1. WLC follows Hebrew Tanakh order: ends with Daniel, Ezra, Neh, 1Chr, 2Chr
+		const wlc = VERSION_AVAILABLE_BOOKS['WLC'];
+		expect(wlc[0]).toBe('Gen');
+		expect(wlc[wlc.length - 1]).toBe('2Chr');
+		expect(wlc[wlc.length - 2]).toBe('1Chr');
+		expect(wlc[wlc.length - 3]).toBe('Neh');
+		expect(wlc[wlc.length - 4]).toBe('Ezra');
+		expect(wlc[wlc.length - 5]).toBe('Dan');
 
-		expect(getBookCanonicalIndex('Gen', 'BHS')).toBeLessThan(getBookCanonicalIndex('Isa', 'BHS'));
-		expect(getBookCanonicalIndex('Isa', 'BHS')).toBeLessThan(getBookCanonicalIndex('Ps', 'BHS'));
-		expect(getBookCanonicalIndex('Ps', 'BHS')).toBeLessThan(getBookCanonicalIndex('2Chr', 'BHS'));
+		expect(getBookCanonicalIndex('Gen', 'WLC')).toBeLessThan(getBookCanonicalIndex('Isa', 'WLC'));
+		expect(getBookCanonicalIndex('Isa', 'WLC')).toBeLessThan(getBookCanonicalIndex('Ps', 'WLC'));
+		expect(getBookCanonicalIndex('Ps', 'WLC')).toBeLessThan(getBookCanonicalIndex('2Chr', 'WLC'));
 
 		// 2. Peshitta follows Leiden Peshitta order: Job placed right after Deuteronomy!
 		const peshitta = VERSION_AVAILABLE_BOOKS['Peshitta'];

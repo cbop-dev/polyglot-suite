@@ -387,7 +387,7 @@ def resolve_canonical_book(name: str) -> Optional[str]:
 VERSION_CANONICAL_ORDERS = {
     # 1. BHS: Masoretic Hebrew Tanakh order (from MAPM.xml)
     # Torah -> Nevi'im (Former & Latter) -> Ketuvim (ending with 1-2 Chronicles)
-    "BHS": [
+    "WLC": [
         "GEN", "EXO", "LEV", "NUM", "DEU",
         "JOS", "JDG", "1SA", "2SA", "1KI", "2KI",
         "ISA", "JER", "EZK",

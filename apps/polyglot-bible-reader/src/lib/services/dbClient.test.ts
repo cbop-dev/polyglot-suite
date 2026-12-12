@@ -37,7 +37,7 @@ describe('dbClient service', () => {
 		expect(VERSION_MAP['WEB']).toBe('webbe');
 		expect(VERSION_MAP['Brenton']).toBe('brenton-lxx');
 
-		expect(SLUG_TO_VERSION['wlc']).toBe('BHS');
+		expect(SLUG_TO_VERSION['wlc']).toBe('WLC');
 		expect(SLUG_TO_VERSION['swete_lxx']).toBe('LXX');
 		expect(SLUG_TO_VERSION['swete-lxx']).toBe('LXX');
 		expect(SLUG_TO_VERSION['ognt']).toBe('OpenGNT');
@@ -204,7 +204,7 @@ describe('dbClient service', () => {
 
 			const verses = await getChapterVerses('Gen', 1, ['BHS', 'LXX'], true);
 			expect(verses).toHaveLength(2);
-			expect(verses[0].version).toBe('BHS');
+			expect(verses[0].version).toBe('WLC');
 			expect(verses[1].version).toBe('LXX');
 			expect(verses[0].words).toHaveLength(1);
 			expect(verses[0].words![0].surface).toBe('בְּרֵאשִׁ֖ית');
@@ -321,7 +321,7 @@ describe('dbClient service', () => {
 
 			const verses = await getChapterVerses('Esth', 1, ['BHS', 'LXX'], false);
 			expect(verses).toHaveLength(2);
-			expect(verses[0].version).toBe('BHS');
+			expect(verses[0].version).toBe('WLC');
 			expect(verses[0].base_label).toBe('EST 1:1');
 			expect(verses[1].version).toBe('LXX');
 			expect(verses[1].base_label).toBe('EST 1:1');
@@ -618,7 +618,7 @@ describe('dbClient service', () => {
 			const verses = await getChapterVerses('Gen', 1, ['BHS', 'LXX'], true);
 			expect(verses).toHaveLength(2);
 
-			const bhsVerse = verses.find((v) => v.version === 'BHS');
+			const bhsVerse = verses.find((v) => v.version === 'WLC');
 			const lxxVerse = verses.find((v) => v.version === 'LXX');
 			expect(bhsVerse).toBeDefined();
 			expect(lxxVerse).toBeDefined();
@@ -962,7 +962,7 @@ describe('dbClient service', () => {
 			// Test with static fallback (query returns null/0)
 			mockQuery.mockResolvedValueOnce([]);
 			const bhsTotal = await getCorpusTotalWords('BHS');
-			expect(bhsTotal).toBe(420141);
+			expect(bhsTotal).toBe(305507);
 
 			mockQuery.mockResolvedValueOnce([]);
 			const lxxTotal = await getCorpusTotalWords('lxx');

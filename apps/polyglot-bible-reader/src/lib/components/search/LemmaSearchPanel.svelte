@@ -20,8 +20,7 @@
 
 	// The supported original language texts
 	const SEARCH_OPTIONS: { id: SupportedSearchCorpus; label: string; lang: 'hebrew' | 'greek' | 'syriac'; defaultVersion: string }[] = [
-		{ id: 'wlc', label: 'BHS (ETCBC)', lang: 'hebrew', defaultVersion: 'BHS' },
-		{ id: 'wlc-morphhb', label: 'WLC (Open Scriptures)', lang: 'hebrew', defaultVersion: 'WLC-OSHB' },
+		{ id: 'wlc', label: 'WLC (Open Scriptures)', lang: 'hebrew', defaultVersion: 'WLC' },
 		{ id: 'ognt', label: 'OpenGNT (Greek)', lang: 'greek', defaultVersion: 'OpenGNT' },
 		{ id: 'sblgnt', label: 'SBLGNT (Greek)', lang: 'greek', defaultVersion: 'SBLGNT' },
 		{ id: 'swete_lxx', label: 'LXX (Septuagint)', lang: 'greek', defaultVersion: 'LXX' },
@@ -101,7 +100,7 @@
 	}
 
 	function inspectHighlight(item: HighlightedLemma) {
-		const colVersion = item.lang === 'syriac' ? 'Peshitta' : (item.lang === 'hebrew' ? 'BHS' : 'OpenGNT');
+		const colVersion = item.lang === 'syriac' ? 'Peshitta' : (item.lang === 'hebrew' ? 'WLC' : 'OpenGNT');
 		readerState.inspectWord(
 			{
 				lemma: item.lemma,

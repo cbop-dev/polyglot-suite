@@ -139,7 +139,7 @@ describe('Ancient Languages: Bible Books & References', () => {
 			expect(CORPORA_METADATA['sblgnt'].primaryDictionary).toBe('lsj');
 			expect(CORPORA_METADATA['sblgnt'].hasTokens).toBe(true);
 
-			expect(CORPORA_METADATA['wlc'].version).toBe('BHS');
+			expect(CORPORA_METADATA['wlc'].version).toBe('WLC');
 			expect(CORPORA_METADATA['wlc'].direction).toBe('rtl');
 			expect(CORPORA_METADATA['wlc'].primaryDictionary).toBe('bdb');
 

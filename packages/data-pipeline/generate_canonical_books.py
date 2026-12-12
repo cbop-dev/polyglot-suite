@@ -60,10 +60,10 @@ STANDARD_ABBREVS = {
 # Version-specific preferred display abbreviations
 VERSION_BOOKS = {
     "ECC": {
-        "BHS": "Qoh", "LXX": "Qoh", "KJV": "Eccl", "WEB": "Eccl", "Vulgate": "Eccl", "Brenton": "Eccl"
+        "WLC": "Qoh", "BHS": "Qoh", "LXX": "Qoh", "KJV": "Eccl", "WEB": "Eccl", "Vulgate": "Eccl", "Brenton": "Eccl"
     },
     "SNG": {
-        "BHS": "Cant", "LXX": "Cant", "KJV": "Song", "WEB": "Song", "Vulgate": "Song", "Brenton": "Song"
+        "WLC": "Cant", "BHS": "Cant", "LXX": "Cant", "KJV": "Song", "WEB": "Song", "Vulgate": "Song", "Brenton": "Song"
     },
     "TOB": {
         "LXX": "TobBA", "KJV": "Tob", "WEB": "Tob", "Vulgate": "Tob", "Brenton": "TobBA"
@@ -252,7 +252,7 @@ def generate_typescript():
     corpus_to_version = dict(cur.fetchall())
     if not corpus_to_version:
         corpus_to_version = {
-            "wlc": "BHS",
+            "wlc": "WLC",
             "swete_lxx": "LXX",
             "ognt": "OpenGNT",
             "sblgnt": "SBLGNT",

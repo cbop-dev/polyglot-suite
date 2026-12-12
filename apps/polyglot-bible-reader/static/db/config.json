@@ -4,7 +4,7 @@
   "requestChunkSize": 4096,
   "urlPrefix": "polyglot.db.",
   "serverChunkSize": 50331648,
-  "databaseLengthBytes": 1041821696,
+  "databaseLengthBytes": 913448960,
   "suffixLength": 2,
-  "cacheBust": "v1796830036"
+  "cacheBust": "v1797106435"
 }

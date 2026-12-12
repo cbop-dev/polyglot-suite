@@ -9,7 +9,7 @@ describe('findIncompatibleVersions', ()=>{
         const rs = new ReaderState();
         const incomp = rs.findIncompatibleVersions('SBLGNT');
         expect(incomp.length).toEqual(2);
-        expect(incomp.includes('BHS')).toBe(true);
+        expect(incomp.includes('WLC')).toBe(true);
         expect(incomp.includes('LXX')).toBe(true);
 
         rs.addColumn('Brenton', false);
@@ -17,7 +17,7 @@ describe('findIncompatibleVersions', ()=>{
         rs.addColumn('WEB', false);
         const incomp2 =  rs.findIncompatibleVersions('SBLGNT');
         expect(incomp2.length).toEqual(3);
-        const toFind = ['BHS', 'Brenton', 'LXX'];
+        const toFind = ['WLC', 'Brenton', 'LXX'];
         const notToFind=['Vulgate', 'WEB'];
         toFind.forEach((v)=>{
             expect(incomp2.includes(v)).toBe(true);
@@ -167,10 +167,10 @@ describe('realign cell', ()=>{
         });
 
         const rs = new ReaderState();
-        expect(rs.selectedVersion).toBe('BHS');
+        expect(rs.selectedVersion).toBe('WLC');
         expect(rs.selectedBook).toBe('Gen');
         expect(rs.selectedChapter).toBe('1');
-        expect(rs.versionGrid).toEqual([['BHS', 'LXX']]);
+        expect(rs.versionGrid).toEqual([['WLC', 'LXX']]);
 
         // Select OpenGNT with reload=true (default)
         await rs.selectVersion('OpenGNT');
@@ -763,19 +763,19 @@ describe('realign cell', ()=>{
             const changed = await rs.setDisplayGrid([['BHS', ''], ['WEB', 'KJV']], false, true);
             expect(changed).toBe(true);
             expect(rs.versionGrid).toEqual([
-                ['BHS', null],
+                ['WLC', null],
                 ['WEB', 'KJV']
             ]);
 
             const url = rs.generatePageStateURL('1', false);
             const parsed = new URL(url, 'https://example.com');
-            expect(parsed.searchParams.get('grid')).toBe('BHS,|WEB,KJV');
+            expect(parsed.searchParams.get('grid')).toBe('WLC,|WEB,KJV');
 
             // Legacy non-blank URL still works identically
             const changedLegacy = await rs.setDisplayGrid([['BHS', 'LXX'], ['WEB', 'Brenton']], false, true);
             expect(changedLegacy).toBe(true);
             const legacyParsed = new URL(rs.generatePageStateURL('1', false), 'https://example.com');
-            expect(legacyParsed.searchParams.get('grid')).toBe('BHS,LXX|WEB,Brenton');
+            expect(legacyParsed.searchParams.get('grid')).toBe('WLC,LXX|WEB,Brenton');
         });
     });
 
@@ -865,18 +865,18 @@ describe('realign cell', ()=>{
             const ok = await rs.setDisplayGrid([['BHS~2x1', '*'], ['WEB', 'KJV']], false, true);
             expect(ok).toBe(true);
             expect(rs.gridCells).toEqual([
-                { id: '0-0', version: 'BHS', row: 0, col: 0, rowSpan: 1, colSpan: 2 },
+                { id: '0-0', version: 'WLC', row: 0, col: 0, rowSpan: 1, colSpan: 2 },
                 { id: '1-0', version: 'WEB', row: 1, col: 0, rowSpan: 1, colSpan: 1 },
                 { id: '1-1', version: 'KJV', row: 1, col: 1, rowSpan: 1, colSpan: 1 }
             ]);
 
             const parsed = new URL(rs.generatePageStateURL('1', false), 'https://example.com');
-            expect(parsed.searchParams.get('grid')).toBe('BHS~2x1,*|WEB,KJV');
+            expect(parsed.searchParams.get('grid')).toBe('WLC~2x1,*|WEB,KJV');
 
             // Out-of-bounds span clamps to grid dimensions
             await rs.setDisplayGrid([['BHS~99x99', 'LXX'], ['WEB', 'KJV']], false, true);
             expect(rs.gridCells).toEqual([
-                { id: '0-0', version: 'BHS', row: 0, col: 0, rowSpan: 2, colSpan: 2 }
+                { id: '0-0', version: 'WLC', row: 0, col: 0, rowSpan: 2, colSpan: 2 }
             ]);
         });
 
@@ -903,7 +903,7 @@ describe('realign cell', ()=>{
             expect(rs.getCellAlign(1, 1)).toBe('left'); // default for KJV
 
             const parsed = new URL(rs.generatePageStateURL('1', false), 'https://example.com');
-            expect(parsed.searchParams.get('grid')).toBe('BHS~2x1.c,*|WEB.r,KJV');
+            expect(parsed.searchParams.get('grid')).toBe('WLC~2x1.c,*|WEB.r,KJV');
 
             // Verify reload=true does not overwrite parsed alignments via reloadActiveView -> realignAll
             const okReload = await rs.setDisplayGrid([['BHS', 'LXX'], ['Vulgate~2x1.c', '*']], true, true);

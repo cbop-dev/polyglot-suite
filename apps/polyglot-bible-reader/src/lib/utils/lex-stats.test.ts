@@ -58,13 +58,13 @@ describe('LexStats utilities', () => {
 	});
 
 	it('calculates lemma stats for היה (Strong\'s H1961) in BHS/WLC Genesis vs corpus correctly', () => {
-		// BHS/WLC total words in corpus (420,141) and Genesis (28,478)
-		const corpusTotalWords = getStaticCorpusTotalWords('BHS');
-		const genBookStats = getStaticBookWordStats('BHS', 'GEN');
+		// WLC (Open Scriptures) total words in corpus (305,507) and Genesis (20,612)
+		const corpusTotalWords = getStaticCorpusTotalWords('WLC');
+		const genBookStats = getStaticBookWordStats('WLC', 'GEN');
 		const genTotalWords = genBookStats?.words || 0;
 
-		expect(corpusTotalWords).toBe(420141);
-		expect(genTotalWords).toBe(28478);
+		expect(corpusTotalWords).toBe(305507);
+		expect(genTotalWords).toBe(20612);
 
 		const totalCorpusOccurrences = 3569;
 		const genesisOccurrences = 316;
@@ -85,17 +85,17 @@ describe('LexStats utilities', () => {
 		// 3. Rest of BHS word count: 3253
 		expect(stats.lexCounts.rest).toBe(3253);
 
-		// 4. Total frequency: 8.495 per 1,000 words
-		expect(stats.freq.corpus).toBeCloseTo(8.495, 3);
-		expect(floatRound(stats.freq.corpus, 3)).toBe(8.495);
+		// 4. Total frequency: 11.682 per 1,000 words
+		expect(stats.freq.corpus).toBeCloseTo(11.682, 3);
+		expect(floatRound(stats.freq.corpus, 3)).toBe(11.682);
 
-		// 5. Gen freq.: 11.096 per 1,000 words
-		expect(stats.freq.section).toBeCloseTo(11.096, 3);
-		expect(floatRound(stats.freq.section, 3)).toBe(11.096);
+		// 5. Gen freq.: 15.331 per 1,000 words
+		expect(stats.freq.section).toBeCloseTo(15.331, 3);
+		expect(floatRound(stats.freq.section, 3)).toBe(15.331);
 
-		// 6. Rest of BHS frequency: 8.306 per 1,000 words
-		expect(stats.freq.rest).toBeCloseTo(8.306, 3);
-		expect(floatRound(stats.freq.rest, 3)).toBe(8.306);
+		// 6. Rest of WLC frequency: 11.418 per 1,000 words
+		expect(stats.freq.rest).toBeCloseTo(11.418, 3);
+		expect(floatRound(stats.freq.rest, 3)).toBe(11.418);
 	});
 
 	it('handles zero section occurrences gracefully', () => {
@@ -145,8 +145,8 @@ describe('LexStats utilities', () => {
 				{ title: 'Job', sbl_abbreviation: 'Job', count: 10, book_words: 10000 },
 				{ title: 'Genesis', sbl_abbreviation: 'Gen', count: 10, book_words: 10000 }
 			];
-			const sortedBHS = sortBookFrequencies(hebrewBooks, 'canonical', 'count', 'BHS');
-			expect(sortedBHS.map((b) => b.sbl_abbreviation)).toEqual(['Gen', 'Job', '1Chr']);
+			const sortedWLC = sortBookFrequencies(hebrewBooks, 'canonical', 'count', 'WLC');
+			expect(sortedWLC.map((b) => b.sbl_abbreviation)).toEqual(['Gen', 'Job', '1Chr']);
 		});
 	});
 });
