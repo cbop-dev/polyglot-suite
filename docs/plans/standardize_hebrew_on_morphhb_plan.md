@@ -1,7 +1,7 @@
 # Implementation Plan: Standardize Hebrew Bible on Open Scriptures (`morphhb`) & Remove `ETCBC/bhsa`
 
 > [!NOTE]
-> **Status:** Stage 2 Complete — Ready for Stage 3 (Branch: `refactor/remove-bhs`)  
+> **Status:** Stage 3 Complete — Ready for Stage 4 (Branch: `refactor/remove-bhs`)  
 > **Scope:** Monorepo-wide (`packages/data-pipeline`, `scripts/`, `apps/polyglot-bible-reader`, `apps/biblical-lexeme-explorer`, `packages/lemma-ui`, `packages/biblical-data`, docs & licenses)  
 > **Supersedes / Extends:** [wlc_openscriptures_replacement_plan.md](file:///home/cbrannan/dev/2-tmp/polyglot-suite/docs/plans/wlc_openscriptures_replacement_plan.md) *(which deferred BLE)* and complements [wlc-strongs-problems-solution.md](file:///home/cbrannan/dev/2-tmp/polyglot-suite/docs/plans/wlc-strongs-problems-solution.md).  
 > **Goal:** Make Open Scriptures `morphhb` + `HebrewLexicon` the single authoritative Hebrew Bible source across the entire monorepo, eliminate `bhs/lexemes.json` Strong's-collision corruption and `lemma_stats.lexeme_id` mismatches, remove `ETCBC/bhsa` (`CC BY-NC 4.0`) artifacts cleanly, and prepare clean gloss-backed data for reverse English gloss search.

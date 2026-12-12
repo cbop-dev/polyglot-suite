@@ -129,14 +129,14 @@ export class BhsVocabDataset extends VocabDataset {
     };
 
     static BhsLexes = BhsLexes;
-    static totalWords = 426590;
-    static totalLexemes = 9230;
+    static totalWords = 305507;
+    static totalLexemes = 8636;
 
     constructor() {
         super();
         this.lang = "hebrew";
-        this.name = "BHS";
-        this.abbrev = "BHS";
+        this.name = "WLC";
+        this.abbrev = "WLC";
         this.dbAbbrev = "bhs";
         this.booksDict = BhsVocabDataset.booksDict;
         this.booksDict.books = BhsVocabDataset.books;

@@ -5,9 +5,6 @@
   "repository": "https://github.com/cbop-dev/polyglot-suite/tree/main/apps/biblical-lexeme-explorer",
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/apply-hebrew-errata.js",
-    "prebuild:www": "node scripts/apply-hebrew-errata.js",
-    "prebuild:node": "node scripts/apply-hebrew-errata.js",
     "dev": "vite dev",
     "build": "ADAPTER=node vite build",
     "build:node": "ADAPTER=node vite build",

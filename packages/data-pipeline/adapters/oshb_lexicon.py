@@ -184,6 +184,10 @@ class OSHBLexicon:
         norm = normalize_strongs_id(key)
         pref_plain = strip_hebrew_marks(preferred_lemma or "")
         if norm and pref_plain and norm in self.by_strongs_all:
+            # Prefer the primary (unaugmented / aug='a') entry if its consonantal form matches
+            primary = self.by_strongs.get(norm)
+            if primary and primary.get("plain") == pref_plain and primary.get("gloss"):
+                return primary
             for rec in self.by_strongs_all[norm]:
                 if rec.get("plain") == pref_plain and rec.get("gloss"):
                     return rec

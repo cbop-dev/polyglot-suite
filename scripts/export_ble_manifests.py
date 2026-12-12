@@ -43,7 +43,7 @@ def to_tonos(s: str) -> str:
 def make_plain_greek(text: str) -> str:
     norm = unicodedata.normalize("NFD", text)
     norm = re.sub(r"[\u0300-\u036f\u0313\u0314\u0342\u0345\u0308']+", "", norm)
-    norm = unicodedata.normalize("NFC", norm)
+    norm = unicodedata.normalize("NFC", norm).replace("ς", "σ")
     return re.sub(r"[.,;·:!?᾽’”“«»\-—\(\)\[\]⟦⟧⟨⟩⟪⟫⸂⸃⸆⸇⸀⸁⸄⸅⸈⸉⸊⸋†‡*0-9\s]+", "", norm)
 
 def make_plain_hebrew(text: str) -> str:
@@ -156,7 +156,7 @@ def export_corpus_manifests(conn: sqlite3.Connection, corpus_key: str, lang_name
         else:
             plain_lemma = make_plain_hebrew(display_lemma)
 
-        strongs_val = m.get("strongs") or old_v.get("strongs") or ""
+        strongs_val = m.get("strongs") or ""
         gloss_val = m.get("gloss") or old_v.get("gloss") or ""
         total_val = corpus_counts.get(lid, old_v.get("total", 0))
         pos_val = old_v.get("pos", 0)
@@ -240,6 +240,313 @@ def export_corpus_manifests(conn: sqlite3.Connection, corpus_key: str, lang_name
     print(f"  ✓ Generated columnar search index at {columnar_path.relative_to(REPO_ROOT)} ({len(search_entries):,} words)")
     print(f"Finished {corpus_key.upper()} in {time.time() - t0:.2f}s.")
 
+# Standard USFM book code -> BLE BHS (book_node_id, display_name, abbrev, book_file_name)
+STD_BOOK_TO_BLE_BHS: Dict[str, Tuple[int, str, str, str]] = {
+    "GEN": (426591, "Genesis", "Gen", "Genesis"),
+    "EXO": (426592, "Exodus", "Exod", "Exodus"),
+    "LEV": (426593, "Leviticus", "Lev", "Leviticus"),
+    "NUM": (426594, "Numbers", "Num", "Numbers"),
+    "DEU": (426595, "Deuteronomy", "Deut", "Deuteronomy"),
+    "JOS": (426596, "Joshua", "Josh", "Joshua"),
+    "JDG": (426597, "Judges", "Judg", "Judges"),
+    "1SA": (426598, "1_Samuel", "1Sam", "1_Samuel"),
+    "2SA": (426599, "2_Samuel", "2Sam", "2_Samuel"),
+    "1KI": (426600, "1_Kings", "1Kgs", "1_Kings"),
+    "2KI": (426601, "2_Kings", "2Kgs", "2_Kings"),
+    "ISA": (426602, "Isaiah", "Isa", "Isaiah"),
+    "JER": (426603, "Jeremiah", "Jer", "Jeremiah"),
+    "EZK": (426604, "Ezekiel", "Ezek", "Ezekiel"),
+    "HOS": (426605, "Hosea", "Hos", "Hosea"),
+    "JOL": (426606, "Joel", "Joel", "Joel"),
+    "AMO": (426607, "Amos", "Amos", "Amos"),
+    "OBA": (426608, "Obadiah", "Obad", "Obadiah"),
+    "JON": (426609, "Jonah", "Jonah", "Jonah"),
+    "MIC": (426610, "Micah", "Mic", "Micah"),
+    "NAM": (426611, "Nahum", "Nah", "Nahum"),
+    "HAB": (426612, "Habakkuk", "Hab", "Habakkuk"),
+    "ZEP": (426613, "Zephaniah", "Zeph", "Zephaniah"),
+    "HAG": (426614, "Haggai", "Hag", "Haggai"),
+    "ZEC": (426615, "Zechariah", "Zech", "Zechariah"),
+    "MAL": (426616, "Malachi", "Mal", "Malachi"),
+    "PSA": (426617, "Psalms", "Ps", "Psalms"),
+    "JOB": (426618, "Job", "Job", "Job"),
+    "PRO": (426619, "Proverbs", "Prov", "Proverbs"),
+    "RUT": (426620, "Ruth", "Ruth", "Ruth"),
+    "SNG": (426621, "Song_of_Songs", "Cant", "Song_of_Songs"),
+    "ECC": (426622, "Ecclesiastes", "Qoh", "Ecclesiastes"),
+    "LAM": (426623, "Lamentations", "Lam", "Lamentations"),
+    "EST": (426624, "Esther", "Esth", "Esther"),
+    "DAN": (426625, "Daniel", "Dan", "Daniel"),
+    "EZR": (426626, "Ezra", "Ezra", "Ezra"),
+    "NEH": (426627, "Nehemiah", "Neh", "Nehemiah"),
+    "1CH": (426628, "1_Chronicles", "1Chr", "1_Chronicles"),
+    "2CH": (426629, "2_Chronicles", "2Chr", "2_Chronicles"),
+}
+
+HEB_TO_BETA: Dict[str, str] = {
+    "א": ">", "ב": "B", "ג": "G", "ד": "D", "ה": "H", "ו": "W", "ז": "Z",
+    "ח": "X", "ט": "V", "י": "J", "כ": "K", "ך": "K", "ל": "L", "מ": "M",
+    "ם": "M", "נ": "N", "ן": "N", "ס": "S", "ע": "<", "פ": "P", "ף": "P",
+    "צ": "Y", "ץ": "Y", "ק": "Q", "ר": "R", "ש": "C", "ת": "T", " ": "_",
+}
+
+
+def hebrew_to_beta(plain: str) -> str:
+    return "".join(HEB_TO_BETA.get(ch, ch) for ch in plain)
+
+
+def morph_to_ble_hebrew_pos(morph: str) -> int:
+    """Map Polyglot Open Scriptures Hebrew morph string to BhsVocabDataset.posDict enum (0..13)."""
+    if not morph:
+        return 0
+    # Use the stem segment after '|' if compound morphology (e.g. 'Prep-b | N-fsa')
+    stem = morph.split("|")[-1].strip()
+    if stem.startswith("V-"):
+        return 2
+    if stem.startswith("N-p"):
+        return 1
+    if stem.startswith("N-"):
+        return 0
+    if stem.startswith("A-"):
+        return 3
+    if stem.startswith("Adv"):
+        return 4
+    if stem.startswith("Intj"):
+        return 5
+    if stem.startswith("Pp"):
+        return 6
+    if stem.startswith("Prep"):
+        return 7
+    if stem.startswith(("Pd", "Pr")):
+        return 8
+    if stem.startswith("Interrog"):
+        return 9
+    if stem.startswith("Conj"):
+        return 10
+    if stem.startswith(("DirObjM", "Part")):
+        return 11
+    if stem.startswith("Pi"):
+        return 12
+    if stem.startswith("Art"):
+        return 13
+    return 0
+
+
+def export_wlc_ble_manifests(conn: sqlite3.Connection, columnar_path: Path):
+    """Export all BLE Hebrew manifests under static/data/bhs/ purely from Open Scriptures wlc."""
+    print("\n--- Exporting Manifests for WLC/BHS (Open Scriptures Hebrew) ---")
+    t0 = time.time()
+    cur = conn.cursor()
+
+    out_dir = BLE_STATIC_DATA / "bhs"
+    books_out_dir = out_dir / "books"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    books_out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Load existing books.json chapter node IDs so BLE's book/chapter ID space stays stable
+    existing_books_path = out_dir / "books.json"
+    existing_books = {}
+    if existing_books_path.exists():
+        with open(existing_books_path, "r", encoding="utf-8") as f:
+            existing_books = json.load(f)
+
+    # Build (book_node_id, chapter_num_str) -> chapter_node_id
+    chap_node_lookup: Dict[Tuple[int, str], int] = {}
+    for bk_str, bk_val in existing_books.items():
+        b_node = int(bk_str)
+        for ch_node_str, ch_num_str in bk_val.get("chapters", {}).items():
+            chap_node_lookup[(b_node, str(ch_num_str))] = int(ch_node_str)
+
+    # Map wlc lemma_key -> master lexeme metadata
+    cur.execute("""
+        SELECT ls.lemma_key, ls.lexeme_id, ls.display_lemma, ls.total_count, l.gloss, l.strongs_id
+        FROM lemma_stats ls
+        JOIN lexemes l ON l.id = ls.lexeme_id
+        WHERE ls.corpus_id = 'wlc'
+    """)
+    wlc_meta: Dict[str, Dict[str, Any]] = {}
+    lid_to_meta: Dict[int, Dict[str, Any]] = {}
+    for l_key, lid, d_lem, tot, gloss, s_id in cur.fetchall():
+        info = {
+            "id": int(lid),
+            "lemma": d_lem,
+            "plain": make_plain_hebrew(d_lem),
+            "strongs": s_id or "",
+            "gloss": gloss or "",
+            "total": int(tot),
+            "lemma_key": l_key,
+        }
+        wlc_meta[l_key] = info
+        lid_to_meta[int(lid)] = info
+
+    # Walk all wlc verses once to build verses, books, sections, concordance, and POS votes
+    cur.execute("""
+        SELECT id, std_book, native_chapter, native_verse, text_content, tokens_json
+        FROM text_units
+        WHERE corpus_id = 'wlc'
+        ORDER BY id ASC
+    """)
+    verses_json: Dict[str, Any] = {}
+    books_nested: Dict[int, Dict[str, Any]] = {}
+    books_manifest: Dict[str, Any] = {}
+    sections_manifest: Dict[str, Any] = {}
+
+    book_word_counts: Dict[int, int] = defaultdict(int)
+    book_lex_counts: Dict[int, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    chap_word_counts: Dict[int, int] = defaultdict(int)
+    chap_lex_counts: Dict[int, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    book_chap_map: Dict[int, Dict[str, str]] = defaultdict(dict)
+
+    conc_bookcounts: Dict[int, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    conc_refs: Dict[int, List[str]] = defaultdict(list)
+    conc_nodes: Dict[int, List[int]] = defaultdict(list)
+    conc_seen: Dict[int, Set[int]] = defaultdict(set)
+    pos_votes: Dict[int, Dict[int, int]] = defaultdict(lambda: defaultdict(int))
+
+    next_synthetic_chap_id = 430000
+
+    for v_id, std_book, n_ch, n_v, text_content, tokens_json in cur.fetchall():
+        b_info = STD_BOOK_TO_BLE_BHS.get(std_book)
+        if not b_info:
+            continue
+        b_node, b_name, b_abbrev, b_file = b_info
+        ch_str = str(n_ch)
+        v_str = str(n_v)
+        section_label = f"{b_abbrev} {ch_str}:{v_str}"
+
+        chap_node = chap_node_lookup.get((b_node, ch_str))
+        if chap_node is None:
+            chap_node = next_synthetic_chap_id
+            next_synthetic_chap_id += 1
+            chap_node_lookup[(b_node, ch_str)] = chap_node
+
+        book_chap_map[b_node][str(chap_node)] = ch_str
+
+        verse_obj = {"id": int(v_id), "section": section_label, "text": text_content}
+        verses_json[str(v_id)] = verse_obj
+
+        if b_node not in books_nested:
+            books_nested[b_node] = {"book": b_file, "abbrev": b_abbrev, "chapters": {}}
+        books_nested[b_node]["chapters"].setdefault(ch_str, {})[v_str] = verse_obj
+
+        if tokens_json:
+            toks = json.loads(tokens_json)
+            for tok in toks:
+                if isinstance(tok, list):
+                    # [word, normalized, strongs, morph, lemma, gloss, trailer]
+                    raw_strongs = tok[2] if len(tok) > 2 else ""
+                    morph = tok[3] if len(tok) > 3 else ""
+                    lemma = tok[4] if len(tok) > 4 else ""
+                else:
+                    raw_strongs = tok.get("strongs", "")
+                    morph = tok.get("morph", "")
+                    lemma = tok.get("lemma", "")
+
+                lk = raw_strongs.strip() if raw_strongs else make_plain_hebrew(lemma)
+                info = wlc_meta.get(lk)
+                if not info:
+                    continue
+                lid = info["id"]
+                lid_str = str(lid)
+
+                book_word_counts[b_node] += 1
+                chap_word_counts[chap_node] += 1
+                book_lex_counts[b_node][lid_str] += 1
+                chap_lex_counts[chap_node][lid_str] += 1
+                conc_bookcounts[lid][str(b_node)] += 1
+
+                if int(v_id) not in conc_seen[lid]:
+                    conc_seen[lid].add(int(v_id))
+                    conc_refs[lid].append(section_label)
+                    conc_nodes[lid].append(int(v_id))
+
+                pos_enum = morph_to_ble_hebrew_pos(morph)
+                pos_votes[lid][pos_enum] += 1
+
+    # Assemble books.json & sections.json
+    for b_node, b_name, b_abbrev, _b_file in STD_BOOK_TO_BLE_BHS.values():
+        chaps = book_chap_map.get(b_node, {})
+        ordered_chaps = dict(sorted(chaps.items(), key=lambda kv: int(kv[1])))
+        books_manifest[str(b_node)] = {
+            "name": b_name,
+            "abbrev": b_abbrev,
+            "node": b_node,
+            "words": book_word_counts.get(b_node, 0),
+            "chapters": ordered_chaps,
+        }
+        sections_manifest[str(b_node)] = {
+            "words": book_word_counts.get(b_node, 0),
+            "lex": dict(book_lex_counts.get(b_node, {})),
+        }
+        for ch_node_str in ordered_chaps.keys():
+            ch_node = int(ch_node_str)
+            sections_manifest[ch_node_str] = {
+                "words": chap_word_counts.get(ch_node, 0),
+                "lex": dict(chap_lex_counts.get(ch_node, {})),
+            }
+
+    # Assemble lexemes.json, concordance.json, and columnar search index
+    new_lexemes_dict: Dict[str, Any] = {}
+    new_conc_dict: Dict[str, Any] = {}
+    search_entries: List[Tuple[str, str, int]] = []
+
+    for lid in sorted(lid_to_meta.keys()):
+        info = lid_to_meta[lid]
+        votes = pos_votes.get(lid, {})
+        best_pos = max(votes.items(), key=lambda kv: kv[1])[0] if votes else 0
+        plain_lemma = info["plain"]
+        beta_val = hebrew_to_beta(plain_lemma)
+
+        new_lexemes_dict[str(lid)] = {
+            "id": lid,
+            "lemma": info["lemma"],
+            "gloss": info["gloss"],
+            "pos": best_pos,
+            "total": info["total"],
+            "beta": beta_val,
+            "plain": plain_lemma,
+            "strongs": info["strongs"],
+        }
+        new_conc_dict[str(lid)] = {
+            "total": info["total"],
+            "bookcounts": dict(conc_bookcounts.get(lid, {})),
+            "refs": conc_refs.get(lid, []),
+            "nodes": conc_nodes.get(lid, []),
+        }
+        search_entries.append((plain_lemma, info["lemma"], lid))
+
+    # Write outputs
+    with open(out_dir / "lexemes.json", "w", encoding="utf-8") as f:
+        json.dump(new_lexemes_dict, f, ensure_ascii=False)
+    with open(out_dir / "concordance.json", "w", encoding="utf-8") as f:
+        json.dump(new_conc_dict, f, ensure_ascii=False)
+    with open(out_dir / "books.json", "w", encoding="utf-8") as f:
+        json.dump(books_manifest, f, ensure_ascii=False)
+    with open(out_dir / "sections.json", "w", encoding="utf-8") as f:
+        json.dump(sections_manifest, f, ensure_ascii=False)
+    with open(out_dir / "verses.json", "w", encoding="utf-8") as f:
+        json.dump(verses_json, f, ensure_ascii=False)
+
+    for b_node, b_payload in books_nested.items():
+        with open(books_out_dir / f"{b_payload['abbrev']}.json", "w", encoding="utf-8") as f:
+            json.dump(b_payload, f, ensure_ascii=False)
+
+    search_entries.sort(key=lambda x: (x[0].lower(), x[1]))
+    columnar_data = {
+        "hebrew": [e[1] for e in search_entries],
+        "plain": [e[0] for e in search_entries],
+        "id": [e[2] for e in search_entries],
+    }
+    columnar_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(columnar_path, "w", encoding="utf-8") as f:
+        json.dump(columnar_data, f, ensure_ascii=False)
+
+    total_words = sum(book_word_counts.values())
+    print(f"  ✓ Exported {len(new_lexemes_dict):,} lexemes, {len(verses_json):,} verses, {len(books_nested)} books ({total_words:,} words)")
+    print(f"  ✓ Generated columnar search index at {columnar_path.relative_to(REPO_ROOT)}")
+    print(f"Finished WLC/BHS in {time.time() - t0:.2f}s.")
+
+
 def main():
     t_start = time.time()
     print("==================================================")
@@ -252,11 +559,9 @@ def main():
 
     conn = sqlite3.connect(DB_PATH)
 
-    # 1. BHS (Hebrew)
-    export_corpus_manifests(
+    # 1. BHS / WLC (Hebrew — Open Scriptures morphhb)
+    export_wlc_ble_manifests(
         conn=conn,
-        corpus_key="bhs",
-        lang_name="hebrew",
         columnar_path=BLE_SRC_LIB / "bhs/bhsLexes3.1.json"
     )
 

@@ -82,15 +82,25 @@ test('BHS lexemes and BDB dictionary errata: לוט and אכיש', async () => {
     const { bdbProvider } = await import('$lib/engine/BdbProvider.js');
     const { staticDatasetProvider } = await import('$lib/engine/StaticDatasetProvider.js');
 
-    const lutLex = await staticDatasetProvider.getLexInfo('bhs', 3595);
+    const lutLex = await staticDatasetProvider.getLexInfo('bhs', 4382);
     expect(lutLex).toBeDefined();
     expect(lutLex.strongs).toBe('H3874');
-    expect(lutLex.gloss).toBe('enwrap');
+    expect(lutLex.gloss).toBe('wrap closely');
 
-    const achishLex = await staticDatasetProvider.getLexInfo('bhs', 367);
+    const achishLex = await staticDatasetProvider.getLexInfo('bhs', 1470);
     expect(achishLex).toBeDefined();
     expect(achishLex.strongs).toBe('H397');
     expect(achishLex.gloss).toBe('Achish');
+
+    const baraLex = await staticDatasetProvider.getLexInfo('bhs', 698);
+    expect(baraLex).toBeDefined();
+    expect(baraLex.strongs).toBe('H1254');
+    expect(baraLex.gloss).toBe('shape');
+
+    const yhwhLex = await staticDatasetProvider.getLexInfo('bhs', 2);
+    expect(yhwhLex).toBeDefined();
+    expect(yhwhLex.strongs).toBe('H3068');
+    expect(yhwhLex.lemma).toBe('יהוה');
 
     const lutBdb = await bdbProvider.getEntry('לֹּ֖וט', 'לוט');
     expect(lutBdb.found).toBe(true);
