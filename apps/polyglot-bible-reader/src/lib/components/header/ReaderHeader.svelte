@@ -467,7 +467,7 @@ gap-2 sm:gap-4 -mx-3 px-1 sm:-mx-4 sm:px-4 md:-mx-8 md:px-3">
      
       
       {#if displayedLanguages.includes("Hebrew")}
-      <div class="{readerState.visibleVersions.includes("BHS") ? 'relative' : 'hidden'}">
+      <div class="{readerState.visibleVersions.includes("WLC") ? 'relative' : 'hidden'}">
         <label class="hidden lg:block text-xs font-bold mb-1 text-center text-ink-soft" for="hebrew-diacritics">Heb</label>
         <button
           id="hebrew-diacritics"
