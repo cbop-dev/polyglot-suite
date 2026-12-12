@@ -99,13 +99,7 @@ UPSTREAM_SOURCES = {
         "filename": "LXX-Swete-1930.zip",
         "description": "Digitized Swete 1930 Cambridge Septuagint CSVs",
     },
-    # 8. BHS Hebrew Morphology Source
-    "bhs_morph": {
-        "url": "https://raw.githubusercontent.com/eliranwong/BHS-morphology/master/BHS_morphology_with_prs.csv",
-        "filename": "BHS_morphology_with_prs.csv",
-        "description": "Open BHS Hebrew morphology with pronominal suffixes",
-    },
-    # 9. English Texts
+    # 8. English Texts
     "kjv": {
         "url": "https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/KJV.json",
         "filename": "KJV.json",

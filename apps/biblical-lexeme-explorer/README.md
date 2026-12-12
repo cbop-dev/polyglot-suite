@@ -83,7 +83,7 @@ graph TD
 - **Greek Lexicon / Dictionary**:
   - Liddell, Scott, Jones (LSJ) *A Greek-English Lexicon* & *Middle Liddell*, Public Domain (via Perseus Tufts & Logeion CEX).
 - **Hebrew Bible (BHS)**:
-  - ETCBC / Text-Fabric BHS morphological dataset.
+  - Open Scriptures Hebrew Bible (`morphhb` & `HebrewLexicon`, Public Domain / CC BY 4.0).
 - **Greek New Testament (SBLGNT)**:
   - SBL Greek New Testament & MorphGNT (CC BY 4.0).
 - **UI Architecture**:

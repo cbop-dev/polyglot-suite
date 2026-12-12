@@ -14,7 +14,7 @@ This repository follows a dual-licensing model to distinguish between the **appl
 | SBLGNT & TVTMS Versification | **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)** | | Society of Biblical Literature Greek NT (Holmes/MorphGNT) and STEPBible Tyndale Versification Mapping System. |
 | OpenGNT & Derived Static Assets | **CC BY-SA 4.0** | [LICENSE-DATA](LICENSE-DATA) | Open Greek New Testament (`OpenGNT`) and derived static assets/indexes (except `CC BY-NC` datasets). |
 | Swete LXX Transcription & Morphology | **GPL-3.0 / CC BY-NC-SA 3.0** | | `eliranwong/LXX-Swete-1930` transcription (`GPL-3.0`) and `swete_morphology` (`Stanza grc_proiel`, `CC BY-NC-SA 3.0`). |
-| BHS & Syriac Peshitta OT | **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** | | Derived from `ETCBC/bhsa`, `eliranwong/BHS-morphology`, and `ETCBC/peshitta` (Leiden OT). **Commercial use prohibited.** |
+| Syriac Peshitta OT | **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** | | Derived from `ETCBC/peshitta` (Leiden OT). **Commercial use prohibited.** |
 
 ---
 
@@ -32,7 +32,7 @@ The Polyglot Bible Reader queries a pre-chunked SQLite database (`static/db/poly
 - **CC BY 4.0**: SBL Greek New Testament (`sblgnt`) and STEPBible TVTMS versification alignment (`TVTMS`).
 - **CC BY-SA 4.0**: Open Greek New Testament (`ognt`) and derived static assets/indexes ([LICENSE-DATA](LICENSE-DATA)).
 - **GPL-3.0 / CC BY-NC-SA 3.0**: Swete LXX digital transcription (`eliranwong/LXX-Swete-1930`, GPL-3.0) and `swete_morphology` (Stanza `grc_proiel`, CC BY-NC-SA 3.0).
-- **CC BY-NC 4.0 (Non-Commercial Only)**: Hebrew Bible (`wlc` via `ETCBC/bhsa` and `eliranwong/BHS-morphology`) and Syriac Peshitta OT (`peshitta` via `ETCBC/peshitta` Leiden OT). Commercial use is strictly prohibited without separate permission from the rights holders.
+- **CC BY-NC 4.0 (Non-Commercial Only)**: Syriac Peshitta OT (`peshitta` via `ETCBC/peshitta` Leiden OT). Commercial use is strictly prohibited without separate permission from the rights holders.
 
 ---
 
@@ -88,17 +88,6 @@ The developer(s) is(are) grateful to the digital humanities projects whose open-
    - **Base Text License**: **Public Domain** (Westminster Leningrad Codex / WLC).
    - **Morphology & Lexicon License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (commercial use permitted with attribution).
    - **Source**: [openscriptures/morphhb](https://github.com/openscriptures/morphhb) (`wlc/*.xml`) and [openscriptures/HebrewLexicon](https://github.com/openscriptures/HebrewLexicon).
-
-### Hebrew Bible — BHS (ETCBC)
-1. **ETCBC / Text-Fabric**: Hebrew morphological dataset developed by the Eep Talstra Centre for Bible and Computer (Vrije Universiteit Amsterdam).
-   - **Source**: The Eep Talstra Centre for Bible and Computer's [Biblia Hebraica Stuttgartensia (Amstelodamensis) project on GitHub](https://github.com/ETCBC/bhsa).
-   - **License**: [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
-   - **Commercial Restriction**: The ETCBC BHSA dataset is explicitly licensed for non-commercial use only. Any commercial reproduction, redistribution, or derivation is prohibited without express permission from the rights holders.
-
-2. **Eliran Wong's BHS-morphology**:
-   - **Source**: Curated and maintained by Eliran Wong at [eliranwong/BHS-morphology on GitHub](https://github.com/eliranwong/BHS-morphology).
-   - **License**: [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
-   - **Commercial Restriction**: Licensed for non-commercial use only. Any commercial usage or derivation is strictly prohibited.
 
 ### Septuagint (LXX)
 1. **Henry Barclay Swete Septuagint Edition (1887–1912, reprint 1930)**

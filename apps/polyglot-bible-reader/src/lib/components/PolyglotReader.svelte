@@ -192,7 +192,7 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
         target="_blank"
         rel="noopener noreferrer"
         class="text-link underline font-semibold hover:opacity-80">CC BY-SA 4.0</a
-    > and <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline font-semibold hover:opacity-80">CC BY-NC 4.0 (BHS)</a>).
+    > and <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline font-semibold hover:opacity-80">CC BY-NC 4.0 (Peshitta OT)</a>).
     </p>
     <div>
     <a href="{resolve("/")}sources-and-licenses" class="inline-flex items-center gap-2 border border-rule px-4 py-2 rounded text-sm font-medium hover:bg-rule transition-colors">

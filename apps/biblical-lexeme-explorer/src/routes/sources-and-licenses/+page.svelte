@@ -249,17 +249,20 @@
 				</p>
 			</div>
 
-			<!-- BHS Hebrew Bible / ETCBC -->
+			<!-- WLC Hebrew Bible / Open Scriptures -->
 			<div class="shadow-xs rounded-xl border border-rule/40 bg-page/80 p-5">
 				<div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-					<h3 class="text-lg font-bold">Biblia Hebraica Stuttgartensia Amstelodamensis (BHS / ETCBC)</h3>
-					<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono border border-rule/60 text-ink bg-page/60"><a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a></span>
+					<h3 class="text-lg font-bold">Westminster Leningrad Codex (Open Scriptures morphhb &amp; HebrewLexicon)</h3>
+					<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono border border-rule/60 text-ink bg-page/60"><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">Public Domain / CC BY 4.0</a></span>
 				</div>
 				<p class="text-sm opacity-90">
-					Hebrew Bible morphological and syntactic data developed by the
-					<a href="https://etcbc.nl" target="_blank" rel="noopener noreferrer" class="font-medium"
-						>Eep Talstra Centre for Bible and Computer</a
-					> (Vrije Universiteit Amsterdam).
+					Hebrew Bible base text (Public Domain WLC) with morphological parsing and lexical glosses from
+					<a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener noreferrer" class="font-medium"
+						>openscriptures/morphhb</a
+					> and
+					<a href="https://github.com/openscriptures/HebrewLexicon" target="_blank" rel="noopener noreferrer" class="font-medium"
+						>openscriptures/HebrewLexicon</a
+					> (CC BY 4.0).
 				</p>
 			</div>
 

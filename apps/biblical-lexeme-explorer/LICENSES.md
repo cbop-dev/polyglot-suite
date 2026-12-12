@@ -67,10 +67,11 @@ The developer(s) is(are) grateful to the digital humanities projects whose open 
       > For full-text searches of the dictionaries (where in LSJ do we find reference to Xenophon's Anabasis, where is λόγος used in any entry, not just in the entry for λόγος), use the links in the list of sources below. Full-text search is only possible for the reference works that are fully in the public domain.
 
 
-### Hebrew Bible (BHS)
-1. **ETCBC / Text-Fabric**: Hebrew morphological dataset developed by the Eep Talstra Centre for Bible and Computer (Vrije Universiteit Amsterdam).
-   - **Source**: The Eep Talstra Centre for Bible and Computer's [Biblia Hebraica Stuttgartensia (Amstelodamensis) project on github](https://github.com/ETCBC/bhsa)
-   - **License**: [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
+### Hebrew Bible — WLC (Open Scriptures)
+1. **Open Scriptures Hebrew Bible (`openscriptures/morphhb`) & `HebrewLexicon`**:
+   - **Base Text License**: **Public Domain** (Westminster Leningrad Codex / WLC).
+   - **Morphology & Lexicon License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (commercial use permitted with attribution).
+   - **Source**: [openscriptures/morphhb](https://github.com/openscriptures/morphhb) (`wlc/*.xml`) and [openscriptures/HebrewLexicon](https://github.com/openscriptures/HebrewLexicon).
 
 ### Greek New Testament (SBLGNT)
 1. **SBL Greek New Testament**: Edited by Michael W. Holmes, Copyright 2010 Society of Biblical Literature and Logos Bible Software ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

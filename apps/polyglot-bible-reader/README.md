@@ -53,14 +53,14 @@ All textual assets are derived from open datasets that permit non-commercial res
 
 > [!IMPORTANT]
 > **Non-Commercial Data Notice (Hebrew OT & Syriac Peshitta OT)**:
-> The Hebrew Bible text, lemma, and morphological dataset is derived from the **ETCBC / Text-Fabric BHSA** dataset and **Eliran Wong's BHS-morphology** package, and the Syriac Peshitta OT is derived from the **ETCBC/peshitta** (Leiden Peshitta Institute) dataset—both licensed under **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** (commercial use prohibited).
+> The Syriac Peshitta OT is derived from the **ETCBC/peshitta** (Leiden Peshitta Institute) dataset—licensed under **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** (commercial use prohibited). The Hebrew Bible (`WLC`) uses **Open Scriptures `morphhb` & `HebrewLexicon`** (Public Domain text / CC BY 4.0 annotations).
 
 - **Latin Vulgate**: Clementine Vulgate (1592); sourced from [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (Public Domain).
 - **King James Version (KJV)**: Authorized Version (1611 with Apocrypha); sourced from [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) (Public Domain).
 - **World English Bible (WEB)**: Produced by Rainbow Missions / Michael Paul Johnson via [eBible.org](https://ebible.org/eng-webbe) (Public Domain).
 - **Brenton's English Septuagint**: Sir L.C.L. Brenton (1851); sourced via [eBible.org (`eng-Brenton`)](https://ebible.org/eng-Brenton) (Public Domain).
 - **Hebrew Bible — WLC (Open Scriptures)**: Westminster Leningrad Codex (Public Domain) with Open Scriptures morphology and lexicon ([openscriptures/morphhb](https://github.com/openscriptures/morphhb), [HebrewLexicon](https://github.com/openscriptures/HebrewLexicon), CC BY 4.0).
-- **Hebrew Bible — BHS (ETCBC)**: Curated by the Eep Talstra Centre for Bible and Computer ([ETCBC/bhsa](https://github.com/ETCBC/bhsa)) and Eliran Wong ([BHS-morphology](https://github.com/eliranwong/BHS-morphology)) (CC BY-NC 4.0).
+- **Hebrew Bible — WLC (Open Scriptures)**: Westminster Leningrad Codex (Public Domain) with morphology and lexicon from [openscriptures/morphhb](https://github.com/openscriptures/morphhb) and [openscriptures/HebrewLexicon](https://github.com/openscriptures/HebrewLexicon) (CC BY 4.0).
 - **Septuagint (LXX)**: H.B. Swete edition (Cambridge, 1887–1912, reprint 1930; Public Domain), transcribed by Eliran Wong and collaborators ([LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930), GPL-3.0), with `swete_morphology` (Stanza `grc_proiel` / CC BY-NC-SA 3.0).
 - **Greek New Testament (SBLGNT)**: Edited by Michael W. Holmes, Copyright 2010 Society of Biblical Literature and Logos Bible Software ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). MorphGNT parsing by James Tauber (CC BY 4.0).
 - **Open Greek New Testament (OpenGNT)**: NA28-aligned open text and parsing curated by Eliran Wong ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).

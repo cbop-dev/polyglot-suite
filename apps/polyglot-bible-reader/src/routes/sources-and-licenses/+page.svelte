@@ -73,7 +73,7 @@
 				</p>
 				<ul class="mb-4 list-inside list-disc space-y-1 text-xs text-ink-soft">
 					<li><strong>Public Domain Translations:</strong> Latin Vulgate, KJV, WEB, Brenton LXX, Douay-Rheims, Lutherbibel 1912, and Vamvas Modern Greek.</li>
-					<li><strong>Non-Commercial Restriction:</strong> BHS (<code>ETCBC/bhsa</code>) and Syriac Peshitta OT (<code>ETCBC/peshitta</code>) are strictly restricted to non-commercial usage (<code>CC BY-NC 4.0</code>); Swete LXX morphology uses <code>UD_Ancient_Greek-PROIEL</code> (<code>CC BY-NC-SA 3.0</code>).</li>
+					<li><strong>Non-Commercial Restriction:</strong> Syriac Peshitta OT (<code>ETCBC/peshitta</code>) is strictly restricted to non-commercial usage (<code>CC BY-NC 4.0</code>); Swete LXX morphology uses <code>UD_Ancient_Greek-PROIEL</code> (<code>CC BY-NC-SA 3.0</code>).</li>
 				</ul>
 			</div>
 			<div class="flex flex-wrap gap-2 border-t border-rule pt-4 text-xs">
@@ -209,42 +209,6 @@
 				</div>
 				<p class="text-sm opacity-90">
 					Base text: Westminster Leningrad Codex (WLC, <strong>Public Domain</strong>). Morphological parsing, augmented Strong's numbers, and lexical glosses provided by the Open Scriptures Hebrew Bible project (<a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener noreferrer" class="text-link underline">openscriptures/morphhb</a> &amp; <a href="https://github.com/openscriptures/HebrewLexicon" target="_blank" rel="noopener noreferrer" class="text-link underline">openscriptures/HebrewLexicon</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY 4.0</a>.
-				</p>
-			</div>
-
-			<!-- BHS Hebrew Bible / ETCBC -->
-			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
-				<div class="flex flex-wrap items-baseline justify-between gap-2">
-					<h3 class="text-lg font-bold">Biblia Hebraica Stuttgartensia Amstelodamensis (BHS / ETCBC)</h3>
-					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">
-						<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>
-					</span>
-				</div>
-				<p class="text-sm opacity-90">
-					Hebrew Bible text, morphology, and syntactic data developed by the
-					<a href="https://etcbc.nl" target="_blank" rel="noopener noreferrer" class="text-link underline hover:opacity-80">Eep Talstra Centre for Bible and Computer</a>
-					(Vrije Universiteit Amsterdam).
-				</p>
-				<p class="text-xs text-ink-soft">
-					Source repository: <a href="https://github.com/ETCBC/bhsa" target="_blank" rel="noopener noreferrer" class="text-link underline">ETCBC/bhsa on GitHub</a>.
-					Licensed under Creative Commons Attribution-NonCommercial 4.0 International (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>). <strong>Commercial use is strictly prohibited.</strong>
-				</p>
-			</div>
-
-			<!-- Eliran Wong's BHS-morphology -->
-			<div class="border border-rule bg-page p-5 rounded-lg shadow-sm space-y-2">
-				<div class="flex flex-wrap items-baseline justify-between gap-2">
-					<h3 class="text-lg font-bold">Eliran Wong's BHS-morphology</h3>
-					<span class="font-mono text-xs border border-rule px-2 py-0.5 rounded">
-						<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>
-					</span>
-				</div>
-				<p class="text-sm opacity-90">
-					Hebrew Bible morphology data package and format alignments curated by Eliran Wong.
-				</p>
-				<p class="text-xs text-ink-soft">
-					Source repository: <a href="https://github.com/eliranwong/BHS-morphology" target="_blank" rel="noopener noreferrer" class="text-link underline">eliranwong/BHS-morphology on GitHub</a>.
-					Licensed under Creative Commons Attribution-NonCommercial 4.0 International (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-link underline">CC BY-NC 4.0</a>). <strong>Commercial use is strictly prohibited.</strong>
 				</p>
 			</div>
 
