@@ -64,6 +64,7 @@ class OSHBLexicon:
         self.lexicon_dir = lexicon_dir or (CACHE_DIR / "sources" / "HebrewLexicon")
         self.by_aug: Dict[str, Dict[str, str]] = {}
         self.by_strongs: Dict[str, Dict[str, str]] = {}
+        self.by_strongs_all: Dict[str, list[Dict[str, str]]] = {}
         self._loaded = False
 
     def load(self) -> "OSHBLexicon":
@@ -101,6 +102,7 @@ class OSHBLexicon:
                 }
                 li_entries[eid] = rec
                 if strongs:
+                    self.by_strongs_all.setdefault(strongs, []).append(rec)
                     is_primary = (aug_attr == "" or aug_attr == "a")
                     prev_aug = by_strongs_aug.get(strongs)
                     if strongs not in self.by_strongs or (is_primary and prev_aug not in ("", "a")):
@@ -171,3 +173,21 @@ class OSHBLexicon:
                 "gloss": PREFIX_FALLBACK_GLOSSES[key],
             }
         return None
+
+    def lookup_matching(self, aug_or_strongs: str, preferred_lemma: str) -> Optional[Dict[str, str]]:
+        """Look up by Strong's ID, preferring an entry whose consonantal form matches preferred_lemma."""
+        if not self._loaded:
+            self.load()
+        key = re.sub(r"\s+", "", aug_or_strongs or "")
+        if key in self.by_aug:
+            return self.by_aug[key]
+        norm = normalize_strongs_id(key)
+        pref_plain = strip_hebrew_marks(preferred_lemma or "")
+        if norm and pref_plain and norm in self.by_strongs_all:
+            for rec in self.by_strongs_all[norm]:
+                if rec.get("plain") == pref_plain and rec.get("gloss"):
+                    return rec
+            for rec in self.by_strongs_all[norm]:
+                if rec.get("plain") == pref_plain:
+                    return rec
+        return self.lookup(aug_or_strongs)

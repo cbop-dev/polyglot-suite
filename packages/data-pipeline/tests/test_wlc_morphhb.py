@@ -37,6 +37,9 @@ def test_oshb_lexicon_key_lookups_and_prefixes():
     assert lex.lookup("H2088")["gloss"] == "this"
     assert lex.lookup("H3212")["gloss"] == "go"
     assert lex.lookup("H3130")["gloss"] == "Joseph"
+    assert lex.lookup_matching("H6965", "קוּם")["gloss"] == "arise"
+    assert lex.lookup_matching("H518", "אִם")["gloss"] == "if"
+    assert lex.lookup_matching("H7704", "שָׂדֶה")["lemma"] == "שָׂדֶה"
 
     for ch, expected in PREFIX_FALLBACK_GLOSSES.items():
         rec = lex.lookup(ch)

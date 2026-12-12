@@ -83,6 +83,59 @@ def load_original_json(file_path: Path) -> Any:
         with open(file_path, "r", encoding="utf-8") as f:
             return json.load(f)
 
+def load_oshb_lexicon():
+    """Load OpenScriptures HebrewLexicon via data-pipeline package alias."""
+    import sys
+    import types
+    if "data_pipeline" not in sys.modules:
+        pkg = types.ModuleType("data_pipeline")
+        pkg.__path__ = [str(REPO_ROOT / "packages/data-pipeline")]
+        sys.modules["data_pipeline"] = pkg
+    from data_pipeline.adapters.oshb_lexicon import OSHBLexicon
+    return OSHBLexicon().load()
+
+
+def pick_ranked_lexeme(
+    s_norm: Optional[str],
+    display_lemma: str,
+    normalize_exact,
+    normalize_clean,
+    by_strongs_candidates: Dict[str, List[Tuple[int, str, str, int]]],
+    by_exact: Dict[str, int],
+    by_clean: Dict[str, int],
+) -> Optional[int]:
+    """Select the best master lexeme_id using ranked disambiguation instead of first-row-wins.
+
+    Priority:
+      1. Same Strong's ID + exact normalized lemma
+      2. Same Strong's ID + accent/niqqud-stripped lemma
+      3. Exact normalized lemma (across catalog)
+      4. Accent/niqqud-stripped lemma (across catalog)
+      5. Highest-frequency candidate sharing the same Strong's ID
+    """
+    lem_exact = normalize_exact(display_lemma or "")
+    lem_clean = normalize_clean(lem_exact)
+
+    candidates = by_strongs_candidates.get(s_norm, []) if s_norm else []
+    if candidates:
+        for l_id, l_lem, l_clean, _cnt in candidates:
+            if lem_exact and l_lem == lem_exact:
+                return l_id
+        for l_id, l_lem, l_clean, _cnt in candidates:
+            if lem_clean and l_clean == lem_clean:
+                return l_id
+
+    if lem_exact and lem_exact in by_exact:
+        return by_exact[lem_exact]
+    if lem_clean and lem_clean in by_clean:
+        return by_clean[lem_clean]
+
+    if candidates:
+        # Candidates are pre-sorted by frequency descending
+        return candidates[0][0]
+    return None
+
+
 def migrate_connection(conn: sqlite3.Connection):
     t_start = time.time()
     cur = conn.cursor()
@@ -131,62 +184,72 @@ def migrate_connection(conn: sqlite3.Connection):
         cur.execute("DELETE FROM sqlite_sequence WHERE name IN ('lexemes')")
         conn.commit()
 
-    # 3. Populate Hebrew Lexemes (BHS)
-    print("\n>>> Step 3: Ingesting Hebrew BHS Lexemes (Recovering 797 conflated lemmas) <<<")
-    bhs_data = load_original_json(BLE_DATA_DIR / "bhs/lexemes.json")
+    # 3. Populate Hebrew Lexemes from Open Scriptures WLC + HebrewLexicon (NO ETCBC bhs/lexemes.json)
+    print("\n>>> Step 3: Ingesting Hebrew Open Scriptures (WLC morphhb + HebrewLexicon) Lexemes <<<")
+    oshb = load_oshb_lexicon()
+    cur.execute("""
+        SELECT lemma_key, display_lemma, total_count
+        FROM lemma_stats
+        WHERE corpus_id = 'wlc'
+        ORDER BY total_count DESC, lemma_key ASC
+    """)
+    wlc_stat_rows = cur.fetchall()
 
-    bhs_rows = []
-    # bhs_id -> lexeme_id map (populated after insert)
-    # wlc_lookup: (strongs_or_stripped) -> lexeme_id
-    for raw_id, v in bhs_data.items():
-        node_id = int(raw_id)
-        lemma_nfc = unicodedata.normalize("NFC", v["lemma"])
+    hebrew_rows = []
+    hebrew_counts_by_src: Dict[str, int] = {}
+    for l_key, d_lem, cnt in wlc_stat_rows:
+        lex_entry = oshb.lookup_matching(l_key, d_lem)
+        raw_lem = d_lem or (lex_entry["lemma"] if lex_entry and lex_entry.get("lemma") else l_key)
+        lemma_nfc = unicodedata.normalize("NFC", raw_lem)
         lemma_clean = strip_hebrew_niqqud(lemma_nfc)
-        s_id = normalize_strongs(v.get("strongs"), default_prefix="H")
-        pos = str(v.get("pos", ""))
-        gloss = v.get("gloss", "")
-        source_id = f"bhs:{node_id}"
+        s_id = normalize_strongs(l_key, default_prefix="H") if l_key.startswith("H") else None
+        gloss = lex_entry.get("gloss", "") if lex_entry else ""
+        source_id = f"wlc:{l_key}"
+        hebrew_counts_by_src[source_id] = int(cnt or 0)
 
-        bhs_rows.append((
+        hebrew_rows.append((
             "hebrew",
             lemma_nfc,
             lemma_clean,
             s_id,
-            pos,
+            "",
             gloss,
-            source_id
+            source_id,
         ))
 
     cur.executemany("""
         INSERT INTO lexemes (language, lemma, lemma_clean, strongs_id, pos, gloss, source_id)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, bhs_rows)
+    """, hebrew_rows)
     conn.commit()
-    print(f"Inserted {len(bhs_rows):,} Hebrew BHS lexemes.")
+    print(f"Inserted {len(hebrew_rows):,} Hebrew Open Scriptures WLC lexemes.")
 
-    # Build Hebrew mapping caches
+    # Build Hebrew mapping caches (1-to-1 by key/strongs, frequency-ranked candidates)
     cur.execute("SELECT id, lemma, lemma_clean, strongs_id, source_id FROM lexemes WHERE language = 'hebrew'")
-    hebrew_bhs_map: Dict[int, int] = {}       # bhs node_id -> lexeme_id
-    hebrew_by_strongs: Dict[str, int] = {}    # strongs_id -> lexeme_id
-    hebrew_by_lemma: Dict[str, int] = {}      # lemma -> lexeme_id
-    hebrew_by_clean: Dict[str, int] = {}      # lemma_clean -> lexeme_id
+    hebrew_by_key: Dict[str, int] = {}
+    hebrew_by_strongs_candidates: Dict[str, List[Tuple[int, str, str, int]]] = defaultdict(list)
+    hebrew_by_lemma: Dict[str, int] = {}
+    hebrew_by_clean: Dict[str, int] = {}
 
     for l_id, lem, clean, strng, src in cur.fetchall():
-        if src and src.startswith("bhs:"):
-            b_id = int(src.split(":")[1])
-            hebrew_bhs_map[b_id] = l_id
-        if strng and strng not in hebrew_by_strongs:
-            hebrew_by_strongs[strng] = l_id
+        freq = hebrew_counts_by_src.get(src or "", 0)
+        if src and src.startswith("wlc:"):
+            hebrew_by_key[src.split(":", 1)[1]] = l_id
+        if strng:
+            hebrew_by_strongs_candidates[strng].append((l_id, lem, clean, freq))
         if lem not in hebrew_by_lemma:
             hebrew_by_lemma[lem] = l_id
         if clean not in hebrew_by_clean:
             hebrew_by_clean[clean] = l_id
+    for cands in hebrew_by_strongs_candidates.values():
+        cands.sort(key=lambda x: (-x[3], x[0]))
 
     # 4. Populate Greek Lexemes (Septuagint LXX)
     print("\n>>> Step 4: Ingesting Greek Septuagint (LXX) Lexemes (19,032 accented entries) <<<")
     lxx_data = load_original_json(BLE_DATA_DIR / "lxx/lexemes.json")
 
     lxx_rows = []
+    greek_counts_by_src: Dict[str, int] = {}
     for raw_id, v in lxx_data.items():
         node_id = int(raw_id)
         lemma_tonos = to_tonos(v["lemma"])
@@ -195,6 +258,7 @@ def migrate_connection(conn: sqlite3.Connection):
         pos = str(v.get("pos", ""))
         gloss = v.get("gloss", "")
         source_id = f"lxx:{node_id}"
+        greek_counts_by_src[source_id] = int(v.get("total", 0) or 0)
 
         lxx_rows.append((
             "greek",
@@ -213,23 +277,26 @@ def migrate_connection(conn: sqlite3.Connection):
     conn.commit()
     print(f"Inserted {len(lxx_rows):,} Greek LXX lexemes.")
 
-    # Build Greek LXX mapping caches
+    # Build Greek LXX mapping caches (frequency-ranked candidates per Strong's ID)
     cur.execute("SELECT id, lemma, lemma_clean, strongs_id, source_id FROM lexemes WHERE language = 'greek'")
     greek_by_tonos: Dict[str, int] = {}       # lemma (tonos) -> lexeme_id
-    greek_by_strongs: Dict[str, int] = {}     # strongs_id -> lexeme_id
+    greek_by_strongs_candidates: Dict[str, List[Tuple[int, str, str, int]]] = defaultdict(list)
     greek_by_clean: Dict[str, int] = {}       # lemma_clean -> lexeme_id
     greek_lxx_map: Dict[int, int] = {}        # lxx node_id -> lexeme_id
 
     for l_id, lem, clean, strng, src in cur.fetchall():
+        freq = greek_counts_by_src.get(src or "", 0)
         if src and src.startswith("lxx:"):
             x_id = int(src.split(":")[1])
             greek_lxx_map[x_id] = l_id
         if lem not in greek_by_tonos:
             greek_by_tonos[lem] = l_id
-        if strng and strng not in greek_by_strongs:
-            greek_by_strongs[strng] = l_id
+        if strng:
+            greek_by_strongs_candidates[strng].append((l_id, lem, clean, freq))
         if clean not in greek_by_clean:
             greek_by_clean[clean] = l_id
+    for cands in greek_by_strongs_candidates.values():
+        cands.sort(key=lambda x: (-x[3], x[0]))
 
     # 5. Populate / Unify Greek NT (SBLGNT)
     print("\n>>> Step 5: Unifying Greek NT (SBLGNT) with LXX into Master Catalog <<<")
@@ -247,13 +314,15 @@ def migrate_connection(conn: sqlite3.Connection):
         pos = str(v.get("pos", ""))
         gloss = v.get("gloss", "")
 
-        matched_lexeme_id: Optional[int] = None
-        # Match priority 1: Exact Tonos lemma
-        if lemma_tonos in greek_by_tonos:
-            matched_lexeme_id = greek_by_tonos[lemma_tonos]
-        # Match priority 2: Strong's ID match with same stripped consonants
-        elif s_id and s_id in greek_by_strongs and lemma_clean == strip_greek_accents(sblgnt_data[raw_id]["lemma"]):
-            matched_lexeme_id = greek_by_strongs[s_id]
+        matched_lexeme_id = pick_ranked_lexeme(
+            s_id,
+            lemma_tonos,
+            to_tonos,
+            strip_greek_accents,
+            greek_by_strongs_candidates,
+            greek_by_tonos,
+            greek_by_clean,
+        )
 
         if matched_lexeme_id is not None:
             greek_sblgnt_map[node_id] = matched_lexeme_id
@@ -262,13 +331,14 @@ def migrate_connection(conn: sqlite3.Connection):
             source_id = f"sblgnt:{node_id}"
             nt_exclusive_rows.append((
                 node_id,
+                int(v.get("total", 0) or 0),
                 ("greek", lemma_tonos, lemma_clean, s_id, pos, gloss, source_id)
             ))
 
     print(f"Unified {unified_with_lxx:,} NT words with existing LXX lexemes.")
     print(f"Inserting {len(nt_exclusive_rows):,} NT-exclusive Greek lemmas...")
 
-    for node_id, row in nt_exclusive_rows:
+    for node_id, nt_total, row in nt_exclusive_rows:
         cur.execute("""
             INSERT INTO lexemes (language, lemma, lemma_clean, strongs_id, pos, gloss, source_id)
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -279,9 +349,13 @@ def migrate_connection(conn: sqlite3.Connection):
         lem = row[1]
         clean = row[2]
         strng = row[3]
-        if lem not in greek_by_tonos: greek_by_tonos[lem] = l_id
-        if strng and strng not in greek_by_strongs: greek_by_strongs[strng] = l_id
-        if clean not in greek_by_clean: greek_by_clean[clean] = l_id
+        if lem not in greek_by_tonos:
+            greek_by_tonos[lem] = l_id
+        if strng:
+            greek_by_strongs_candidates[strng].append((l_id, lem, clean, nt_total))
+            greek_by_strongs_candidates[strng].sort(key=lambda x: (-x[3], x[0]))
+        if clean not in greek_by_clean:
+            greek_by_clean[clean] = l_id
 
     conn.commit()
 
@@ -379,14 +453,6 @@ def migrate_connection(conn: sqlite3.Connection):
             ))
         return out_rows
 
-    print("Generating corpus_lemma_stats for BHS...")
-    bhs_stats = load_ble_corpus_stats("bhs", hebrew_bhs_map)
-    cur.executemany("""
-        INSERT OR REPLACE INTO corpus_lemma_stats (lexeme_id, corpus_id, total_count, frequency_per_10k, book_counts_json)
-        VALUES (?, ?, ?, ?, ?)
-    """, bhs_stats)
-    print(f"  Inserted {len(bhs_stats):,} rows for 'bhs'.")
-
     print("Generating corpus_lemma_stats for LXX...")
     lxx_stats = load_ble_corpus_stats("lxx", greek_lxx_map)
     cur.executemany("""
@@ -422,15 +488,15 @@ def migrate_connection(conn: sqlite3.Connection):
     lsj_updates = []
     for lex_entry_id, s_id, lem in cur.fetchall():
         s_norm = normalize_strongs(s_id, default_prefix="G")
-        lem_tonos = to_tonos(lem)
-        matched_id = None
-        if s_norm and s_norm in greek_by_strongs:
-            matched_id = greek_by_strongs[s_norm]
-        elif lem_tonos in greek_by_tonos:
-            matched_id = greek_by_tonos[lem_tonos]
-        elif strip_greek_accents(lem) in greek_by_clean:
-            matched_id = greek_by_clean[strip_greek_accents(lem)]
-
+        matched_id = pick_ranked_lexeme(
+            s_norm,
+            lem,
+            to_tonos,
+            strip_greek_accents,
+            greek_by_strongs_candidates,
+            greek_by_tonos,
+            greek_by_clean,
+        )
         if matched_id:
             lsj_updates.append((matched_id, lex_entry_id))
 
@@ -439,15 +505,15 @@ def migrate_connection(conn: sqlite3.Connection):
     bdb_updates = []
     for lex_entry_id, s_id, lem in cur.fetchall():
         s_norm = normalize_strongs(s_id, default_prefix="H")
-        clean_lem = strip_hebrew_niqqud(lem)
-        matched_id = None
-        if s_norm and s_norm in hebrew_by_strongs:
-            matched_id = hebrew_by_strongs[s_norm]
-        elif lem in hebrew_by_lemma:
-            matched_id = hebrew_by_lemma[lem]
-        elif clean_lem in hebrew_by_clean:
-            matched_id = hebrew_by_clean[clean_lem]
-
+        matched_id = pick_ranked_lexeme(
+            s_norm,
+            lem,
+            lambda s: unicodedata.normalize("NFC", s),
+            strip_hebrew_niqqud,
+            hebrew_by_strongs_candidates,
+            hebrew_by_lemma,
+            hebrew_by_clean,
+        )
         if matched_id:
             bdb_updates.append((matched_id, lex_entry_id))
 
@@ -466,27 +532,30 @@ def migrate_connection(conn: sqlite3.Connection):
     for c_id, l_key, d_lem in ls_rows:
         matched_id: Optional[int] = None
         if c_id == "wlc":
-            s_norm = normalize_strongs(l_key, default_prefix="H")
-            if s_norm in hebrew_by_strongs:
-                matched_id = hebrew_by_strongs[s_norm]
-            elif d_lem in hebrew_by_lemma:
-                matched_id = hebrew_by_lemma[d_lem]
-            elif strip_hebrew_niqqud(d_lem) in hebrew_by_clean:
-                matched_id = hebrew_by_clean[strip_hebrew_niqqud(d_lem)]
-        elif c_id in ("swete_lxx", "lxx"):
-            s_norm = normalize_strongs(l_key, default_prefix="G")
-            if s_norm in greek_by_strongs:
-                matched_id = greek_by_strongs[s_norm]
-            elif to_tonos(d_lem) in greek_by_tonos:
-                matched_id = greek_by_tonos[to_tonos(d_lem)]
-            elif strip_greek_accents(d_lem) in greek_by_clean:
-                matched_id = greek_by_clean[strip_greek_accents(d_lem)]
-        elif c_id in ("ognt", "sblgnt"):
-            s_norm = normalize_strongs(l_key, default_prefix="G")
-            if s_norm in greek_by_strongs:
-                matched_id = greek_by_strongs[s_norm]
-            elif to_tonos(d_lem) in greek_by_tonos:
-                matched_id = greek_by_tonos[to_tonos(d_lem)]
+            if l_key in hebrew_by_key:
+                matched_id = hebrew_by_key[l_key]
+            else:
+                s_norm = normalize_strongs(l_key, default_prefix="H") if l_key.startswith("H") else None
+                matched_id = pick_ranked_lexeme(
+                    s_norm,
+                    d_lem,
+                    lambda s: unicodedata.normalize("NFC", s),
+                    strip_hebrew_niqqud,
+                    hebrew_by_strongs_candidates,
+                    hebrew_by_lemma,
+                    hebrew_by_clean,
+                )
+        elif c_id in ("swete_lxx", "lxx", "ognt", "sblgnt"):
+            s_norm = normalize_strongs(l_key, default_prefix="G") if (l_key.startswith(("G", "g")) or l_key.isdigit()) else None
+            matched_id = pick_ranked_lexeme(
+                s_norm,
+                d_lem,
+                to_tonos,
+                strip_greek_accents,
+                greek_by_strongs_candidates,
+                greek_by_tonos,
+                greek_by_clean,
+            )
         elif c_id == "peshitta":
             if l_key in peshitta_map:
                 matched_id = peshitta_map[l_key]
@@ -552,6 +621,25 @@ def migrate_connection(conn: sqlite3.Connection):
     print("\n>>> Step 13: Running ANALYZE for query planner statistics <<<")
     cur.execute("ANALYZE")
     conn.commit()
+
+    # Step 14: Post-migration invariants
+    print("\n>>> Step 14: Verifying Post-Migration Lexeme Invariants <<<")
+    cur.execute("""
+        SELECT strongs_id, COUNT(*) FROM lexemes
+        WHERE language = 'hebrew' AND strongs_id IS NOT NULL AND strongs_id != ''
+        GROUP BY strongs_id HAVING COUNT(*) > 1
+    """)
+    dup_heb = cur.fetchall()
+    if dup_heb:
+        raise RuntimeError(f"Duplicate Hebrew strongs_id found in lexemes: {dup_heb[:10]}")
+
+    cur.execute("SELECT COUNT(*) FROM lemma_stats WHERE corpus_id = 'wlc' AND lexeme_id IS NULL")
+    null_wlc = cur.fetchone()[0]
+    if null_wlc != 0:
+        raise RuntimeError(f"Expected 0 NULL lexeme_id for wlc, found {null_wlc}")
+
+    print(f"  ✓ Hebrew lexemes invariant PASSED: 0 duplicate strongs_id, 0 NULL lexeme_id in wlc.")
+    print(f"  Migration completed in {time.time() - t_start:.2f}s.")
 
 def migrate(db_path: Path = DB_PATH):
     print("==================================================")
