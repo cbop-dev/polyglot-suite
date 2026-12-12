@@ -19,6 +19,24 @@ from ..config import CACHE_DIR
 HL_NS = "http://openscriptures.github.com/morphhb/namespace"
 NS_MAP = {"hl": HL_NS}
 HEB_MARKS_RE = re.compile(r"[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]")
+EDITORIAL_SUFFIX_RE = re.compile(r"\.\s*(?:Compare|See also|Cf\.)\.?$", re.IGNORECASE)
+
+PREFIX_FALLBACK_GLOSSES: Dict[str, str] = {
+    "ל": "to, for",
+    "ב": "in, with",
+    "מ": "from",
+    "כ": "as, like",
+    "ה": "the",
+}
+
+
+def sanitize_gloss(gloss: str) -> str:
+    """Clean minor editorial fragments and excess whitespace from OSHB glosses."""
+    if not gloss:
+        return ""
+    cleaned = re.sub(r"\s+", " ", gloss).strip()
+    cleaned = EDITORIAL_SUFFIX_RE.sub("", cleaned).strip()
+    return cleaned.rstrip(".").strip() if cleaned.endswith(".") else cleaned
 
 
 def strip_hebrew_marks(text: str) -> str:
@@ -71,7 +89,7 @@ class OSHBLexicon:
                 def_el = entry.find("hl:def", NS_MAP)
                 xref_el = entry.find("hl:xref", NS_MAP)
                 lemma = "".join(w_el.itertext()).strip() if w_el is not None else ""
-                gloss = "".join(def_el.itertext()).strip() if def_el is not None else ""
+                gloss = sanitize_gloss("".join(def_el.itertext())) if def_el is not None else ""
                 raw_strong = xref_el.attrib.get("strong", "") if xref_el is not None else ""
                 aug_attr = xref_el.attrib.get("aug", "").strip().lower() if xref_el is not None else ""
                 strongs = normalize_strongs_id(raw_strong)
@@ -116,7 +134,7 @@ class OSHBLexicon:
                 meaning_el = entry.find("hl:meaning", NS_MAP)
                 gloss = ""
                 if meaning_el is not None:
-                    defs = ["".join(d.itertext()).strip() for d in meaning_el.findall("hl:def", NS_MAP)]
+                    defs = [sanitize_gloss("".join(d.itertext())) for d in meaning_el.findall("hl:def", NS_MAP)]
                     defs = [d for d in defs if d]
                     if defs:
                         gloss = ", ".join(defs[:2])
@@ -134,7 +152,7 @@ class OSHBLexicon:
         return self
 
     def lookup(self, aug_or_strongs: str) -> Optional[Dict[str, str]]:
-        """Look up by augmented Strong's key ('1254 a', '7225') or 'H7225'."""
+        """Look up by augmented Strong's key ('1254 a', '7225'), 'H7225', or bare prefix ('ל')."""
         if not self._loaded:
             self.load()
         key = re.sub(r"\s+", "", aug_or_strongs or "")
@@ -145,4 +163,11 @@ class OSHBLexicon:
         norm = normalize_strongs_id(key)
         if norm in self.by_strongs:
             return self.by_strongs[norm]
+        if key in PREFIX_FALLBACK_GLOSSES:
+            return {
+                "lemma": key,
+                "plain": key,
+                "strongs": "",
+                "gloss": PREFIX_FALLBACK_GLOSSES[key],
+            }
         return None

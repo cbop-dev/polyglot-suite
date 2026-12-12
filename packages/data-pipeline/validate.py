@@ -392,7 +392,7 @@ class DatabaseValidator:
         t0_lemma = toks[0][4] if isinstance(toks[0], list) else toks[0]["lemma"]
         assert t0_strongs == "G1722" and t0_lemma == "ἐν"
 
-        # Check Genesis 1:1 in wlc (segmented into 11 morphemes with prefixes like בְּ and הַ)
+        # Check Genesis 1:1 in wlc (7 word-level Open Scriptures morphhb tokens with compound morphology)
         gen1 = cur.execute("""
             SELECT tokens_json 
             FROM text_units 
@@ -400,11 +400,13 @@ class DatabaseValidator:
         """).fetchone()
         assert gen1 is not None and gen1["tokens_json"], "Missing WLC Genesis 1:1 tokens"
         toks_he = json.loads(gen1["tokens_json"])
-        print(f"  WLC Genesis 1:1 morpheme token count: {len(toks_he)}")
-        assert len(toks_he) == 11, f"Expected 11 morphemes in Genesis 1:1, got {len(toks_he)}"
-        t1_strongs = toks_he[1][2] if isinstance(toks_he[1], list) else toks_he[1]["strongs"]
-        t1_lemma = toks_he[1][4] if isinstance(toks_he[1], list) else toks_he[1]["lemma"]
-        assert t1_strongs == "H7225" and "רֵאשִׁית" in t1_lemma
+        print(f"  WLC Genesis 1:1 word token count: {len(toks_he)}")
+        assert len(toks_he) == 7, f"Expected 7 word-level tokens in Genesis 1:1, got {len(toks_he)}"
+        t0_strongs = toks_he[0][2] if isinstance(toks_he[0], list) else toks_he[0]["strongs"]
+        t0_morph = toks_he[0][3] if isinstance(toks_he[0], list) else toks_he[0]["morph"]
+        t0_lemma = toks_he[0][4] if isinstance(toks_he[0], list) else toks_he[0]["lemma"]
+        assert t0_strongs == "H7225" and "רֵאשִׁית" in t0_lemma
+        assert "Prep-b" in t0_morph and "N-fsa" in t0_morph
 
         print("  Token JSON verification: PASSED!")
         return True
@@ -432,11 +434,29 @@ class DatabaseValidator:
         top_book = b_list[0]["title"] if isinstance(b_list[0], dict) else b_list[0][0]
         print(f"  Spot-check H7225 (Reshith): total={h7225['total_count']}, top_book={top_book}")
 
-        # 3. Spot check WLC H9003 (Preposition Beth בְּ)
-        h9003 = cur.execute("SELECT * FROM lemma_stats WHERE corpus_id = 'wlc' AND lemma_key = 'H9003'").fetchone()
-        assert h9003 is not None, "Missing H9003 in WLC lemma_stats"
-        assert h9003["total_count"] >= 15000, f"Expected H9003 total >= 15000, got {h9003['total_count']}"
-        print(f"  Spot-check H9003 (Beth prefix): total={h9003['total_count']:,}")
+        # 3. Verify WLC uses clean Open Scriptures Strong's keys (no H9000-H9009 collisions)
+        h900x = cur.execute(
+            "SELECT lemma_key, display_lemma FROM lemma_stats WHERE corpus_id = 'wlc' AND lemma_key GLOB 'H900[0-9]'"
+        ).fetchall()
+        assert len(h900x) == 0, f"Unexpected ETCBC extended prefix keys in WLC: {[r['lemma_key'] for r in h900x]}"
+        expected_wlc = {
+            "H3068": "יהוה",
+            "H1121": "בֵּן",
+            "H3808": "לֹא",
+            "H4428": "מֶ֫לֶךְ",
+            "H6213": "עָשָׂה",
+            "H5921": "עַל",
+        }
+        for skey, exp_lem in expected_wlc.items():
+            row = cur.execute(
+                "SELECT display_lemma, total_count FROM lemma_stats WHERE corpus_id = 'wlc' AND lemma_key = ?",
+                (skey,),
+            ).fetchone()
+            assert row is not None, f"Missing {skey} in WLC lemma_stats"
+            assert row["display_lemma"] == exp_lem, (
+                f"Expected {skey} -> {exp_lem!r}, got {row['display_lemma']!r}"
+            )
+        print("  WLC Open Scriptures Strong's spot-checks (H3068/H1121/H3808/H4428/H6213/H5921): PASSED!")
 
         # 4. Spot check OGNT G2424 (Jesus)
         g2424 = cur.execute("SELECT * FROM lemma_stats WHERE corpus_id = 'ognt' AND lemma_key = 'G2424'").fetchone()

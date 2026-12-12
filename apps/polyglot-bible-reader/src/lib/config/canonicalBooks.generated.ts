@@ -3868,48 +3868,7 @@ export const VERSION_AVAILABLE_BOOKS: Record<string, string[]> = {
     "Jude",
     "Rev"
   ],
-  "BHS": [
-    "Gen",
-    "Exod",
-    "Lev",
-    "Num",
-    "Deut",
-    "Josh",
-    "Judg",
-    "1Sam",
-    "2Sam",
-    "1Kgs",
-    "2Kgs",
-    "Isa",
-    "Jer",
-    "Ezek",
-    "Hos",
-    "Joel",
-    "Amos",
-    "Obad",
-    "Jonah",
-    "Mic",
-    "Nah",
-    "Hab",
-    "Zeph",
-    "Hag",
-    "Zech",
-    "Mal",
-    "Ps",
-    "Prov",
-    "Job",
-    "Cant",
-    "Ruth",
-    "Lam",
-    "Qoh",
-    "Esth",
-    "Dan",
-    "Ezra",
-    "Neh",
-    "1Chr",
-    "2Chr"
-  ],
-  "WLC-OSHB": [
+  "WLC": [
     "Gen",
     "Exod",
     "Lev",
@@ -4683,48 +4642,7 @@ export const VERSION_CANONICAL_CODES: Record<string, string[]> = {
     "JUD",
     "REV"
   ],
-  "BHS": [
-    "GEN",
-    "EXO",
-    "LEV",
-    "NUM",
-    "DEU",
-    "JOS",
-    "JDG",
-    "1SA",
-    "2SA",
-    "1KI",
-    "2KI",
-    "ISA",
-    "JER",
-    "EZK",
-    "HOS",
-    "JOL",
-    "AMO",
-    "OBA",
-    "JON",
-    "MIC",
-    "NAM",
-    "HAB",
-    "ZEP",
-    "HAG",
-    "ZEC",
-    "MAL",
-    "PSA",
-    "PRO",
-    "JOB",
-    "SNG",
-    "RUT",
-    "LAM",
-    "ECC",
-    "EST",
-    "DAN",
-    "EZR",
-    "NEH",
-    "1CH",
-    "2CH"
-  ],
-  "WLC-OSHB": [
+  "WLC": [
     "GEN",
     "EXO",
     "LEV",
@@ -7606,125 +7524,6 @@ export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> 
     ]
   },
   "wlc": {
-    "1CH": [
-      "1Chr"
-    ],
-    "1KI": [
-      "1Kgs"
-    ],
-    "1SA": [
-      "1Sam"
-    ],
-    "2CH": [
-      "2Chr"
-    ],
-    "2KI": [
-      "2Kgs"
-    ],
-    "2SA": [
-      "2Sam"
-    ],
-    "AMO": [
-      "Amos"
-    ],
-    "DAN": [
-      "Dan"
-    ],
-    "DEU": [
-      "Deut"
-    ],
-    "ECC": [
-      "Qoh"
-    ],
-    "EST": [
-      "Esth"
-    ],
-    "EXO": [
-      "Exod"
-    ],
-    "EZK": [
-      "Ezek"
-    ],
-    "EZR": [
-      "Ezra"
-    ],
-    "GEN": [
-      "Gen"
-    ],
-    "HAB": [
-      "Hab"
-    ],
-    "HAG": [
-      "Hag"
-    ],
-    "HOS": [
-      "Hos"
-    ],
-    "ISA": [
-      "Isa"
-    ],
-    "JDG": [
-      "Judg"
-    ],
-    "JER": [
-      "Jer"
-    ],
-    "JOB": [
-      "Job"
-    ],
-    "JOL": [
-      "Joel"
-    ],
-    "JON": [
-      "Jonah"
-    ],
-    "JOS": [
-      "Josh"
-    ],
-    "LAM": [
-      "Lam"
-    ],
-    "LEV": [
-      "Lev"
-    ],
-    "MAL": [
-      "Mal"
-    ],
-    "MIC": [
-      "Mic"
-    ],
-    "NAM": [
-      "Nah"
-    ],
-    "NEH": [
-      "Neh"
-    ],
-    "NUM": [
-      "Num"
-    ],
-    "OBA": [
-      "Obad"
-    ],
-    "PRO": [
-      "Prov"
-    ],
-    "PSA": [
-      "Ps"
-    ],
-    "RUT": [
-      "Ruth"
-    ],
-    "SNG": [
-      "Cant"
-    ],
-    "ZEC": [
-      "Zech"
-    ],
-    "ZEP": [
-      "Zeph"
-    ]
-  },
-  "wlc-morphhb": {
     "1CH": [
       "1Chr"
     ],

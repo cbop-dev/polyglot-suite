@@ -3,7 +3,7 @@
 Targeted Rebuilder for WLC (Hebrew OT) and BDB (Hebrew Lexicon).
 
 Rebuilds:
-  1. text_units for 'wlc' (with clean Strong's alignments from hebrew_errata.json)
+  1. text_units for 'wlc' (Open Scriptures morphhb + HebrewLexicon)
   2. lexicon_entries for 'bdb' (with Pe-with-dagesh font decoding restored)
   3. Analytical tables via lemma_indexer:
      - corpus_book_stats

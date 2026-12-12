@@ -21,7 +21,6 @@ from .adapters import (
     BaseAdapter,
     VulgateAdapter,
     WLCAdapter,
-    WLCMorphHBAdapter,
     SweteLXXAdapter,
     OGNTAdapter,
     SBLGNTAdapter,
@@ -315,26 +314,7 @@ class DatabaseBuilder:
             ),
             (
                 "wlc",
-                "BHS",
-                "BHS (ETCBC)",
-                "Westminster Leningrad Codex / BHS (ETCBC)",
-                "hbo",
-                "Hebrew",
-                "rtl",
-                "bible",
-                "ot",
-                "MT",
-                1,
-                0,
-                "bdb",
-                "bhs,wlc",
-                '["Biblia Hebraica Stuttgartensia", "Hebrew Bible", "Tanakh", "Old Testament"]',
-                "CC BY-NC 4.0",
-                "ETCBC/bhsa",
-            ),
-            (
-                "wlc-morphhb",
-                "WLC-OSHB",
+                "WLC",
                 "WLC (Open Scriptures)",
                 "Westminster Leningrad Codex (Open Scriptures morphhb)",
                 "hbo",
@@ -346,8 +326,8 @@ class DatabaseBuilder:
                 1,
                 0,
                 "bdb",
-                "wlc-morphhb,wlc_morphhb,oshb",
-                '["Westminster Leningrad Codex", "Open Scriptures Hebrew Bible", "Hebrew Bible", "Tanakh"]',
+                "wlc,bhs,oshb,wlc-morphhb",
+                '["Westminster Leningrad Codex", "Open Scriptures Hebrew Bible", "Hebrew Bible", "Tanakh", "Old Testament"]',
                 "Public Domain (Text) / CC BY 4.0 (Morphology & Lexicon)",
                 "OpenScriptures Hebrew Bible (morphhb) & HebrewLexicon (CC BY 4.0)",
             ),
@@ -729,7 +709,6 @@ class DatabaseBuilder:
             adapters = [
                 VulgateAdapter(tvtms=self.tvtms),
                 WLCAdapter(tvtms=self.tvtms),
-                WLCMorphHBAdapter(tvtms=self.tvtms),
                 SweteLXXAdapter(tvtms=self.tvtms),
                 OGNTAdapter(tvtms=self.tvtms),
                 SBLGNTAdapter(tvtms=self.tvtms),
@@ -815,10 +794,8 @@ class DatabaseBuilder:
                 adapter = SBLGNTAdapter(tvtms=self.tvtms)
             elif c_clean == "ognt":
                 adapter = OGNTAdapter(tvtms=self.tvtms)
-            elif c_clean in ("wlc", "bhs"):
+            elif c_clean in ("wlc", "bhs", "wlc-morphhb", "wlc_morphhb", "oshb"):
                 adapter = WLCAdapter(tvtms=self.tvtms)
-            elif c_clean in ("wlc-morphhb", "wlc_morphhb", "oshb"):
-                adapter = WLCMorphHBAdapter(tvtms=self.tvtms)
             elif c_clean in ("swete_lxx", "lxx"):
                 adapter = SweteLXXAdapter(tvtms=self.tvtms)
             elif c_clean == "kjv":

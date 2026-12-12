@@ -40,8 +40,7 @@ export const CANONICAL_CORPORA = [
   "vamvas",
   "vulgate",
   "webbe",
-  "wlc",
-  "wlc-morphhb"
+  "wlc"
 ] as const;
 
 export type CorpusId = (typeof CANONICAL_CORPORA)[number];
@@ -389,34 +388,7 @@ export const CORPORA_METADATA: Record<CorpusId, CorpusMetadata> = {
   },
   "wlc": {
     "id": "wlc",
-    "version": "BHS",
-    "shortTitle": "BHS (ETCBC)",
-    "title": "Westminster Leningrad Codex / BHS (ETCBC)",
-    "language": "hbo",
-    "languageName": "Hebrew",
-    "direction": "rtl",
-    "category": "bible",
-    "testament": "ot",
-    "defaultScheme": "MT",
-    "hasTokens": true,
-    "hasAudio": false,
-    "primaryDictionary": "bdb",
-    "aliases": [
-      "bhs",
-      "wlc"
-    ],
-    "searchNames": [
-      "Biblia Hebraica Stuttgartensia",
-      "Hebrew Bible",
-      "Tanakh",
-      "Old Testament"
-    ],
-    "license": "CC BY-NC 4.0",
-    "attribution": "ETCBC/bhsa"
-  },
-  "wlc-morphhb": {
-    "id": "wlc-morphhb",
-    "version": "WLC-OSHB",
+    "version": "WLC",
     "shortTitle": "WLC (Open Scriptures)",
     "title": "Westminster Leningrad Codex (Open Scriptures morphhb)",
     "language": "hbo",
@@ -429,15 +401,17 @@ export const CORPORA_METADATA: Record<CorpusId, CorpusMetadata> = {
     "hasAudio": false,
     "primaryDictionary": "bdb",
     "aliases": [
-      "wlc-morphhb",
-      "wlc_morphhb",
-      "oshb"
+      "wlc",
+      "bhs",
+      "oshb",
+      "wlc-morphhb"
     ],
     "searchNames": [
       "Westminster Leningrad Codex",
       "Open Scriptures Hebrew Bible",
       "Hebrew Bible",
-      "Tanakh"
+      "Tanakh",
+      "Old Testament"
     ],
     "license": "Public Domain (Text) / CC BY 4.0 (Morphology & Lexicon)",
     "attribution": "OpenScriptures Hebrew Bible (morphhb) & HebrewLexicon (CC BY 4.0)"
@@ -493,15 +467,12 @@ export const VERSION_TO_CORPUS_ID: Record<string, CorpusId> = {
   "WEB": "webbe",
   "web": "webbe",
   "webbe": "webbe",
-  "BHS": "wlc",
-  "bhs": "wlc",
-  "wlc": "wlc",
-  "WLC-OSHB": "wlc-morphhb",
-  "wlc-oshb": "wlc-morphhb",
-  "wlc-morphhb": "wlc-morphhb",
-  "wlc_morphhb": "wlc-morphhb",
-  "oshb": "wlc-morphhb",
   "WLC": "wlc",
+  "wlc": "wlc",
+  "bhs": "wlc",
+  "oshb": "wlc",
+  "wlc-morphhb": "wlc",
+  "BHS": "wlc",
   "OGNT": "ognt",
   "AV": "kjv",
   "DRA": "douay"
@@ -524,8 +495,7 @@ export const CORPUS_ID_TO_VERSION: Record<CorpusId, string> = {
   "vamvas": "Vamvas",
   "vulgate": "Vulgate",
   "webbe": "WEB",
-  "wlc": "BHS",
-  "wlc-morphhb": "WLC-OSHB"
+  "wlc": "WLC"
 };
 
 /**
@@ -572,8 +542,7 @@ export const VERSION_GROUPS: { language: string; versions: string[] }[] = [
   {
     "language": "Hebrew",
     "versions": [
-      "BHS",
-      "WLC-OSHB"
+      "WLC"
     ]
   },
   {
