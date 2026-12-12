@@ -232,10 +232,12 @@ onclick={() => {/*if (false) readerState.closeAllPopups();*/}}
 @reference 'tailwindcss';
 @media (max-width: 639px) {
 :global(div.verse-card:not(.meditate) .verse-grid),
+:global(#polyglot-reader-container.meditate.cols3plus div.verse-card .verse-grid),
 :global(#grid-header .verse-grid) {
     grid-template-columns: 1fr !important;
 }
 :global(div.verse-card:not(.meditate) .verse-grid > *),
+:global(#polyglot-reader-container.meditate.cols3plus div.verse-card .verse-grid > *),
 :global(#grid-header .verse-grid > *) {
     grid-column: auto !important;
     grid-row: auto !important;
