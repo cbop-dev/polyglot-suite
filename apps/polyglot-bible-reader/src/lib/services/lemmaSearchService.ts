@@ -7,7 +7,11 @@ export interface CorpusLemmaItem {
 	lemma: string;
 	plain: string;
 	total_count: number;
+	gloss?: string;
+	glossLower?: string;
 }
+
+export type LemmaSearchMode = 'lemma' | 'gloss';
 
 export interface LemmaFilterResult {
 	bestMatches: CorpusLemmaItem[];
@@ -81,13 +85,19 @@ export async function getCorpusLemmas(corpusId: SupportedSearchCorpus): Promise<
 				const jsonUrl = new URL(`data/lemmas/${corpusId}.json`, baseUrl).toString();
 				const resp = await fetch(jsonUrl);
 				if (resp.ok) {
-					const data: [string, string, number][] = await resp.json();
-					const items: CorpusLemmaItem[] = data.map(([strongs, lemma, total_count]) => ({
-						strongs,
-						lemma,
-						plain: toPlain(lemma),
-						total_count
-					}));
+					const data: ([string, string, number] | [string, string, number, string])[] = await resp.json();
+					const items: CorpusLemmaItem[] = data.map((row) => {
+						const [strongs, lemma, total_count, rawGloss] = row;
+						const gloss = rawGloss ? rawGloss.trim() : undefined;
+						return {
+							strongs,
+							lemma,
+							plain: toPlain(lemma),
+							total_count,
+							gloss,
+							glossLower: gloss ? gloss.toLowerCase() : undefined
+						};
+					});
 					lemmaCache.set(corpusId, items);
 					return items;
 				}
@@ -98,21 +108,25 @@ export async function getCorpusLemmas(corpusId: SupportedSearchCorpus): Promise<
 
 		// 2. Fallback: Query SQLite database table
 		try {
-			const rows = await query<{ lemma_key: string; display_lemma: string; total_count: number }>(
-				`SELECT lemma_key, display_lemma, total_count 
-				 FROM lemma_stats 
-				 WHERE corpus_id = ? 
-				 ORDER BY total_count DESC`,
+			const rows = await query<{ lemma_key: string; display_lemma: string; total_count: number; gloss: string | null }>(
+				`SELECT ls.lemma_key, ls.display_lemma, ls.total_count, l.gloss
+				 FROM lemma_stats ls
+				 LEFT JOIN lexemes l ON l.id = ls.lexeme_id
+				 WHERE ls.corpus_id = ?
+				 ORDER BY ls.total_count DESC`,
 				[corpusId]
 			);
 
 			const items: CorpusLemmaItem[] = rows.map((r) => {
 				const lemma = r.display_lemma || r.lemma_key;
+				const gloss = r.gloss ? r.gloss.trim() : undefined;
 				return {
 					strongs: r.lemma_key,
 					lemma,
 					plain: toPlain(lemma),
-					total_count: r.total_count
+					total_count: r.total_count,
+					gloss,
+					glossLower: gloss ? gloss.toLowerCase() : undefined
 				};
 			});
 
@@ -127,20 +141,62 @@ export async function getCorpusLemmas(corpusId: SupportedSearchCorpus): Promise<
 	return promise;
 }
 
+function escapeRegExp(str: string): string {
+	return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /**
  * Synchronously filters an array of CorpusLemmaItems against a search query.
  * Splits results into:
- * - bestMatches: lemmas starting with the normalized query
- * - otherMatches: lemmas containing the normalized query (substring)
+ * - bestMatches:
+ *   - lemma mode: lemmas starting with the normalized query
+ *   - gloss mode: glosses where the query matches at the start of the gloss or a word
+ * - otherMatches: remaining substring matches
  */
 export function filterLemmas(
 	lemmas: CorpusLemmaItem[],
 	query: string,
 	lang: 'hebrew' | 'greek' | 'syriac',
-	maxTotal: number = 60
+	maxTotal: number = 60,
+	mode: LemmaSearchMode = 'lemma'
 ): LemmaFilterResult {
 	if (!lemmas || lemmas.length === 0) {
 		return { bestMatches: [], otherMatches: [], totalFound: 0 };
+	}
+
+	if (mode === 'gloss') {
+		const normQuery = query.trim().toLowerCase();
+		if (!normQuery) {
+			return { bestMatches: [], otherMatches: [], totalFound: 0 };
+		}
+
+		const wordStartRe = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(normQuery)}`);
+		const bestMatches: CorpusLemmaItem[] = [];
+		const otherMatches: CorpusLemmaItem[] = [];
+		let totalFound = 0;
+
+		for (let i = 0; i < lemmas.length; i++) {
+			const item = lemmas[i];
+			const g = item.glossLower ?? (item.gloss ? item.gloss.toLowerCase() : '');
+			if (!g) continue;
+
+			if (g.includes(normQuery)) {
+				totalFound++;
+				if (wordStartRe.test(g)) {
+					if (bestMatches.length < maxTotal) {
+						bestMatches.push(item);
+					}
+				} else if (bestMatches.length + otherMatches.length < maxTotal) {
+					otherMatches.push(item);
+				}
+			}
+		}
+
+		return {
+			bestMatches,
+			otherMatches,
+			totalFound
+		};
 	}
 
 	const normQuery = lang === 'syriac' ? toPlainSyriac(query) : (lang === 'hebrew' ? toPlainHebrew(query) : toPlainGreek(query));

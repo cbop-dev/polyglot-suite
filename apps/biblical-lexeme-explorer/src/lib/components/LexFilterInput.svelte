@@ -11,6 +11,7 @@
         */
         itemsList,
         lang="greek",
+        englishMode=false,
         max=100,
         labelText=`Type some ${StringUtils.capitalize(lang)} letters in betacode:`,
         casesensitive=$bindable(false),
@@ -39,6 +40,9 @@
      * @returns {string}
      */
     function transform(input){
+        if (englishMode){
+            return input.trim();
+        }
         if (lang=="greek"){
             return GreekUtils.beta2Greek(input.trim());
         }
@@ -50,6 +54,9 @@
 
 <FilterInput {transform}
     searchTerms={(input)=>{
+        if (englishMode) {
+            return [input];
+        }
         let ret = [input];
         if(lang=='greek'){
             if (input.includes('ς')) {   

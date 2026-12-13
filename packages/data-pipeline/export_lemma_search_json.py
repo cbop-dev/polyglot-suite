@@ -7,8 +7,9 @@ Produces:
   apps/polyglot-bible-reader/static/data/lemmas/swete_lxx.json
   apps/polyglot-bible-reader/static/data/lemmas/peshitta.json
 Format:
-  [[strongs_or_key, lemma, total_count], ...]
-Sorted by total_count descending.
+  [[strongs_or_key, lemma, total_count, gloss?], ...]
+Sorted by total_count descending. The optional 4th element (English gloss) is
+omitted when empty so corpora without glosses (e.g. Peshitta) stay compact.
 """
 
 from __future__ import annotations
@@ -35,15 +36,36 @@ def export_lemma_indexes(conn: sqlite3.Connection, output_dir: Optional[Path] = 
     for corpus_id in CORPORA:
         cur.execute(
             """
-            SELECT lemma_key, display_lemma, total_count
-            FROM lemma_stats
-            WHERE corpus_id = ?
-            ORDER BY total_count DESC
+            SELECT
+                ls.lemma_key,
+                ls.display_lemma,
+                ls.total_count,
+                COALESCE(
+                    NULLIF(TRIM(l.gloss), ''),
+                    (
+                        SELECT TRIM(le.gloss)
+                        FROM lexicon_entries le
+                        WHERE (
+                            (ls.lexeme_id IS NOT NULL AND le.lexeme_id = ls.lexeme_id)
+                            OR (le.strongs_id != '' AND le.strongs_id = ls.lemma_key)
+                        )
+                        AND le.gloss IS NOT NULL AND TRIM(le.gloss) != ''
+                        LIMIT 1
+                    ),
+                    ''
+                ) AS gloss
+            FROM lemma_stats ls
+            LEFT JOIN lexemes l ON l.id = ls.lexeme_id
+            WHERE ls.corpus_id = ?
+            ORDER BY ls.total_count DESC
             """,
             (corpus_id,),
         )
         rows = cur.fetchall()
-        data = [[r[0], r[1], r[2]] for r in rows]
+        data = [
+            [r[0], r[1], r[2], r[3]] if r[3] else [r[0], r[1], r[2]]
+            for r in rows
+        ]
 
         out_file = out_dir / f"{corpus_id}.json"
         with open(out_file, "w", encoding="utf-8") as f:

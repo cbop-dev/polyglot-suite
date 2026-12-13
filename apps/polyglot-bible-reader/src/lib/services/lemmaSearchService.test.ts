@@ -115,5 +115,41 @@ describe('lemmaSearchService', () => {
 			expect(res.bestMatches.length).toBe(1);
 			expect(res.bestMatches[0].lemma).toBe('ܒܪܐ');
 		});
+
+		const mockGlossLemmas: CorpusLemmaItem[] = [
+			{ strongs: 'G25', lemma: 'ἀγαπάω', plain: 'αγαπαω', total_count: 143, gloss: 'love', glossLower: 'love' },
+			{ strongs: 'G26', lemma: 'ἀγάπη', plain: 'αγαπη', total_count: 116, gloss: 'affection; love', glossLower: 'affection; love' },
+			{ strongs: 'G27', lemma: 'ἀγαπητός', plain: 'αγαπητοσ', total_count: 61, gloss: 'beloved', glossLower: 'beloved' },
+			{ strongs: 'G3056', lemma: 'λόγος', plain: 'λογοσ', total_count: 330, gloss: 'word; log', glossLower: 'word; log' },
+			{ strongs: 'G9999', lemma: 'ἄγνωστος', plain: 'αγνωστοσ', total_count: 1 }
+		];
+
+		it('filters by English gloss with word-start matches in bestMatches and substring in otherMatches', () => {
+			const res = filterLemmas(mockGlossLemmas, 'love', 'greek', 60, 'gloss');
+			expect(res.totalFound).toBe(3);
+			expect(res.bestMatches.map((i) => i.strongs)).toEqual(['G25', 'G26']);
+			expect(res.otherMatches.map((i) => i.strongs)).toEqual(['G27']);
+		});
+
+		it('is case-insensitive and handles missing glosses safely in gloss mode', () => {
+			const res = filterLemmas(mockGlossLemmas, 'WORD', 'greek', 60, 'gloss');
+			expect(res.totalFound).toBe(1);
+			expect(res.bestMatches[0].strongs).toBe('G3056');
+			expect(res.otherMatches).toEqual([]);
+		});
+
+		it('returns empty results for blank query in gloss mode', () => {
+			const res = filterLemmas(mockGlossLemmas, '   ', 'greek', 60, 'gloss');
+			expect(res.totalFound).toBe(0);
+			expect(res.bestMatches).toEqual([]);
+			expect(res.otherMatches).toEqual([]);
+		});
+
+		it('respects maxTotal in gloss mode', () => {
+			const res = filterLemmas(mockGlossLemmas, 'love', 'greek', 2, 'gloss');
+			expect(res.totalFound).toBe(3);
+			expect(res.bestMatches.length).toBe(2);
+			expect(res.otherMatches.length).toBe(0);
+		});
 	});
 });

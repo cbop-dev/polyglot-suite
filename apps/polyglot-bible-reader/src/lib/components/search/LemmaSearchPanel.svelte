@@ -36,6 +36,9 @@
 	// Raw input typed by user
 	let rawInput = $state('');
 
+	// Reverse lookup mode: search English glosses instead of transliterated lemmas
+	let searchGloss = $state(false);
+
 	// Currently loaded lemmas for the active corpus
 	let corpusLemmas = $state<CorpusLemmaItem[]>([]);
 	let isLoadingLemmas = $state(false);
@@ -52,6 +55,10 @@
 	// Re-load lemmas when corpus changes
 	async function setCorpus(corpus: SupportedSearchCorpus) {
 		activeCorpus = corpus;
+		if (corpus === 'peshitta' && searchGloss) {
+			searchGloss = false;
+			rawInput = '';
+		}
 		await loadLemmasForCorpus(corpus);
 	}
 
@@ -67,13 +74,22 @@
 	}
 
 	const activeLang = $derived(getCorpusLanguage(activeCorpus));
+	const glossSupported = $derived(activeCorpus !== 'peshitta');
 
-	// Real-time converted string
-	const convertedQuery = $derived(transliterate(rawInput.trim(), activeLang));
+	// Real-time converted string (bypassed in English gloss mode)
+	const convertedQuery = $derived(
+		searchGloss ? rawInput.trim() : transliterate(rawInput.trim(), activeLang)
+	);
 
 	// Filtered lemma matches
 	const filterResult = $derived<LemmaFilterResult>(
-		filterLemmas(corpusLemmas, convertedQuery, activeLang, 60)
+		filterLemmas(
+			corpusLemmas,
+			convertedQuery,
+			activeLang,
+			60,
+			searchGloss ? 'gloss' : 'lemma'
+		)
 	);
 
 	// Top most frequent lemmas for empty state preview
@@ -204,7 +220,9 @@
 				use:autofocus
 				type="text"
 				bind:value={rawInput}
-				placeholder={activeLang === 'syriac' ? "Type in Latin (e.g. 'malk', 'br>')..." : (activeLang === 'hebrew' ? "Type in Latin (e.g. 'adm', 'br>jyt')..." : "Type in Latin (e.g. 'logos', 'qeos')...")}
+				placeholder={searchGloss
+					? "Type English gloss (e.g. 'love', 'son', 'peace')..."
+					: (activeLang === 'syriac' ? "Type in Latin (e.g. 'malk', 'br>')..." : (activeLang === 'hebrew' ? "Type in Latin (e.g. 'adm', 'br>jyt')..." : "Type in Latin (e.g. 'logos', 'qeos')..."))}
 				class="w-full pl-3 pr-8 py-2 text-sm bg-page border border-rule rounded-lg focus:outline-none focus:ring-2 focus:ring-link text-ink placeholder:text-ink-soft/60"
 				autocomplete="off"
 				autocorrect="off"
@@ -223,13 +241,33 @@
 			{/if}
 		</div>
 
+		<!-- Reverse Lookup Toggle -->
+		<label class="flex items-center gap-2 mb-2 px-1 text-xs {glossSupported ? 'cursor-pointer text-ink-soft hover:text-ink' : 'cursor-not-allowed text-ink-soft/50'} select-none">
+			<input
+				type="checkbox"
+				bind:checked={searchGloss}
+				disabled={!glossSupported}
+				onchange={() => { rawInput = ''; inputElement?.focus(); }}
+				class="rounded border-rule accent-link cursor-pointer disabled:cursor-not-allowed"
+			/>
+			<span>Search English glosses</span>
+			{#if !glossSupported}
+				<span class="text-[11px] text-ink-soft/60">(not yet available for Syriac)</span>
+			{/if}
+		</label>
+
 		<!-- Live Converted Script Preview -->
 		{#if convertedQuery}
 			<div class="flex items-center gap-2 mb-3 px-2 py-1.5 bg-rule/20 rounded-md text-xs border border-rule/50">
-				<span class="text-ink-soft font-mono">Script:</span>
-				<span class="{activeLang === 'syriac' ? 'font-syriac text-lg' : (activeLang === 'hebrew' ? 'font-hebrew text-base' : 'font-greek text-base')} font-bold text-link" dir={activeLang === 'syriac' || activeLang === 'hebrew' ? 'rtl' : 'ltr'}>
-					{convertedQuery}
-				</span>
+				{#if searchGloss}
+					<span class="text-ink-soft font-mono">Gloss:</span>
+					<span class="font-semibold text-link">"{convertedQuery}"</span>
+				{:else}
+					<span class="text-ink-soft font-mono">Script:</span>
+					<span class="{activeLang === 'syriac' ? 'font-syriac text-lg' : (activeLang === 'hebrew' ? 'font-hebrew text-base' : 'font-greek text-base')} font-bold text-link" dir={activeLang === 'syriac' || activeLang === 'hebrew' ? 'rtl' : 'ltr'}>
+						{convertedQuery}
+					</span>
+				{/if}
 				<span class="ml-auto text-[11px] text-ink-soft">
 					{filterResult.totalFound} matching
 				</span>
@@ -237,7 +275,9 @@
 		{:else}
 			<!-- Transliteration Guide Badge -->
 			<div class="mb-3 text-[11px] text-ink-soft leading-relaxed px-1">
-				{#if activeLang === 'syriac'}
+				{#if searchGloss}
+					Search English glosses to find matching {activeLang === 'hebrew' ? 'Hebrew' : 'Greek'} lemmas.
+				{:else if activeLang === 'syriac'}
 					Latin to Syriac: <span class="font-mono font-medium">b</span>&rarr;ܒ, <span class="font-mono font-medium">d</span>&rarr;ܕ, <span class="font-mono font-medium">sh</span>&rarr;ܫ, <span class="font-mono font-medium">m</span>&rarr;ܡ, <span class="font-mono font-medium">br&gt;</span>&rarr;ܒܪܐ
 				{:else if activeLang === 'hebrew'}
 					Latin to Hebrew: <span class="font-mono font-medium">b</span>&rarr;ב, <span class="font-mono font-medium">j</span>&rarr;ש, <span class="font-mono font-medium">m</span>&rarr;מ/ם, <span class="font-mono font-medium">br&gt;jyt</span>&rarr;בראשית
@@ -257,7 +297,9 @@
 			{:else if rawInput && filterResult.totalFound === 0}
 				<div class="py-10 text-center text-ink-soft text-sm">
 					<p>No lemmas found matching "<span class="font-bold text-ink">{convertedQuery}</span>".</p>
-					<p class="text-xs mt-1 text-ink-soft/80">Try entering fewer characters or alternate spelling.</p>
+					<p class="text-xs mt-1 text-ink-soft/80">
+						{searchGloss ? 'Try a shorter English word or uncheck gloss search.' : 'Try entering fewer characters or alternate spelling.'}
+					</p>
 				</div>
 			{:else if rawInput}
 				<!-- Best Matches (Prefix) -->
@@ -277,11 +319,16 @@
 										type="button"
 										class="cursor-pointer flex items-center gap-1 hover:text-link"
 										onclick={() => handleSelectLemma(item)}
-										title="Inspect {item.lemma}"
+										title={item.gloss ? `${item.lemma} — ${item.gloss}` : `Inspect ${item.lemma}`}
 									>
 										<span class="{activeLang === 'syriac' ? 'font-syriac text-lg' : (activeLang === 'hebrew' ? 'font-hebrew text-base' : 'font-greek text-base')} font-bold">
 											{item.lemma}
 										</span>
+										{#if searchGloss && item.gloss}
+											<span class="text-[11px] text-ink-soft font-sans max-w-[140px] truncate" dir="ltr">
+												{item.gloss}
+											</span>
+										{/if}
 										<span class="text-[10px] px-1 py-0.2 rounded bg-rule/50 text-ink-soft font-sans font-medium">
 											{item.total_count}
 										</span>
@@ -324,11 +371,16 @@
 										type="button"
 										class="cursor-pointer flex items-center gap-1 hover:text-link"
 										onclick={() => handleSelectLemma(item)}
-										title="Inspect {item.lemma}"
+										title={item.gloss ? `${item.lemma} — ${item.gloss}` : `Inspect ${item.lemma}`}
 									>
 										<span class="{activeLang === 'syriac' ? 'font-syriac text-base' : (activeLang === 'hebrew' ? 'font-hebrew text-sm' : 'font-greek text-sm')} font-semibold">
 											{item.lemma}
 										</span>
+										{#if searchGloss && item.gloss}
+											<span class="text-[11px] text-ink-soft font-sans max-w-[140px] truncate" dir="ltr">
+												{item.gloss}
+											</span>
+										{/if}
 										<span class="text-[10px] text-ink-soft font-sans">
 											{item.total_count}
 										</span>
@@ -371,7 +423,7 @@
 									type="button"
 									class="cursor-pointer flex items-center gap-1.5 hover:text-link"
 									onclick={() => handleSelectLemma(item)}
-									title="Inspect {item.lemma}"
+									title={item.gloss ? `${item.lemma} — ${item.gloss}` : `Inspect ${item.lemma}`}
 								>
 									<span class="{activeLang === 'syriac' ? 'font-syriac text-base' : (activeLang === 'hebrew' ? 'font-hebrew text-sm' : 'font-greek text-sm')} font-bold">
 										{item.lemma}

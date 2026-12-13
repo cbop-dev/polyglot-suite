@@ -138,7 +138,7 @@ def export_corpus_manifests(conn: sqlite3.Connection, corpus_key: str, lang_name
     corpus_counts = dict(cur.fetchall())
 
     new_lexemes_dict: Dict[str, Any] = {}
-    search_entries: List[Tuple[str, str, int]] = []  # (plain, display, lid)
+    search_entries: List[Tuple[str, str, int, str]] = []  # (plain, display, lid, gloss)
 
     for raw_old_id, old_v in existing_lex.items():
         old_id = int(raw_old_id)
@@ -173,7 +173,7 @@ def export_corpus_manifests(conn: sqlite3.Connection, corpus_key: str, lang_name
             "strongs": strongs_val,
         }
         new_lexemes_dict[str(lid)] = new_entry
-        search_entries.append((plain_lemma, display_lemma, lid))
+        search_entries.append((plain_lemma, display_lemma, lid, gloss_val))
 
     # Write new lexemes.json
     with open(lex_file, "w", encoding="utf-8") as f:
@@ -232,6 +232,7 @@ def export_corpus_manifests(conn: sqlite3.Connection, corpus_key: str, lang_name
         lang_field: [e[1] for e in search_entries],
         "plain": [e[0] for e in search_entries],
         "id": [e[2] for e in search_entries],
+        "gloss": [e[3] for e in search_entries],
     }
 
     columnar_path.parent.mkdir(parents=True, exist_ok=True)
@@ -488,7 +489,7 @@ def export_wlc_ble_manifests(conn: sqlite3.Connection, columnar_path: Path):
     # Assemble lexemes.json, concordance.json, and columnar search index
     new_lexemes_dict: Dict[str, Any] = {}
     new_conc_dict: Dict[str, Any] = {}
-    search_entries: List[Tuple[str, str, int]] = []
+    search_entries: List[Tuple[str, str, int, str]] = []
 
     for lid in sorted(lid_to_meta.keys()):
         info = lid_to_meta[lid]
@@ -513,7 +514,7 @@ def export_wlc_ble_manifests(conn: sqlite3.Connection, columnar_path: Path):
             "refs": conc_refs.get(lid, []),
             "nodes": conc_nodes.get(lid, []),
         }
-        search_entries.append((plain_lemma, info["lemma"], lid))
+        search_entries.append((plain_lemma, info["lemma"], lid, info["gloss"]))
 
     # Write outputs
     with open(out_dir / "lexemes.json", "w", encoding="utf-8") as f:
@@ -536,6 +537,7 @@ def export_wlc_ble_manifests(conn: sqlite3.Connection, columnar_path: Path):
         "hebrew": [e[1] for e in search_entries],
         "plain": [e[0] for e in search_entries],
         "id": [e[2] for e in search_entries],
+        "gloss": [e[3] for e in search_entries],
     }
     columnar_path.parent.mkdir(parents=True, exist_ok=True)
     with open(columnar_path, "w", encoding="utf-8") as f:

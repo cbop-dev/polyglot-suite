@@ -24,6 +24,10 @@
 
 	let lang = $derived(tfData?.lang || 'greek');
 	let langFontClass = $derived(getLanguageFontClass(lang, tfData?.dbAbbrev));
+	let hasGlosses = $derived(Array.isArray(tfData?.lexemes?.gloss) && tfData.lexemes.gloss.length > 0);
+	let searchEnglishGloss = $state(false);
+	let caseSensitive = $state(true);
+	let lexFilterInputComp = $state();
 	/**
 	 * @type {number[]} matchedIndexes
 	 */
@@ -127,16 +131,40 @@
 	<hr class="thick" />
 	<h2>Search for a Lexeme:</h2>
 
+	{#if hasGlosses}
+		<div class="mb-2">
+			<label class="inline-flex items-center gap-2 cursor-pointer text-sm select-none">
+				<input
+					type="checkbox"
+					bind:checked={searchEnglishGloss}
+					onchange={() => {
+						caseSensitive = !searchEnglishGloss;
+						lexFilterInputComp?.clear();
+						bestMatchedIndexes = [];
+						otherMatchedIndexes = [];
+					}}
+					class="checkbox checkbox-sm"
+				/>
+				<span>Search English glosses</span>
+			</label>
+		</div>
+	{/if}
+
 	<LexFilterInput
+		bind:this={lexFilterInputComp}
 		lang={tfData.lang}
+		englishMode={searchEnglishGloss}
+		labelText={searchEnglishGloss
+			? `Type an English gloss to find matching ${StringUtils.capitalize(lang)} lexemes:`
+			: undefined}
 		filter={(input) => {}}
-		itemsList={tfData.lexemes.plain}
+		itemsList={searchEnglishGloss ? tfData.lexemes.gloss : tfData.lexemes.plain}
 		bind:bestMatches={bestMatchedIndexes}
 		bind:otherMatches={otherMatchedIndexes}
-		tooltip="Enter (case-sensitive) Latin characters, which will convert automatically to {StringUtils.capitalize(
-			lang
-		)}!"
-		casesensitive={true}
+		tooltip={searchEnglishGloss
+			? 'Enter English words to match lexeme glosses (case-insensitive).'
+			: `Enter (case-sensitive) Latin characters, which will convert automatically to ${StringUtils.capitalize(lang)}!`}
+		bind:casesensitive={caseSensitive}
 	/>
 </div>
 <hr class="m-2" />
@@ -147,7 +175,7 @@
 			{#if bestMatchedIndexes.length > 0}
 				<h2>Best Matches:</h2>
 				{#each bestMatchedIndexes as key}
-					<div class="lex-div">
+					<div class="lex-div" title={tfData.lexemes.gloss?.[key] || ''}>
 						<Button
 							buttonText={tfData.lexemes[tfData.lang][key]}
 							toggled={() => {
@@ -157,6 +185,9 @@
 							buttonColors="btn-lemma"
 							style="font-bold {langFontClass} "
 						/>
+						{#if searchEnglishGloss && tfData.lexemes.gloss?.[key]}
+							<div class="text-xs opacity-70 max-w-[160px] truncate">{tfData.lexemes.gloss[key]}</div>
+						{/if}
 					</div>
 				{/each}
 			{/if}
@@ -167,7 +198,7 @@
 					{#if bestMatchedIndexes.length > 0}Other{/if} Matches:
 				</h2>
 				{#each otherMatchedIndexes as key}
-					<div class="lex-div">
+					<div class="lex-div" title={tfData.lexemes.gloss?.[key] || ''}>
 						<Button
 							buttonText={tfData.lexemes[tfData.lang][key]}
 							toggled={() => {
@@ -177,6 +208,9 @@
 							buttonColors="btn-lemma"
 							style="font-bold {langFontClass} "
 						/>
+						{#if searchEnglishGloss && tfData.lexemes.gloss?.[key]}
+							<div class="text-xs opacity-70 max-w-[160px] truncate">{tfData.lexemes.gloss[key]}</div>
+						{/if}
 					</div>
 				{/each}
 			{/if}
