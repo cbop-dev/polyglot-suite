@@ -47,6 +47,7 @@ STANDARD_ABBREVS = {
     "3MA": "3Mac", "4MA": "4Mac", "1ES": "1Esdr", "2ES": "2Esdr",
     "MAN": "PrMan", "PS2": "Ps151", "ODA": "Od", "PSS": "PsSol",
     "DAG": "DanOG", "SUG": "SusOG", "BLG": "BelOG", "LAO": "Lao",
+    "1EN": "1En", "2BA": "2Bar", "EBA": "EpBarA", "EBB": "EpBarB", "PSB": "Ps151B",
     # NT
     "MAT": "Matt", "MRK": "Mark", "LUK": "Luke", "JHN": "John",
     "ACT": "Acts", "ROM": "Rom", "1CO": "1_Cor", "2CO": "2_Cor",

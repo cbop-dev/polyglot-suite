@@ -16,7 +16,7 @@ export const CORPUS_TOTAL_WORDS: Record<string, number> = {
   "kjv": 556037,
   "luther1912": 699664,
   "ognt": 138013,
-  "peshitta": 525248,
+  "peshitta": 536867,
   "sblgnt": 137554,
   "swete_lxx": 605183,
   "wlc": 305507
@@ -1212,6 +1212,10 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
       "words": 637,
       "verses": 65
     },
+    "PSB": {
+      "words": 114,
+      "verses": 8
+    },
     "PSS": {
       "words": 3362,
       "verses": 343
@@ -1223,6 +1227,18 @@ export const CORPUS_BOOK_STATS: Record<string, Record<string, BookWordStat>> = {
     "1ES": {
       "words": 6474,
       "verses": 406
+    },
+    "2BA": {
+      "words": 8980,
+      "verses": 614
+    },
+    "EBA": {
+      "words": 1259,
+      "verses": 83
+    },
+    "EBB": {
+      "words": 1266,
+      "verses": 84
     },
     "MAT": {
       "words": 13979,

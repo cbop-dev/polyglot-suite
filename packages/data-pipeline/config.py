@@ -226,6 +226,11 @@ CANONICAL_BOOKS = [
     {"code": "SUG", "order": 61, "testament": "AP", "name_en": "Susanna (OG)", "chapters": 1},
     {"code": "BLG", "order": 62, "testament": "AP", "name_en": "Bel and the Dragon (OG)", "chapters": 1},
     {"code": "LAO", "order": 63, "testament": "AP", "name_en": "Laodiceans", "chapters": 1},
+    {"code": "1EN", "order": 64, "testament": "AP", "name_en": "1 Enoch", "chapters": 108},
+    {"code": "2BA", "order": 65, "testament": "AP", "name_en": "2 Baruch", "chapters": 77},
+    {"code": "EBA", "order": 66, "testament": "AP", "name_en": "Letter of Baruch (A)", "chapters": 86},
+    {"code": "EBB", "order": 67, "testament": "AP", "name_en": "Letter of Baruch (B)", "chapters": 87},
+    {"code": "PSB", "order": 68, "testament": "AP", "name_en": "Psalm 151 (B)", "chapters": 1},
 
     # New Testament
     {"code": "MAT", "order": 60, "testament": "NT", "name_en": "Matthew", "chapters": 28},
@@ -326,6 +331,11 @@ BOOK_ALIASES = {
     "odes": "ODA", "od": "ODA", "oda": "ODA",
     "psalms of solomon": "PSS", "pss": "PSS", "pssol": "PSS", "psssol": "PSS",
     "laodiceans": "LAO", "lao": "LAO",
+    "1 enoch": "1EN", "1enoch": "1EN", "1en": "1EN", "eno": "1EN", "enoch": "1EN",
+    "2 baruch": "2BA", "2baruch": "2BA", "2ba": "2BA", "apbar": "2BA", "apocalypse of baruch": "2BA",
+    "letter of baruch a": "EBA", "epbar_a": "EBA", "eba": "EBA", "letter_of_baruch_a": "EBA",
+    "letter of baruch b": "EBB", "epbar_b": "EBB", "ebb": "EBB", "letter_of_baruch_b": "EBB",
+    "psalm 151 b": "PSB", "apcps_b": "PSB", "psb": "PSB", "apocryphal_psalms_b": "PSB",
 
     # NT
     "matthew": "MAT", "matt": "MAT", "mat": "MAT",
@@ -404,7 +414,7 @@ VERSION_CANONICAL_ORDERS = {
         "ISA", "JER", "BAR", "LAM", "LJE", "EZK",
         "DAG", "DAN", "SUG", "SUS", "BLG", "BEL",
         "1MA", "2MA", "3MA", "4MA",
-        "PSS", "ODA"
+        "PSS", "ODA", "1EN"
     ],
 
     # 3. Peshitta: Traditional Syriac Leiden OT + SEDRA NT order (from ETCBC Peshitta)
@@ -414,7 +424,7 @@ VERSION_CANONICAL_ORDERS = {
         "LJE", "BAR", "EZK", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM",
         "HAB", "ZEP", "HAG", "ZEC", "MAL", "DAN", "BEL", "RUT", "SUS", "EST",
         "JDT", "SIR", "1CH", "2CH", "2ES", "EZR", "NEH", "1MA", "2MA", "3MA",
-        "4MA", "ODA", "MAN", "PS2", "PSS", "TOB", "1ES",
+        "4MA", "ODA", "MAN", "PS2", "PSB", "PSS", "TOB", "1ES", "2BA", "EBA", "EBB",
         "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH",
         "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS",
         "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"

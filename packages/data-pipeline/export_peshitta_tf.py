@@ -47,7 +47,8 @@ OT_BOOK_MAP = {
     "BelDr": "BEL", "Jdt": "JDT", "Tb_A": "TOB", "Tb_B": "TOB",
     "Mc1_A": "1MA", "Mc1_B": "1MA", "Mc2": "2MA", "Mc3": "3MA", "Mc4": "4MA",
     "Esr3": "1ES", "Esr4": "2ES", "OrM_A": "MAN", "OrM_B": "MAN",
-    "ApcPs_A": "PS2", "ApcPs": "PS2", "PsS": "PSS", "Oda": "ODA"
+    "ApcPs_A": "PS2", "ApcPs_B": "PSB", "ApcPs": "PS2", "PsS": "PSS", "Oda": "ODA",
+    "ApBar": "2BA", "EpBar_A": "EBA", "EpBar_B": "EBB"
 }
 
 NT_BOOK_MAP = {

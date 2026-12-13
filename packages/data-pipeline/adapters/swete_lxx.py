@@ -70,7 +70,8 @@ SWETE_BOOK_MAP = {
     "Bel": "BLG",         # Old Greek Bel and the Dragon
     "BelTh": "BEL",       # Theodotion Bel and the Dragon (aligns with KJV, Vulgate)
     "Ps151": "PS2",
-    "PsSol": "PSS", "PssSol": "PSS"
+    "PsSol": "PSS", "PssSol": "PSS",
+    "1En": "1EN"          # 1 Enoch Greek fragments
 }
 
 
