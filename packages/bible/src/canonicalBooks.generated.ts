@@ -4231,12 +4231,7 @@ export const VERSION_AVAILABLE_BOOKS: Record<string, string[]> = {
     "2_John",
     "3_John",
     "Jude",
-    "Rev",
-    "PrMan",
-    "1Esdr",
-    "2Esdr",
-    "Ps151",
-    "Lao"
+    "Rev"
   ],
   "WEB": [
     "Gen",
@@ -5010,12 +5005,7 @@ export const VERSION_CANONICAL_CODES: Record<string, string[]> = {
     "2JN",
     "3JN",
     "JUD",
-    "REV",
-    "MAN",
-    "1ES",
-    "2ES",
-    "PS2",
-    "LAO"
+    "REV"
   ],
   "WEB": [
     "GEN",
@@ -7577,9 +7567,6 @@ export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> 
     "1CO": [
       "I Corinthians"
     ],
-    "1ES": [
-      "I Esdras"
-    ],
     "1JN": [
       "I John"
     ],
@@ -7606,9 +7593,6 @@ export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> 
     ],
     "2CO": [
       "II Corinthians"
-    ],
-    "2ES": [
-      "II Esdras"
     ],
     "2JN": [
       "II John"
@@ -7727,9 +7711,6 @@ export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> 
     "LAM": [
       "Lamentations"
     ],
-    "LAO": [
-      "Laodiceans"
-    ],
     "LEV": [
       "Leviticus"
     ],
@@ -7738,9 +7719,6 @@ export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> 
     ],
     "MAL": [
       "Malachi"
-    ],
-    "MAN": [
-      "Prayer of Manasses"
     ],
     "MAT": [
       "Matthew"
@@ -7771,9 +7749,6 @@ export const DB_NATIVE_BOOKS: Record<string, Partial<Record<string, string[]>>> 
     ],
     "PRO": [
       "Proverbs"
-    ],
-    "PS2": [
-      "Additional Psalm"
     ],
     "PSA": [
       "Psalms"

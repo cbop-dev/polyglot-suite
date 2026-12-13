@@ -36,6 +36,13 @@ if (isGithubTarget) {
 	}
 }
 
+const useLocalDb = process.env.LOCAL_DB === '1' || process.env.LOCAL_DB === 'true';
+
+if (useLocalDb) {
+	// Force local /db chunks even if VITE_DB_CDN_URL is set in environment or .env.deploy
+	process.env.VITE_DB_CDN_URL = '';
+}
+
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'));
 
 export default defineConfig({

@@ -1,10 +1,10 @@
 {
-  "databaseVersion": "bible-data-v0.3.11",
+  "databaseVersion": "bible-data-v0.3.12",
   "serverMode": "chunked",
   "requestChunkSize": 4096,
   "urlPrefix": "polyglot.db.",
   "serverChunkSize": 50331648,
-  "databaseLengthBytes": 916373504,
+  "databaseLengthBytes": 917127168,
   "suffixLength": 2,
-  "cacheBust": "v1797140400"
+  "cacheBust": "v1797141931"
 }

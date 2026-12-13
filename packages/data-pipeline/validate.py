@@ -148,15 +148,15 @@ class DatabaseValidator:
         print(f"  Vulgate aligned to standard PSA 119: {v_count_std} verses")
         assert v_count_std == 176, f"VULGATE MAPPING ERROR! Expected 176 verses aligned to PSA 119, found {v_count_std}"
 
-        # Total Vulgate Psalms check (should be exactly 2,531 verses)
+        # Total Vulgate Psalms check (2,527 non-empty verses; 4 empty placeholders in VulgClementine.json are filtered out)
         v_psalms_total = cur.execute("""
             SELECT COUNT(*) 
             FROM text_units 
             WHERE corpus_id = 'vulgate' 
               AND native_book IN ('Psalms', 'Ps')
         """).fetchone()[0]
-        print(f"  Total Vulgate Psalm verses: {v_psalms_total} (Expected: 2,531)")
-        assert v_psalms_total == 2531, f"Expected 2,531 Vulgate Psalm verses, got {v_psalms_total}"
+        print(f"  Total Vulgate Psalm verses: {v_psalms_total} (Expected: 2,527)")
+        assert v_psalms_total == 2527, f"Expected 2,527 Vulgate Psalm verses, got {v_psalms_total}"
 
         print("  Vulgate Psalm 118 and Psalter verification: PASSED!")
         return True

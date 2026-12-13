@@ -137,6 +137,8 @@ class VulgateAdapter(BaseAdapter):
                 for v_entry in verses:
                     native_v = int(v_entry.get("verse", 0))
                     text_content = v_entry.get("text", "").strip()
+                    if not text_content:
+                        continue
 
                     # Resolve via TVTMS to Standard Hub coordinates
                     std_ref = self.tvtms.resolve_to_standard("VULGATE", std_book, native_ch, native_v)

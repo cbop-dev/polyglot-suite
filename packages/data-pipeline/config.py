@@ -439,8 +439,7 @@ VERSION_CANONICAL_ORDERS = {
         "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL", "1MA", "2MA",
         "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH",
         "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS",
-        "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
-        "MAN", "1ES", "2ES", "PS2", "LAO"
+        "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"
     ],
 
     # 5. OpenGNT: Greek New Testament (from OpenGNT_version3_3.csv)

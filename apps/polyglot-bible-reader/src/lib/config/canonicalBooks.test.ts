@@ -9,11 +9,11 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 	const rootDbPath = resolve(process.cwd(), 'packages/data-pipeline/build/polyglot-working.sqlite3');
 	const dbPath = existsSync(monorepoDbPath) ? monorepoDbPath : rootDbPath;
 
-	it('should match the exact count of canonical_books in the database (90 books)', () => {
+	it('should match the exact count of canonical_books in the database (95 books)', () => {
 		const raw = execSync(`sqlite3 "${dbPath}" "SELECT COUNT(*) FROM canonical_books;"`, { encoding: 'utf-8' }).trim();
 		const count = parseInt(raw, 10);
 		expect(CANONICAL_BOOK_DEFINITIONS.length).toBe(count);
-		expect(CANONICAL_BOOK_DEFINITIONS.length).toBe(90);
+		expect(CANONICAL_BOOK_DEFINITIONS.length).toBe(95);
 	});
 
 	it('should have 1:1 code, order, and testament parity with canonical_books', () => {
@@ -23,7 +23,7 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 		).trim();
 
 		const lines = raw.split('\n').filter(Boolean);
-		expect(lines).toHaveLength(90);
+		expect(lines).toHaveLength(95);
 
 		for (const line of lines) {
 			const [code, orderStr, testament, nameEnglish, totalChStr] = line.split('|');
@@ -80,18 +80,19 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 			10
 		);
 		expect(wlcBookCount).toBe(39);
-		expect(VERSION_AVAILABLE_BOOKS['LXX']).toHaveLength(57);
+		expect(VERSION_AVAILABLE_BOOKS['LXX']).toHaveLength(58);
 		expect(VERSION_AVAILABLE_BOOKS['OpenGNT']).toHaveLength(27);
 		expect(VERSION_AVAILABLE_BOOKS['SBLGNT']).toHaveLength(27);
 		expect(VERSION_AVAILABLE_BOOKS['KJV']).toHaveLength(80);
-		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).toHaveLength(80);
+		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).toHaveLength(75);
 		expect(VERSION_AVAILABLE_BOOKS['WEB']).toHaveLength(81);
 		expect(VERSION_AVAILABLE_BOOKS['Brenton']).toHaveLength(52);
 
-		// Vulgate contains Revelation and canonical additions
+		// Vulgate contains Revelation (empty upstream appendix books are excluded)
 		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).toContain('Rev');
-		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).toContain('1Esdr');
-		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).toContain('2Esdr');
+		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).not.toContain('1Esdr');
+		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).not.toContain('2Esdr');
+		expect(VERSION_AVAILABLE_BOOKS['Vulgate']).not.toContain('Lao');
 
 		// OpenGNT uses standard abbreviations
 		expect(VERSION_AVAILABLE_BOOKS['OpenGNT']).toContain('2_Pet');
@@ -206,13 +207,14 @@ describe('canonicalBooks Parity with SQLite Database', () => {
 		expect(lxx).toContain('TobBA');
 		expect(lxx).toContain('TobS');
 		expect(lxx).toContain('2Esdr');
-		expect(lxx[lxx.length - 1]).toBe('Od');
+		expect(lxx).toContain('1En');
+		expect(lxx[lxx.length - 1]).toBe('1En');
 
-		// 4. Vulgate follows Clementine Vulgate order
+		// 4. Vulgate follows Clementine Vulgate order (ending with Rev after excluding empty appendix books)
 		const vulgate = VERSION_AVAILABLE_BOOKS['Vulgate'];
 		expect(vulgate[0]).toBe('Gen');
-		expect(vulgate).toContain('Lao');
-		expect(vulgate[vulgate.length - 1]).toBe('Lao');
+		expect(vulgate).toContain('Rev');
+		expect(vulgate[vulgate.length - 1]).toBe('Rev');
 	});
 });
 
