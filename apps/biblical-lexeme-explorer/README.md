@@ -1,6 +1,6 @@
 # Biblical Lexeme Explorer: Biblical Vocabulary Web Tool 2.0
 
-An interactive, high-performance static web application for exploring and analyzing vocabulary across the Septuagint (LXX), Hebrew Bible (BHS), and Greek New Testament (SBLGNT), complete with offline LSJ dictionary lookup, frequency analysis, concordance searches, and customizable word clouds.
+An interactive, high-performance static web application for exploring and analyzing vocabulary across the Septuagint (LXX), Hebrew Bible (WLC), and Greek New Testament (SBLGNT), complete with offline LSJ dictionary lookup, frequency analysis, concordance searches, and customizable word clouds.
 
 *The lemmatization and morphology pipelines and data are still a work in progress.*
 
@@ -8,7 +8,7 @@ An interactive, high-performance static web application for exploring and analyz
 
 ## Data Provenance & Licensing
 
-All data assets in this repository are derived from  datasets with various types of open licenses which allow (minimally) for non-commericial use. For details, see the [LICENSES.md page](LICENSES.md).For the Septuagint (LXX), this project utilizes **Henry Barclay Swete’s public domain edition** (*The Old Testament in Greek according to the Septuagint*, Cambridge University Press, 1887–1912, reprint 1930) with an autonomous neural and rule-based morphology pipeline rather than legally restricted CCAT/CATSS data. The [LSJ data source](https://github.com/Eumaeus/cite_lsj_cex) is licensed as ...
+All data assets in this repository are derived from open-licensed and public-domain datasets. For details, see the [LICENSES.md page](LICENSES.md).For the Septuagint (LXX), this project utilizes **Henry Barclay Swete’s public domain edition** (*The Old Testament in Greek according to the Septuagint*, Cambridge University Press, 1887–1912, reprint 1930) with an autonomous neural and rule-based morphology pipeline rather than legally restricted CCAT/CATSS data. The [LSJ data source](https://github.com/Eumaeus/cite_lsj_cex) is licensed as ...
 
 ### Provenance Architecture & Flow
 
@@ -82,7 +82,7 @@ graph TD
   - G. Abbott-Smith, *A Manual Greek Lexicon of the New Testament* (1922), Public Domain (TEI XML by [translatable-exegetical-tools/Abbott-Smith](https://github.com/translatable-exegetical-tools/Abbott-Smith)).
 - **Greek Lexicon / Dictionary**:
   - Liddell, Scott, Jones (LSJ) *A Greek-English Lexicon* & *Middle Liddell*, Public Domain (via Perseus Tufts & Logeion CEX).
-- **Hebrew Bible (BHS)**:
+- **Hebrew Bible (WLC)**:
   - Open Scriptures Hebrew Bible (`morphhb` & `HebrewLexicon`, Public Domain / CC BY 4.0).
 - **Greek New Testament (SBLGNT)**:
   - SBL Greek New Testament & MorphGNT (CC BY 4.0).

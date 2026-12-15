@@ -69,7 +69,7 @@
 				</div>
 				<p class="mb-3 text-sm opacity-90">
 					The Latin Vulgate, King James Version (KJV), World English Bible (WEB), Brenton LXX, Douay-Rheims, Lutherbibel 1912, Vamvas Modern Greek, Swete Septuagint base text, and classical lexica are in the <strong>Public Domain</strong> worldwide.
-					Scholarly datasets and alignments are licensed under CC BY 4.0 (SBLGNT, TVTMS), CC BY-SA 4.0 (OpenGNT), or CC BY-NC 4.0 (<strong>Commercial use prohibited for BHS and Syriac Peshitta OT</strong>).
+					Scholarly datasets and alignments are licensed under CC BY 4.0 (SBLGNT, TVTMS), CC BY-SA 4.0 (OpenGNT), or CC BY-NC 4.0 (<strong>Commercial use prohibited for Syriac Peshitta OT</strong>).
 				</p>
 				<ul class="mb-4 list-inside list-disc space-y-1 text-xs text-ink-soft">
 					<li><strong>Public Domain Translations:</strong> Latin Vulgate, KJV, WEB, Brenton LXX, Douay-Rheims, Lutherbibel 1912, and Vamvas Modern Greek.</li>

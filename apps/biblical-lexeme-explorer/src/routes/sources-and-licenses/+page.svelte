@@ -83,10 +83,7 @@
 					<span
 						class="inline-flex items-center px-3 py-1 rounded-full font-mono text-xs font-semibold bg-accent text-white border border-accent shrink-0 whitespace-nowrap"
 						>CC BY-SA 4.0</span
-					> or 
-					<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" ><span
-						class="inline-flex items-center px-3 py-1 rounded-full font-mono text-xs font-semibold bg-accent text-white border border-accent shrink-0 whitespace-nowrap hover:opacity-90"
-						>CC BY-NC 4.0 (BHS)</span></a>
+					>
 				</div>
 				<p class="mb-3 text-sm opacity-90">
 					The curated static datasets, pre-compiled lemma search indexes, concordance structures,
@@ -97,9 +94,7 @@
 						rel="noopener noreferrer"
 						class="font-medium"
 						>Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)</a
-					> for everything except the BHS data which is license with the  <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank"
-						rel="noopener noreferrer"
-						class="font-medium">Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)</a>.
+					>.
 				</p>
 				<ul class="mb-4 list-inside list-disc space-y-1 text-xs opacity-80">
 					<li>
@@ -125,14 +120,6 @@
 					class="inline-flex items-center justify-center font-medium rounded-md border border-rule/60 bg-page/70 text-ink hover:bg-rule/20 transition-colors px-2.5 py-1 text-xs shadow-xs cursor-pointer"
 				>
 					View CC BY-SA 4.0 Deed
-				</a>
-				<a
-					href="https://creativecommons.org/licenses/by-nc/4.0/"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-flex items-center justify-center font-medium rounded-md border border-rule/60 bg-page/70 text-ink hover:bg-rule/20 transition-colors px-2.5 py-1 text-xs shadow-xs cursor-pointer"
-				>
-					View CC BY-NC 4.0 Deed
 				</a>
 			</div>
 		</div>
@@ -291,10 +278,10 @@
 			<div class="shadow-xs rounded-xl border border-rule/40 bg-page/80 p-5">
 				<div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
 					<h3 class="text-lg font-bold">Text-Fabric</h3>
-					<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono border border-rule/30 bg-rule/20 text-ink">Tooling &amp; Data Pipeline (MIT)</span>
+					<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono border border-rule/30 bg-rule/20 text-ink">Legacy / LXX Build Scripts (MIT)</span>
 				</div>
 				<p class="text-sm opacity-90">
-					Build-time corpus modeling, node structures, and feature graphs utilize
+					Legacy and LXX build-time gloss scripts utilize
 					<a
 						href="https://github.com/annotation/text-fabric"
 						target="_blank"

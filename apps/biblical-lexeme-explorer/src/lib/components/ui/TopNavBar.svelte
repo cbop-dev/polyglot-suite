@@ -10,7 +10,7 @@
 	let { currentVersion = 'lxx' } = $props();
 	let selectedVersion = $state(currentVersion);
 	const versions = [
-		{ id: 'bhs', label: 'BHS' },
+		{ id: 'bhs', label: 'WLC' },
 		{ id: 'lxx', label: 'LXX' },
 		{ id: 'sblgnt', label: 'SBLGNT' }
 	];

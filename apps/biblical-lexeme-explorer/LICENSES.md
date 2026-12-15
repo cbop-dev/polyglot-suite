@@ -9,9 +9,7 @@ This repository follows a dual-licensing model to distinguish between the **appl
 | Component | License | License File | Description |
 |---|---|---|---|
 | **Application Software** | **GNU AGPL v3.0** | [LICENSE](LICENSE) | Covers all frontend UI code, engine logic, extraction scripts, and test suites. |
-| **Data & Static Assets** |
-|Everything except BHS | **CC BY-SA 4.0** | [LICENSE-DATA](LICENSE-DATA) | Covers all static Bible text data except the BHS data|
-|BHS text, lemma and morphology data|[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)||Commercial use prohibited.|
+| **Data & Static Assets** | **CC BY-SA 4.0** | [LICENSE-DATA](LICENSE-DATA) | Covers all processed static Bible text data, lexeme indexes, and dictionary assets |
 
 ---
 
@@ -31,7 +29,7 @@ The Creative Commons Attribution-ShareAlike 4.0 International License governs th
 - `static/data/lxx/` — Septuagint static datasets (`lexemes.json`, `sections.json`, `concordance.json`, `books.json`, `verses.json`, and `books/*.json`).
 - `src/lib/lxx/lxxLexes6.json` — Pre-compiled client-side search index for fast lemma lookup.
 - `static/data/dictionary/` — Sharded LSJ Greek-English dictionary files.
-- `static/data/bhs/` — Hebrew Bible dataset files.
+- `static/data/bhs/` — Hebrew Bible (WLC) dataset files.
 - `static/data/sblgnt/` — Greek New Testament dataset files.
 
 ---

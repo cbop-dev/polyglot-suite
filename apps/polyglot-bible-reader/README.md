@@ -30,7 +30,7 @@ The reader includes 12 biblical editions and 2 unabridged lexicons:
 
 | Corpus ID | Version Title | Language | Testament |
 | :--- | :--- | :--- | :--- |
-| `wlc` | Westminster Leningrad Codex (BHS) | Hebrew / Aramaic (`hbo`) | OT |
+| `wlc` | Westminster Leningrad Codex (WLC) | Hebrew / Aramaic (`hbo`) | OT |
 | `swete_lxx` | The Old Testament in Greek according to the Septuagint (H.B. Swete, 1930) | Ancient Greek (`grc`) | OT |
 | `sblgnt` | The Greek New Testament: SBL Edition (Michael W. Holmes, 2010) | Ancient Greek (`grc`) | NT |
 | `ognt` | Open Greek New Testament (NA28-aligned) | Ancient Greek (`grc`) | NT |

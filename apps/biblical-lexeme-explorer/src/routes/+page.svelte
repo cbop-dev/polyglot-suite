@@ -17,11 +17,12 @@
 		},
 		{
 			id: 'bhs',
-			title: 'Biblia Hebraica (BHS)',
+			label: 'WLC',
+			title: 'Westminster Leningrad Codex (WLC)',
 			subtitle: 'Hebrew Old Testament',
 			badge: 'Hebrew OT',
 			description:
-				'Complete Hebrew Bible vocabulary dataset from the ETCBC (Vrije Universiteit Amsterdam). Search lexemes and frequency distributions across all 39 books.',
+				'Complete Hebrew Bible (WLC) vocabulary dataset from Open Scriptures morphhb and HebrewLexicon. Search lexemes and frequency distributions across all 39 books.',
 			path: `${base}/bible/bhs`,
 			accentClass: 'border-amber-500/40 hover:border-amber-500',
 			badgeClass: 'bg-amber-500/10 dark:bg-amber-400/15 border-amber-600/30 dark:border-amber-400/30 text-ink',
@@ -93,7 +94,7 @@
 							<span>{c.badge}</span>
 						</span>
 						<span class="text-xs font-bold font-mono tracking-wider opacity-70"
-							>{c.id.toUpperCase()}</span
+							>{c.label ?? c.id.toUpperCase()}</span
 						>
 					</div>
 					<h2 class="mb-1 !border-none text-xl font-bold tracking-tight !no-underline">
@@ -107,7 +108,7 @@
 
 				<div class="space-y-2 border-t border-rule/30 p-6 pt-0">
 					<a href={c.path} class="inline-flex items-center justify-center font-semibold rounded-lg bg-accent text-white hover:opacity-90 transition-opacity py-2 px-3 text-sm shadow-xs w-full gap-2 cursor-pointer">
-						<span>Explore {c.id.toUpperCase()}</span>
+						<span>Explore {c.label ?? c.id.toUpperCase()}</span>
 						<span aria-hidden="true">&rarr;</span>
 					</a>
 					<div class="grid grid-cols-3 gap-1.5 pt-1 text-xs">
@@ -151,12 +152,12 @@
 				target="_blank"
 				rel="noopener noreferrer"
 				class="link font-semibold">AGPL-3.0</a
-			>) and variously open-licensed Biblical datasets (<a
+			>) and open-licensed Biblical datasets (<a
 				href="https://creativecommons.org/licenses/by-sa/4.0/"
 				target="_blank"
 				rel="noopener noreferrer"
 				class="link font-semibold">CC BY-SA 4.0</a
-			> and <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0 (BHS)</a>).
+			>).
 		</p>
 		<div>
 			<a href="{base}/sources-and-licenses" class="inline-flex items-center justify-center font-semibold rounded-lg border border-rule bg-page text-ink hover:bg-rule/20 transition-colors px-4 py-2 text-sm shadow-xs gap-2 cursor-pointer">

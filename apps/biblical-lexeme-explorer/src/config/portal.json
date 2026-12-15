@@ -1,9 +1,9 @@
 {
   "title": "Biblical Lexeme Explorer",
-  "description": "Analytical vocabulary acquisition, section-by-section frequency slicing, concordance search, customizable D3 word clouds, and unabridged LSJ & BDB lexicons for LXX, BHS, and SBLGNT.",
+  "description": "Analytical vocabulary acquisition, section-by-section frequency slicing, concordance search, customizable D3 word clouds, and unabridged LSJ & BDB lexicons for LXX, WLC, and SBLGNT.",
   "tags": [
     "Greek LXX",
-    "Hebrew BHS",
+    "Hebrew WLC",
     "Greek NT",
     "LSJ Lexicon",
     "BDB Lexicon",

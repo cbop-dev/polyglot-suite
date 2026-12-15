@@ -8,7 +8,7 @@
 Canonical, schema-validated, and unencumbered open datasets for Biblical scholarship across:
 - **Septuagint (LXX)**: Based on Henry Barclay Swete (1887–1912, reprint 1930) with neural & rule-based morphology.
 - **Greek New Testament (SBLGNT)**: MorphGNT / SBLGNT open dataset.
-- **Hebrew Bible (BHS)**: ETCBC / Text-Fabric morphological dataset.
+- **Hebrew Bible (WLC)**: Open Scriptures `morphhb` & `HebrewLexicon` morphological dataset.
 - **LSJ Greek-English Lexicon**: Sharded Liddell-Scott-Jones dictionary from Perseus / Logeion.
 
 ## Schemas
@@ -83,5 +83,5 @@ if entry:
 
 - **Data Assets**:
   - **Swete LXX (`lxx`)**: Base text Public Domain (H.B. Swete 1887–1912, reprint 1930); digital transcription ([eliranwong/LXX-Swete-1930](https://github.com/eliranwong/LXX-Swete-1930)) licensed under [GNU GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html); `swete_morphology` pipeline uses Stanza `grc_proiel` (trained on UD_Ancient_Greek-PROIEL, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)), `greek-inflexion` (MIT), SBLGNT (CC BY 4.0), CenterBLC/BibleOL, and LSJ.
-  - **SBLGNT / BHS / LSJ**: Subject to their respective upstream licenses ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for SBLGNT; [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) for ETCBC/bhsa; Public Domain / CC BY-NC-SA 3.0 for LSJ). Original dataset packaging licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) where applicable.
+  - **SBLGNT / WLC / LSJ**: Subject to their respective upstream licenses ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for SBLGNT; Public Domain / [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for Open Scriptures WLC `morphhb` & `HebrewLexicon`; Public Domain / CC BY-NC-SA 3.0 for LSJ). Original dataset packaging licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) where applicable.
 - **Reader Code**: Licensed under the [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html).

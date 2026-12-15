@@ -1,6 +1,6 @@
 {
   "name": "@biblical-data/corpora",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Standardized Biblical Corpora datasets, schemas, and isomorphic client readers for Septuagint (LXX), SBLGNT, and BHS.",
   "type": "module",
   "main": "./src/index.ts",
