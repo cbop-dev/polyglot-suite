@@ -15,7 +15,7 @@ import type { BookmarkItem } from '@polyglot/ui';
 //import { availableBibles } from '$lib/services/bible-datasets';
 import { isValidVersion, availableBibles,dataSets,getCorrectVersionName } from '$lib/config/versions'
 import {page} from "$app/state";
-import { getBaseurl } from '$lib/utils/ui-utils';
+import { getBaseurl, findTopmostVisibleVerseKey, getStickyHeaderBottom } from '$lib/utils/ui-utils';
 import { highlightStore } from '$lib/stores/highlightStore.svelte';
 import { inferPresetTestament, parseGridCellToken, type GridPreset } from '$lib/config/gridPresets';
 
@@ -61,6 +61,8 @@ export interface PbrBookmark extends BookmarkItem {
 	book: string;
 	chapter: string;
 	verse?: string | null;
+	selectedVersion?: string;
+	versionGrid?: (string | null)[][];
 }
 
 const PBR_BOOKMARKS_STORAGE_KEY = 'pbr-bookmarks';
@@ -155,8 +157,12 @@ export class ReaderState {
 		}
 	}
 
-	addBookmark(note?: string) {
-		const verseSuffix = this.lastSelectedVerse ? `:${this.lastSelectedVerse}` : '';
+	addBookmark(note?: string, verseOverride?: string | null) {
+		const verse =
+			verseOverride !== undefined
+				? verseOverride
+				: (findTopmostVisibleVerseKey() ?? this.lastSelectedVerse);
+		const verseSuffix = verse ? `:${verse}` : '';
 		const label = `${formatBookAbbreviation(this.selectedBook)} ${this.selectedChapter}${verseSuffix}`;
 		const id =
 			typeof crypto !== 'undefined' && crypto.randomUUID
@@ -166,7 +172,9 @@ export class ReaderState {
 			id,
 			book: this.selectedBook,
 			chapter: this.selectedChapter,
-			verse: this.lastSelectedVerse,
+			verse,
+			selectedVersion: this.selectedVersion,
+			versionGrid: this.versionGrid.map((row) => [...row]),
 			label,
 			sublabel: this.visibleVersions.join(' / '),
 			note: note || undefined,
@@ -181,6 +189,29 @@ export class ReaderState {
 		this._saveBookmarks();
 	}
 
+	isVerseBookmarked(verseKey: string): boolean {
+		return this.bookmarks.some(
+			(b) =>
+				b.book === this.selectedBook &&
+				b.chapter === this.selectedChapter &&
+				b.verse === verseKey
+		);
+	}
+
+	toggleVerseBookmark(verseKey: string) {
+		const existing = this.bookmarks.find(
+			(b) =>
+				b.book === this.selectedBook &&
+				b.chapter === this.selectedChapter &&
+				b.verse === verseKey
+		);
+		if (existing) {
+			this.removeBookmark(existing.id);
+		} else {
+			this.addBookmark(undefined, verseKey);
+		}
+	}
+
 	updateBookmarkNote(id: string, note?: string) {
 		this.bookmarks = this.bookmarks.map((b) =>
 			b.id === id ? { ...b, note: note || undefined } : b
@@ -188,11 +219,65 @@ export class ReaderState {
 		this._saveBookmarks();
 	}
 
+	private _findVersionContainingBook(book: string): string | null {
+		const targetNorm = normalizeBookName(book);
+		for (const ver of availableBibles) {
+			const books = getVersionBooks(ver);
+			if (!books || books.length === 0) continue;
+			if (books.some((b) => b.toLocaleLowerCase() === book.trim().toLocaleLowerCase())) {
+				return ver;
+			}
+			const mapped = getBookForVersion(book, ver);
+			if (mapped && books.some((b) => b.toLocaleLowerCase() === mapped.toLocaleLowerCase())) {
+				return ver;
+			}
+			if (
+				targetNorm &&
+				books.some((b) => {
+					const bCanon = normalizeBookName(b);
+					return bCanon && bCanon.code === targetNorm.code;
+				})
+			) {
+				return ver;
+			}
+		}
+		return null;
+	}
+
 	async goToBookmark(id: string) {
 		const bm = this.bookmarks.find((b) => b.id === id);
 		if (!bm) return;
 		this.isBookmarksModalOpen = false;
-		await this.navigateToReference(bm.book, bm.chapter, bm.verse ?? undefined);
+
+		if (bm.versionGrid && bm.versionGrid.length > 0) {
+			this.versionGrid = bm.versionGrid.map((row) =>
+				row.map((cell) => (cell ? (getCorrectVersionName(cell) ?? cell) : null))
+			);
+			this.syncGridFontScalesShape(this.versionGrid);
+			const preferred = bm.selectedVersion ? getCorrectVersionName(bm.selectedVersion) : undefined;
+			this.selectedVersion = preferred || this.visibleVersions[0] || this.selectedVersion;
+		} else if (bm.sublabel) {
+			const parsedVersions = bm.sublabel
+				.split(' / ')
+				.map((s) => getCorrectVersionName(s.trim()))
+				.filter((v): v is string => Boolean(v));
+			if (parsedVersions.length > 0) {
+				this.versionGrid = [parsedVersions];
+				this.syncGridFontScalesShape(this.versionGrid);
+				this.selectedVersion = parsedVersions[0];
+			}
+		}
+
+		const navigated = await this.navigateToReference(bm.book, bm.chapter, bm.verse ?? undefined);
+		if (!navigated) {
+			const fallbackVersion = this._findVersionContainingBook(bm.book);
+			if (fallbackVersion) {
+				this.selectedVersion = fallbackVersion;
+				this.versionGrid = [[fallbackVersion]];
+				this.syncGridFontScalesShape(this.versionGrid);
+				await this.navigateToReference(bm.book, bm.chapter, bm.verse ?? undefined);
+			}
+		}
 	}
 	visibleVersions = $derived<string[]>(
 		Array.from(new Set(this.versionGrid.flat().filter((v): v is string => Boolean(v))))
@@ -1577,7 +1662,8 @@ export class ReaderState {
 		if (typeof document === 'undefined') return;
 		const el = document.getElementById(`verse-${verseKey}`);
 		if (el) {
-			const headerOffset = 150;
+			const headerBottom = getStickyHeaderBottom();
+			const headerOffset = headerBottom > 0 ? headerBottom + 8 : 150;
 			const elementPosition = el.getBoundingClientRect().top;
 			const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 			window.scrollTo({

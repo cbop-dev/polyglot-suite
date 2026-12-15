@@ -33,6 +33,40 @@
 
 <div id="verse-{verseKey}" class="relative verse-card bg-page text-xs 
 {readerState.meditationMode ? 'meditate':'border-rule border-t-rule border-t-2 border-b-rule border-b-2'}">
+  {#snippet verseActionButtons()}
+    {@const isBookmarked = readerState.isVerseBookmarked(verseKey)}
+    <CopyText
+      height={10}
+      tooltip="Copy URL sharing/bookmarking this verse and view"
+      btnCssClass={(theme.value == 'dark' ? 'bg-white/10 hover:bg-white/60' : 'bg-gray-500/10 hover:bg-blue-500/30') + ' '}
+      getTextFunc={() => getURL(verseKey)}
+    >
+      <LinkIcon --strokecolor={theme.value == 'dark' ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} height={8} width={10} />
+    </CopyText>
+    <button
+      type="button"
+      onclick={(e) => {
+        e.stopPropagation();
+        readerState.toggleVerseBookmark(verseKey);
+      }}
+      class="verse-bookmark-btn inline-flex items-center justify-center rounded px-1 py-0.5 transition-colors cursor-pointer {isBookmarked
+        ? 'text-blue-600 dark:text-blue-400 bg-blue-500/15 hover:bg-blue-500/25'
+        : (theme.value == 'dark' ? 'bg-white/10 hover:bg-white/30 text-white/50 hover:text-white/90' : 'bg-gray-500/10 hover:bg-blue-500/30 text-black/45 hover:text-black/80')}"
+      title={isBookmarked ? 'Remove bookmark for this verse' : 'Bookmark this verse'}
+      aria-label={isBookmarked ? `Remove bookmark for verse ${verseKey}` : `Bookmark verse ${verseKey}`}
+      aria-pressed={isBookmarked}
+    >
+      <svg width="10" height="10" viewBox="0 0 24 24" fill={isBookmarked ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+      </svg>
+    </button>
+  {/snippet}
+
+  {#if !readerState.meditationMode}
+    <div class="verse-row-actions hidden sm:flex absolute top-1.5 right-1.5 z-10 items-center gap-1">
+      {@render verseActionButtons()}
+    </div>
+  {/if}
   
   <div class="grid sm:gap-6 verse-grid"
   style="grid-template-columns: repeat({readerState.gridCols > 0 ? (size.current != 'base' ? readerState.gridCols : Math.min(readerState.gridCols, 2)) : 1}, minmax(0, 1fr))"
@@ -73,14 +107,13 @@
           
           {#if !readerState.meditationMode}
           <div class="text-xs font-bold mb-1.5 flex items-center gap-1.5 {align === 'right' ? 'self-end text-right' : align === 'center' ? 'self-center text-center' : 'self-start text-left'} 
+          {rIdx === 0 && cIdx + cell.colSpan === readerState.gridCols ? 'sm:pr-12' : ''}
           {vData?.isDivergent ? 'text-amber-600 dark:text-amber-400' : 'text-ink-soft'}">
             <span>{vData?.label}</span>
             <span class="px-1.5 py-0.2 rounded text-[10px] bg-rule/50 font-medium">({colVersion})</span>
-            <CopyText  height={10}
-  tooltip="Copy URL sharing/bookmarking this verse and view"
-  btnCssClass={(theme.value=='dark' ? 'bg-white/10 hover:bg-white/60': 'bg-gray-500/10 hover:bg-blue-500/30')+" "} 
-  getTextFunc={()=>{return getURL(verseKey)}}>
-  <LinkIcon --strokecolor={theme.value=='dark'?'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} height={8} width={10} /></CopyText>
+            <span class="verse-cell-actions inline-flex sm:hidden items-center gap-1">
+              {@render verseActionButtons()}
+            </span>
           </div>
           {/if}
           <div
