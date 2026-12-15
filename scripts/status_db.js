@@ -412,6 +412,29 @@ function main() {
   }
 
   console.log('\n' + '='.repeat(78) + '\n');
+  printSummary(results);
+}
+
+function formatList(items) {
+  if (items.length === 0) return '';
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+}
+
+export function printSummary(results) {
+  const total = results.length;
+  const outOfSync = results
+    .filter((r) => r.error || r.status !== 'UP_TO_DATE')
+    .map((r) => r.appKey);
+  const upToDateCount = total - outOfSync.length;
+
+  console.log(`${upToDateCount}/${total} databases are up to date.`);
+  if (outOfSync.length === 0) {
+    console.log(`0/${total} are out of sync.`);
+  } else {
+    console.log(`${outOfSync.length}/${total} are out of sync: ${formatList(outOfSync)}`);
+  }
 }
 
 function getCdnPathPrefix(appKey, app, config) {
@@ -626,6 +649,7 @@ if (isMain) {
         }
       }
       console.log('\n' + '='.repeat(78) + '\n');
+      printSummary(results);
       if (hasError) process.exitCode = 1;
     });
   } else {
