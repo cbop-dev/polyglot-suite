@@ -556,16 +556,16 @@
 		if (uniqueFilter == 'color') {
 			if (lex.stats.querySectionStats.freqRatio < 1) {
 				const index = lex.stats.querySectionStats.freqRatio <= 0 ? 0 : Math.floor(6 * lex.stats.querySectionStats.freqRatio);
-				colorString = bgRedGradient[index] + ' ';
+				colorString += bgRedGradient[index] + ' ';
 			} else if (lex.stats.querySectionStats.freqRatio > 1 && lex.stats.querySectionStats.freqRatio < 3) {
 				const index = Math.floor((6 * (lex.stats.querySectionStats.freqRatio - 1)) / 2);
-				colorString = ' ' + bgGreenGradient[index] + ' ';
+				colorString += ' ' + bgGreenGradient[index] + ' ';
 			} else if (lex.stats.querySectionStats.freqRatio < 10) {
 				const index = Math.floor((10 * (lex.stats.querySectionStats.freqRatio - 3)) / 7);
-				colorString = ' ' + bgBlueGradient[index] + ' ';
+				colorString += ' ' + bgBlueGradient[index] + ' ';
 			} else {
 				// > 10
-				colorString = 'bg-page text-ink border border-rule/50';
+				colorString += 'bg-page text-ink border border-rule/50';
 			}
 		}
 
